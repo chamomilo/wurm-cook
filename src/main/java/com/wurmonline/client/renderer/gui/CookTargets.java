@@ -1,0 +1,214 @@
+package com.wurmonline.client.renderer.gui;
+
+import com.wurmonline.client.comm.ServerConnectionListenerClass;
+import com.wurmonline.client.game.World;
+import com.wurmonline.client.game.inventory.*;
+import com.wurmonline.client.renderer.ObjectData;
+import com.wurmonline.client.renderer.cell.CreatureCellRenderable;
+import com.wurmonline.client.renderer.cell.GroundItemCellRenderable;
+import com.wurmonline.shared.constants.PlayerAction;
+import com.wurmonline.shared.util.ItemTypeUtilites;
+import java.lang.reflect.Field;
+import java.util.*;
+
+/** One snapshot of reachable roots and the inventory data the server has actually sent. */
+final class CookTargets {
+    static final long MAIN = -1L;
+    private static final Field WINDOWS = CookRecipes.field(InventoryMetaWindowManager.class,"inventoryWindows");
+    private static final Field GROUND = CookRecipes.field(ServerConnectionListenerClass.class,"groundItems");
+    private static final Field DATA = CookRecipes.field(GroundItemCellRenderable.class,"item");
+    static final class Node {
+        final long id;
+        final short icon;
+        final String name, base;
+        final CookRules.Bin bin;
+        final List<Node> children = new ArrayList<>();
+        boolean closed;
+        Boolean lit;
+        float distance, quality, damage;
+        Node(long id, int icon, String name, String base) {
+            this.id=id;
+            this.icon=(short)icon;
+            this.name=name;
+            this.base=base;
+            bin=CookRules.bin(icon,base);
+        }
+        String label() {
+            String suffix = quality>0 ? String.format(Locale.ROOT,"   Ql %.2f",quality) : "";
+            if (distance>0) suffix+="   "+Math.round(distance*10)/10f+" m";
+            return name + suffix;
+        }
+    }
+
+    static final class Entry {
+        final Node node;
+        final int depth;
+        Entry(Node node, int depth) { this.node=node; this.depth=depth; }
+    }
+
+    final Node main = new Node(MAIN,20,"Main Inventory","inventory");
+    final Map<Long,Node> nodes = new LinkedHashMap<>();
+    final List<Node> roots = new ArrayList<>();
+    final Map<Long,InventoryMetaItem> items = new HashMap<>();
+    final Map<Long,Long> parents = new HashMap<>();
+    long revision;
+    final Map<Long,List<InventoryMetaItem>> inventories=new HashMap<>();
+    List<InventoryMetaItem> inventory(long id) { return inventories.getOrDefault(id,Collections.emptyList()); }
+    boolean inside(long item,long owner) {
+        Long parent=parents.get(item);
+        for (int i=0;parent!=null && i<=parents.size();i++) {
+            if (parent==owner) return true;
+            parent=parents.get(parent);
+        }
+        return false;
+    }
+    final Map<Long,CookJug.ReturnPath> jugSources = new HashMap<>();
+    final Map<String,Long> liquidSources = new HashMap<>();
+    final Set<Long> expanded = new HashSet<>();
+    final CookChoices choices = new CookChoices();
+    private final Map<String,Boolean> worldTypes = new HashMap<>();
+    private static final Comparator<Node> ORDER = Comparator.comparing((Node n)->n.name,String.CASE_INSENSITIVE_ORDER)
+            .thenComparingLong(n->n.id);
+    CookTargets() { clear(); }
+
+    private void clear() {
+        revision++;
+        main.children.clear();
+        nodes.clear();
+        nodes.put(MAIN,main);
+        roots.clear();
+        roots.add(main);
+        parents.clear();
+        inventories.clear();
+        items.clear();
+        choices.refresh();
+    }
+
+    static boolean reachable(float dx,float dy,int layer,int playerLayer) {
+        return layer==playerLayer && Math.abs(dx)<=6f && Math.abs(dy)<=6f;
+    }
+
+    void refresh(HeadsUpDisplay hud, boolean remastered) {
+        readInventories(hud,remastered);
+        jugSources.entrySet().removeIf(e->!e.getValue().observe(items.get(e.getKey())));
+    }
+
+    private void readInventories(HeadsUpDisplay hud, boolean remastered) {
+        clear();
+        World w=hud.getWorld();
+        if (w==null || w.getInventoryManager()==null) return;
+        InventoryMetaWindowManager manager=w.getInventoryManager();
+        InventoryMetaWindowView inv=manager.getPlayerInventory();
+        if (inv!=null) contents(inv.getRootItem(),main);
+        InventoryMetaWindowView equipment=manager.getPlayerEquipment();
+        if (equipment!=null) contents(equipment.getRootItem(),main);
+        roots.sort(Comparator.comparingInt((Node n)->n.id==MAIN?0:1).thenComparing(ORDER));
+        if (w.getServerConnection()==null) return;
+        ServerConnectionListenerClass listener=w.getServerConnection().getServerConnectionListener();
+        if (listener==null) return;
+        Map<Long,InventoryMetaWindowView> views=CookRecipes.read(WINDOWS,manager);
+        Map<Long,GroundItemCellRenderable> ground=CookRecipes.read(GROUND,listener);
+        List<Node> nearby=new ArrayList<>();
+        for (GroundItemCellRenderable obj : ground.values()) {
+            float dx=obj.getXPos()-w.getPlayerPosX(), dy=obj.getYPos()-w.getPlayerPosY();
+            if (!reachable(dx,dy,obj.getLayer(),w.getPlayerLayer())) continue;
+            ObjectData data=CookRecipes.read(DATA,obj);
+            world(obj.getId(),dx,dy,data,views,nearby,remastered);
+        }
+        for (CreatureCellRenderable obj : listener.getCreatures().values()) {
+            if (!obj.isItem()) continue;
+            float dx=obj.getXPosValue(1f)-w.getPlayerPosX(), dy=obj.getYPosValue(1f)-w.getPlayerPosY();
+            if (reachable(dx,dy,obj.getLayer(),w.getPlayerLayer()))
+                world(obj.getId(),dx,dy,obj.getCreatureData(),views,nearby,remastered);
+        }
+        nearby.sort(Comparator.comparingDouble((Node n)->n.distance).thenComparing(ORDER));
+        roots.addAll(nearby);
+        expanded.retainAll(nodes.keySet());
+    }
+
+    private void world(long id, float dx, float dy, ObjectData data, Map<Long,InventoryMetaWindowView> views,
+                       List<Node> nearby, boolean remastered) {
+        if (data==null || nodes.containsKey(id)) return;
+        InventoryMetaWindowView view=views.get(id);
+        String model=data.getModelName()==null ? "" : data.getModelName().toString();
+        int matched=CookRules.worldIcon(data.getIconId(),model);
+        int icon=matched==Integer.MIN_VALUE ? data.getIconId() : matched;
+        String base=data.getName()==null ? "" : data.getName();
+        if (view==null && matched==Integer.MIN_VALUE) {
+            String key=icon+"|"+model+"|"+base;
+            if (worldTypes.size()>2048) worldTypes.clear();
+            if (!worldTypes.computeIfAbsent(key,k -> remastered && WurmCookSkin.container(model,icon,base))) return;
+        }
+        String name=view!=null && !blank(view.getWindowName()) ? view.getWindowName() : base;
+        Node n=new Node(id,icon,blank(name) ? "#"+id : name,base);
+        n.distance=(float)Math.hypot(dx,dy);
+        n.closed=view==null;
+        String state="."+model.toLowerCase(Locale.ROOT)+".";
+        if (state.contains(".lit.") || state.contains(".burning.")) n.lit=true;
+        else if (state.contains(".unlit.")) n.lit=false;
+        // Only use figures supplied for this particular object. Some roots are synthetic.
+        InventoryMetaItem root=view==null?null:view.getRootItem();
+        if (root!=null && root.getId()==id && root.getQuality()>0) {
+            n.quality=root.getQuality();
+            n.damage=root.getDamage();
+        }
+        nodes.put(id,n);
+        nearby.add(n);
+        if (root!=null) contents(root,n);
+    }
+
+    static boolean blank(String s) { return s==null || s.trim().isEmpty(); }
+    void contents(InventoryMetaItem parent, Node dest) {
+        if (parent==null) return;
+        for (InventoryMetaItem item : parent.getChildren()) {
+            long id=item.getId();
+            if (id==dest.id || items.putIfAbsent(id,item)!=null) continue;
+            parents.put(id,dest.id);
+            inventories.computeIfAbsent(dest.id,k->new ArrayList<>()).add(item);
+            short bits=item.getTypeBits();
+            Node child=dest;
+            if (id>0 && !ItemTypeUtilites.isBodypart(bits) &&
+                    (ItemTypeUtilites.isContainer(bits) || ItemTypeUtilites.isInventoryGroup(bits))) {
+                if (nodes.containsKey(id)) continue;
+                String base=item.getBaseName();
+                String name=item.getCustomName();
+                if (blank(name)) name=item.getDisplayName();
+                child=new Node(id,item.getType(),blank(name) ? base : name,base);
+                child.quality=item.getQuality();
+                child.damage=item.getDamage();
+                nodes.put(id,child);
+                if (dest==main && (item.getType()==241 || base.equalsIgnoreCase("backpack"))) roots.add(child);
+                else dest.children.add(child);
+            }
+            if (!item.getChildren().isEmpty()) contents(item,child);
+        }
+        dest.children.sort(ORDER);
+    }
+
+    List<Entry> visible() {
+        List<Entry> rows=new ArrayList<>();
+        for (Node node : roots) append(rows,node,0);
+        return rows;
+    }
+    private void append(List<Entry> rows,Node n,int depth) {
+        rows.add(new Entry(n,depth));
+        if (expanded.contains(n.id)) for (Node child : n.children) append(rows,child,depth+1);
+    }
+    void toggle(HeadsUpDisplay hud,Node n) {
+        if (expanded.remove(n.id)) return;
+        expanded.add(n.id);
+        if (n.closed) hud.sendAction(PlayerAction.OPEN,n.id);
+    }
+    static long dragged(DraggableComponent d) {
+        if (d instanceof InventoryListComponent.InventoryTreeListItem) {
+            InventoryListComponent.InventoryTreeListItem row=(InventoryListComponent.InventoryTreeListItem)d;
+            return row.item!=null ? row.item.getId() : Long.MIN_VALUE;
+        }
+        if (d instanceof InventoryContainerWindow.InventoryContainerItem) {
+            InventoryMetaItem i=((InventoryContainerWindow.InventoryContainerItem)d).getItem();
+            if (i!=null) return i.getId();
+        }
+        if (d instanceof PaperDollItem) return ((PaperDollItem)d).getId();
+        return Long.MIN_VALUE;
+    }
+}

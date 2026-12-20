@@ -1,0 +1,198 @@
+package com.wurmonline.client.renderer.gui;
+
+import com.wurmonline.client.game.inventory.InventoryMetaItem;
+import com.wurmonline.client.renderer.gui.text.ChamomiloUiV1Fonts;
+import com.wurmonline.shared.util.MaterialUtilities;
+import org.chamomilo.wurm.ui.v1.UiDensity;
+import org.chamomilo.wurm.ui.v1.UiScale;
+import java.util.*;
+import java.util.function.LongConsumer;
+
+/** Inventory candidates are snapshots. A click commits an ID, never a row index. */
+final class CookChoices {
+    static final class Option {
+        final long id;
+        final short icon;
+        final String origin,name,stats;
+        final float quality,damage;
+        final float weight;
+        final Boolean lit;
+        final boolean external;
+        Option(InventoryMetaItem item,String origin,boolean wear) {
+            id=item.getId();
+            icon=item.getType();
+            external=false;
+            lit=null;
+            this.origin=origin;
+            name=itemName(item);
+            quality=item.getQuality();
+            weight=item.getWeight();
+            damage=wear?item.getDamage():0;
+            stats=String.format(Locale.ROOT,wear?"Ql %.2f Dam %.2f":"Ql %.2f",quality,damage);
+        }
+        Option(CookTargets.Node world) {
+            id=world.id;
+            icon=(short)world.icon;
+            name=world.name;
+            external=true;
+            lit=world.lit;
+            origin=String.format(Locale.ROOT,"%.1fm",world.distance);
+            quality=world.quality;
+            weight=0;
+            damage=world.damage;
+            stats=quality>0?String.format(Locale.ROOT,"Ql %.2f, Dam %.2f",quality,damage):"";
+        }
+        String details(CookText strings,String locale) {
+            if (external) {
+                String state=lit==null?"":", "+strings.get(lit?"Lit":"Not Lit",locale);
+                return strings.get("Distance",locale)+" "+origin+state+(stats.isEmpty()?"":", "+stats);
+            }
+            String source=origin.isEmpty()?strings.get("Main Inventory",locale):origin;
+            return strings.get("From",locale)+" "+source+". "+stats;
+        }
+        String label(String main) {
+            return (origin.isEmpty()?main:origin)+" - "+name+(stats.isEmpty()?"":" "+stats);
+        }
+    }
+
+    static String sourceName(CookTargets.Node source) {
+        if (source.id==CookTargets.MAIN) return "";
+        if (source.bin!=CookRules.Bin.FSB && source.bin!=CookRules.Bin.BSB) return source.name;
+        String title=source.name.replaceFirst("(?i)^(?:food|bulk) storage (?:bin|shelf)\\s*[-:·]?\\s*","")
+                .replaceFirst("(?i)\\s*[-:·]?\\s*(?:food|bulk) storage (?:bin|shelf)$","").trim();
+        return title.isEmpty()?source.bin.name():"\""+title+"\" "+source.bin.name();
+    }
+
+    private static String itemName(InventoryMetaItem item) {
+        String base=item.getBaseName();
+        String name=CookTargets.blank(item.getCustomName())?base:item.getCustomName()+" ("+base+")";
+        String rarity=item.getRarity()==1?"rare":item.getRarity()==2?"supreme":item.getRarity()==3?"fantastic":"";
+        if (!rarity.isEmpty() && !name.toLowerCase(Locale.ROOT).startsWith(rarity+" ")) name=rarity+" "+name;
+        if (item.getMaterialId()>0) {
+            String material=MaterialUtilities.getMaterialString(item.getMaterialId());
+            if (!CookTargets.blank(material) && !name.toLowerCase(Locale.ROOT).contains(material.toLowerCase(Locale.ROOT)))
+                name+=", "+material;
+        }
+        return name;
+    }
+
+    private final Map<String,Long> selected=new HashMap<>(), pinned=new HashMap<>();
+    private final Map<CookRecipes.Line,List<Option>> cache=new HashMap<>();
+    private Option output;
+    void refresh() { cache.clear(); output=null; }
+    Option destination(CookTargets targets,InventoryMetaItem item) {
+        if (item==null) return null;
+        if (output==null || output.id!=item.getId()) {
+            CookTargets.Node parent=targets.nodes.get(targets.parents.get(item.getId()));
+            output=new Option(item,parent==null?"":sourceName(parent),false);
+        }
+        return output;
+    }
+    void leaveStep() { selected.clear(); }
+    boolean pinned(String slot,long id) { return Objects.equals(pinned.get(slot),id); }
+    void remember(String slot,long id) {
+        if (pinned(slot,id)) pinned.remove(slot);
+        else pinned.put(slot,id);
+        selected.put(slot,id);
+    }
+    void choose(String slot,long id) { selected.put(slot,id); }
+
+    // A direct selection never authorizes switching to a different ingredient.
+    private static final class Supply {
+        final long parent;
+        final boolean automatic;
+        Option chosen;
+        Supply(long parent,boolean automatic,Option chosen) {
+            this.parent=parent;
+            this.automatic=automatic;
+            this.chosen=chosen;
+        }
+    }
+    private final Map<String,Supply> supplies=new HashMap<>();
+    void chooseSupply(String slot,long parent,Option item) {
+        supplies.put(slot,new Supply(parent,item==null,item));
+    }
+    boolean automatic(String slot,long parent) {
+        Supply choice=supplies.get(slot);
+        return choice!=null && choice.parent==parent && choice.automatic && choice.chosen!=null;
+    }
+    Option ingredient(String slot,List<Option> rows,CookTargets targets) {
+        Supply source=supplies.get(slot);
+        if (source==null) return rows.isEmpty()?null:rows.get(0);
+        if (!source.automatic && source.chosen==null) return null;
+        Option previous=source.chosen,best=null;
+        for (Option o:rows) {
+            if (!Objects.equals(targets.parents.get(o.id),source.parent)) continue;
+            if (previous!=null && o.id==previous.id && (!source.automatic || o.weight>=previous.weight))
+                return source.chosen=o;
+            if (source.automatic && (best==null || o.quality>best.quality)) best=o;
+        }
+        // Keep a cleared selection distinct from a slot the player has never touched.
+        if (best==null) supplies.put(slot,new Supply(0,false,null));
+        return source.chosen=best;
+    }
+
+    List<Option> list(CookTargets t,CookRecipes.Line line) {
+        return cache.computeIfAbsent(line,l->{
+            List<Option> rows=new ArrayList<>();
+            if (CookTargets.blank(l.name)) return rows;
+            if (l.zone==CookRecipes.Zone.COOKER) {
+                for (CookTargets.Node n:t.roots)
+                    if (n.distance>=0 && n.id>0 && !t.items.containsKey(n.id) &&
+                            (n.icon==l.icon && l.icon>0 || l.name.equalsIgnoreCase(n.base))) rows.add(new Option(n));
+                return rows;
+            }
+            for (InventoryMetaItem item:t.items.values()) {
+                if (item.getId()<=0 || item.isUnfinished()) continue;
+                if (l.zone==CookRecipes.Zone.CONTAINER && CookJug.isJug(item.getBaseName())) continue;
+                if (!l.matches(item)) continue;
+                Long parent=t.parents.get(item.getId()),root=parent;
+                while (root!=null && root!=CookTargets.MAIN && t.parents.containsKey(root)) root=t.parents.get(root);
+                boolean carried=Objects.equals(root,CookTargets.MAIN);
+                if (!carried && ((l.zone!=CookRecipes.Zone.INGREDIENT && l.zone!=CookRecipes.Zone.CONTAINER)
+                        || !t.nodes.containsKey(root) || t.nodes.get(root).closed)) continue;
+                CookTargets.Node source=t.nodes.get(parent);
+                boolean wear=l.zone==CookRecipes.Zone.TOOL || l.zone==CookRecipes.Zone.INGREDIENT &&
+                        source!=null && source.bin==CookRules.Bin.OTHER && !t.nodes.containsKey(item.getId());
+                if (source!=null) rows.add(new Option(item,sourceName(source),wear));
+            }
+            rows.sort(Comparator.comparingInt((Option o)->l.zone==CookRecipes.Zone.CONTAINER &&
+                    !t.inside(o.id,CookTargets.MAIN)?1:0).thenComparingDouble(o->-o.quality).thenComparingLong(o->o.id));
+            return rows;
+        });
+    }
+
+    Option current(String slot,List<Option> rows) {
+        Long wanted=selected.getOrDefault(slot,pinned.get(slot));
+        if (wanted!=null) for (Option o:rows) if (o.id==wanted) return o;
+        return rows.isEmpty()?null:rows.get(0);
+    }
+
+    /** The native field is a popup anchor. The illustrated card handles the closed state. */
+    static void open(HeadsUpDisplay hud,String key,List<Option> rows,Option active,String main,
+                     int x,int y,int w,int h,int fontSize,LongConsumer onPick) {
+        if (rows.isEmpty()) return;
+        int pixels=fontSize<15?14:fontSize>16?18:16;
+        String[] labels=new String[rows.size()];
+        int width=w,initial=0;
+        for (int i=0;i<rows.size();i++) {
+            labels[i]=rows.get(i).label(main);
+            for (boolean bold:new boolean[]{false,true})
+                width=Math.max(width,ChamomiloUiV1Fonts.caption(pixels,bold,UiDensity.LOW).getWidth(labels[i])+54);
+            if (rows.get(i)==active) initial=i;
+        }
+        width=Math.min(hud.getWidth(),width);
+        int left=Math.max(0,Math.min(x+w-width,hud.getWidth()-width));
+        ChamomiloUiV1DropDown field=new ChamomiloUiV1DropDown(key,width,labels,i->{
+            Option picked=rows.get(i);
+            if (picked!=active) onPick.accept(picked.id);
+        });
+        int height=pixels+14;
+        field.resize(width,height);
+        field.setCaptionTypography(pixels,UiDensity.LOW,(height+pixels)/2-2,UiScale.BASE);
+        field.selectIndex(initial);
+        int top=y+h+Math.min(8,rows.size())*height+6>hud.getHeight()?y:y+h-height;
+        field.setLocation(left,top,width,height);
+        field.leftPressed(left+4,top+4,1);
+    }
+}

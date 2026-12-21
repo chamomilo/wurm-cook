@@ -99,10 +99,8 @@ public final class CookScan implements InventoryMetaListener {
         }
     }
 
-    void request() { requested=true; }
-
     /** True when a fresh local snapshot is needed before dispatch. */
-    boolean update(World world,boolean visible,boolean transferring,long now) {
+    boolean update(World world,boolean visible,boolean working,boolean transferring,long now) {
         SimpleServerConnectionClass server=world==null?null:world.getServerConnection();
         if (server!=null && (!server.isLoggedIn() || server.getServerConnectionListener()==null)) server=null;
         if (server!=connection || server!=null && manager!=world.getInventoryManager()) {
@@ -128,6 +126,7 @@ public final class CookScan implements InventoryMetaListener {
                 for (long id:new ArrayList<>(hidden.keySet())) release(id);
             return false;
         }
+        if (!working) return false;
         float px=world.getPlayerPosX(),py=world.getPlayerPosY(),ph=world.getPlayerPosH();
         int pl=world.getPlayerLayer();
         if (!active || Math.abs(px-x)>.02f || Math.abs(py-y)>.02f || Math.abs(ph-height)>.05f || pl!=layer) {
@@ -148,7 +147,10 @@ public final class CookScan implements InventoryMetaListener {
         if (dirty || rebuild) targets.choices.repick();
         dirty=false;
         nearby.clear();
-        for (CookTargets.Node n:targets.nearby) if (n.id>0) nearby.add(n.id);
+        // Surface/cave layer alone does not distinguish storeys. Use a more
+        // conservative envelope for unsolicited OPEN than for manual access.
+        for (CookTargets.Node n:targets.nearby)
+            if (n.id>0 && n.distance<=6f && Math.abs(n.heightDelta)<=2f) nearby.add(n.id);
         if (!hidden.isEmpty()) for (long id:new ArrayList<>(hidden.keySet())) {
             if (!nearby.contains(id) || manager.getWindow(id)!=hidden.get(id)) release(id);
         }
@@ -162,7 +164,7 @@ public final class CookScan implements InventoryMetaListener {
         // Bulk first, then ordinary containers, nearest first in each group.
         // OPEN on a populated hive can sting the character.
         for (boolean bulk:new boolean[]{true,false}) for (CookTargets.Node n:targets.nearby) {
-            if (n.id<=0 || (n.bin!=CookRules.Bin.OTHER)!=bulk || n.icon==287) continue;
+            if (!nearby.contains(n.id) || (n.bin!=CookRules.Bin.OTHER)!=bulk || n.icon==287) continue;
             if (!n.closed && !closing.containsKey(n.id)) {
                 if (!hidden.containsKey(n.id)) attempted.remove(n.id);
                 if (bulk) {

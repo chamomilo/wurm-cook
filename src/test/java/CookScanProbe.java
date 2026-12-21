@@ -41,7 +41,10 @@ public final class CookScanProbe {
         check(!data.hasRemaining(),"Unconsumed "+name+" payload");
     }
     private static void place(long id,float at,int layer,int icon,String model,String name) {
-        GroundItemData data=new GroundItemData(id,model,name,"",(byte)0,at,0,0,0,1,1,1,1,layer,"",
+        place(id,at,0,0,layer,icon,model,name);
+    }
+    private static void place(long id,float at,float y,float height,int layer,int icon,String model,String name) {
+        GroundItemData data=new GroundItemData(id,model,name,"",(byte)0,at,y,height,0,1,1,1,1,layer,"",
                 (short)icon,1,(byte)0,-10,(byte)0,-10,0);
         ground.put(id,new GroundItemCellRenderable(data));
     }
@@ -71,6 +74,9 @@ public final class CookScanProbe {
         place(160,2,-1,468,"model.container.storagebin.food.","Underground");
         place(170,1,0,287,"model.container.hive.wild.","Hive");
         place(180,1,0,355,"model.food.carrot.","carrot");
+        place(181,1,0,3,0,468,"model.container.storagebin.food.","Upstairs");
+        place(182,1,0,-3,0,468,"model.container.storagebin.food.","Downstairs");
+        place(183,-5,5,0,0,468,"model.container.storagebin.food.","Diagonal");
         manager.addWindow(140,"Oven");
         InventoryMetaWindowControl inv=manager.getWindow(-1);
         row(inv,101,-1,true,50);
@@ -96,11 +102,18 @@ public final class CookScanProbe {
         WurmCookWindow.openContents(book);
         WurmCookWindow body=(WurmCookWindow)book.getComponent();
         CookPanel p=body.panel;
+        long untouched=p.targets.revision;
         WurmCookWindow.pending(hud);
-        long start=CookPanel.now();
-        check(opens.equals(Arrays.asList(110L)),"Open Cooking runs a single pass, nearest bulk first");
+        p.tick(true,true,CookPanel.now()+17000);
         CookFeatureProbe.Trace ui=new CookFeatureProbe.Trace(body);
-        p.searchName("Carrot stew");ui.draw();ui.click("Carrot stew");ui.click("Select recipe");
+        p.searchName("Carrot stew");ui.draw();ui.click("Carrot stew");
+        check(p.targets.revision==untouched && p.targets.nearby.isEmpty() && opens.isEmpty() && nested.isEmpty(),
+                "No inventory scan, OPEN or expansion while browsing or previewing a recipe");
+        long start=CookPanel.now();
+        ui.click("Select recipe");
+        check(opens.equals(Arrays.asList(110L)) && p.targets.nodes.containsKey(181L) &&
+                p.targets.nodes.containsKey(182L) && p.targets.nodes.containsKey(183L),
+                "Only same-floor nearby objects auto-open, other objects remain available manually");
         check(p.station.item(0)==null,"No contents before server acceptance");
         manager.addWindow(110,"food storage bin [Winter stores]");
         p.tick(true,true,start+200);
@@ -172,11 +185,16 @@ public final class CookScanProbe {
         manager.removeWindow(110);manager.removeWindow(120);manager.removeWindow(150);
         opens.clear();closed.clear();shown.clear();
         hud.openRecipeListWindowVisible();
+        WurmCookWindow.openContents(book);
+        untouched=p.targets.revision;
         p.tick(true,true,start+6500);
+        ui.draw();
+        check(opens.isEmpty() && p.targets.revision==untouched,"No scan when reopening with an earlier recipe");
+        ui.clickHit("cancel");
         manager.addWindow(110,"Winter stores");
         row(manager.getWindow(110),113,110,false,77);
         p.tick(true,true,start+6600);
-        check(p.station.item(0).id==113 && opens.equals(Arrays.asList(110L)),"Reopening runs a new pass without movement");
+        check(p.station.item(0).id==113 && opens.equals(Arrays.asList(110L)),"Resume the recipe to start a new pass");
         p.targets.choices.chooseSupply(slot,110,p.station.item(0));
         server.sendAction(-1,new long[]{110},PlayerAction.OPEN);
         manager.removeWindow(110);
@@ -198,7 +216,7 @@ public final class CookScanProbe {
         hud.hideComponent(book);p.tick(false,true,start+22000);
         check(shown.equals(Arrays.asList(110L,160L)) && closed.equals(Arrays.asList(110L)),
                 "Manual request takes precedence even while the scan reply is outstanding");
-        System.out.println("PASS: reopen, native preload, no stationary retries, manual FSB access and selection, layer switch, competing OPEN.");
+        System.out.println("PASS: idle catalogue and preview, floor and distance filters, reopen, manual FSB, layer switch, competing OPEN.");
         opens.clear();nested.clear();shown.clear();
         hud.openRecipeListWindowVisible();
         row(manager.getWindow(160),161,160,false,50);

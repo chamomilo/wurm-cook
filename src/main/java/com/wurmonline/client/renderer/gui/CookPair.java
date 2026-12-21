@@ -15,7 +15,10 @@ final class CookPair {
     private final Set<Long> before=new HashSet<>();
     private final Map<Long,Long> candidates=new LinkedHashMap<>();
     private final Deque<Long> remainingResults=new ArrayDeque<>();
+    private final List<Delivery> deliveries=new ArrayList<>();
     private int expected=1;
+    private boolean streamFish;
+    private int confirmedCuts,routed;
     private int withdrawing=-1;
     private boolean fromBulk;
     private float oldWeight;
@@ -27,15 +30,12 @@ final class CookPair {
     private long deadline;
     private boolean sent,consumed;
     private final boolean[] staged=new boolean[2];
-    long result;
-    private long to,deliverySource,sentRevision;
-    private boolean deliverySent;
+    Delivery blocked;
     String error="";
     boolean failed() { return !error.isEmpty(); }
     long destination() { return destination; }
-    long deliveryTarget() { return to; }
     String progress() {
-        if (result!=0) return "Delivering result";
+        if (!deliveries.isEmpty()) return "Delivering result";
         if (sent) return "Cooking…";
         return "Moving ingredient";
     }
@@ -61,10 +61,11 @@ final class CookPair {
     }
 
     // The recipe handler checks mayCreatureInsertItem before consuming inputs.
-    // Both Fillet actions require a spare slot. Fish arrives on successive ticks,
-    // so reserve room for the entire batch before collecting and routing it.
+    // Both Fillet actions need a spare slot. Only fish sent directly to an FSB
+    // frees each result slot while the native action is still running.
     static final class Space {
         final int needed,free,results,outputFree;
+        final boolean streamFish;
         final CookTargets.Node node;
         final String issue;
 
@@ -76,7 +77,6 @@ final class CookPair {
             // A bulk row represents many units. Recheck the actual piece on arrival.
             results=local && ingredient!=null && !t.bulk(target)?
                     Math.max(1,CookPreparations.portions(recipe,CookJug.grams(ingredient))):1;
-            needed=moves+1+(local?results:0);
             free=t.mainSlots();
             int vessels=Integer.MAX_VALUE;
             if (distribution!=null) {
@@ -85,6 +85,9 @@ final class CookPair {
                 owner=available.isEmpty()?0:available.get(0);
             }
             node=t.nodes.get(owner);
+            streamFish=CookPreparations.fish(recipe) && distribution==null && node!=null && node.bin==CookRules.Bin.FSB;
+            int resultSlots=streamFish?1:results;
+            needed=moves+1+(local?resultSlots:0);
             int leaving=(paired && Objects.equals(t.parents.get(active),owner)?1:0)+
                     (Objects.equals(t.parents.get(target),owner)?1:0);
             outputFree=distribution==null && node!=null && !node.playerInventory && node.bin==CookRules.Bin.OTHER?
@@ -148,10 +151,10 @@ final class CookPair {
     }
 
     boolean advance(CookTargets t,CookOutput.Transport wire,long now) {
-        if (result!=0) {
-            if (!delivered(t,now)) return false;
-            if (distribution!=null) distribution.received(to,now);
-            return deliverNext(t,wire,now);
+        if (!deliveries.isEmpty()) {
+            if (!checkDeliveries(t,now)) return false;
+            if (!streamFish) return deliveries.isEmpty() && deliverNext(t,wire,now);
+            if (routed==expected) return deliveries.isEmpty();
         }
         if (sent) return observe(t,wire,now);
         if (withdrawing>=0 && !withdraw(t)) {
@@ -190,6 +193,7 @@ final class CookPair {
             return fail("Ingredient unavailable");
         fillet=CookCut.result(recipe,t.items.get(ids[1]));
         expected=space.results;
+        streamFish=space.streamFish;
         oldWeight=t.items.get(ids[1]).getWeight();
         deadline=now+30000;
         sent=true;
@@ -230,12 +234,13 @@ final class CookPair {
         boolean transformed=!paired && target!=null && !lines[1].matches(target) && matches(target);
         boolean cuttingFish=CookPreparations.fish(recipe);
         if (!consumed && t.nodes.containsKey(parents[1]) && (target==null || target.getWeight()<oldWeight || transformed)) {
-            // filetFish reports a weight change and a new ID on each server tick.
-            // Keep earlier portions while the same fish is still being cut.
+            // A single inventory refresh can cover several filetFish ticks.
             if(cuttingFish && target!=null && CookJug.grams(target)>=CookPreparations.FILLET_GRAMS) {
                 oldWeight=target.getWeight();
+                confirmedCuts=expected-CookPreparations.portions(recipe,CookJug.grams(target));
             } else {
                 consumed=true;
+                confirmedCuts=expected;
             }
             deadline=now+CookOutput.TIMEOUT;
         }
@@ -250,6 +255,7 @@ final class CookPair {
         }
         candidates.entrySet().removeIf(e->!cuttingFish && now-e.getValue()>CookOutput.TIMEOUT || !t.items.containsKey(e.getKey())
                 || !Objects.equals(t.parents.get(e.getKey()),t.main.id) || !matches(t.items.get(e.getKey())));
+        if (streamFish) return streamFillets(t,wire,now);
         if (!consumed || candidates.size()<expected) {
             if (now>=deadline) return fail(consumed?"Result not found":"Cooking unconfirmed");
             return false;
@@ -259,28 +265,63 @@ final class CookPair {
         return deliverNext(t,wire,now);
     }
 
+    private boolean streamFillets(CookTargets t,CookOutput.Transport wire,long now) {
+        // A new ID can precede its weight update. Never choose between
+        // competing IDs or send more fillets than the source fish has lost.
+        if (candidates.size()>expected-routed) return fail("Several possible results");
+        int ready=confirmedCuts-routed;
+        if (candidates.size()<=ready) {
+            for (long id:candidates.keySet()) {
+                if (!deliver(t,wire,now,id)) return false;
+                routed++;
+            }
+            candidates.clear();
+        }
+        // A late item may have a later delivery deadline than its weight tick.
+        if (deliveries.isEmpty() && now>=deadline) {
+            if (candidates.size()>1) return fail("Several possible results");
+            return fail(consumed?"Result not found":"Cooking unconfirmed");
+        }
+        return false;
+    }
+
     private boolean deliverNext(CookTargets t,CookOutput.Transport wire,long now) {
         while (!remainingResults.isEmpty()) {
-            result=remainingResults.removeFirst();
-            if (atDestination(t)) continue;
-            if (!deliver(t,wire,now)) return false;
+            long id=remainingResults.removeFirst();
+            if (distribution==null && Objects.equals(t.parents.get(id),destination)) continue;
+            deliver(t,wire,now,id);
+            return false;
         }
         return true;
     }
 
-    private boolean atDestination(CookTargets t) {
-        Long parent=t.parents.get(result);
-        if (parent==null) return false;
-        return parent==(distribution!=null?to:destination);
+    static final class Delivery {
+        final long id,to,source,revision,deadline;
+        Delivery(CookTargets t,long id,long to,long now) {
+            this.id=id;
+            this.to=to;
+            source=t.main.id;
+            revision=t.revision;
+            deadline=now+CookOutput.TIMEOUT;
+        }
+        boolean confirmed(CookTargets t) {
+            // An FSB absorbs the physical ID before its stock row updates.
+            Long parent=t.parents.get(id);
+            return Objects.equals(parent,to) || t.revision>revision && t.mainAvailable &&
+                    t.main.id==source && !Objects.equals(parent,source);
+        }
     }
 
-    private boolean deliver(CookTargets t,CookOutput.Transport wire,long now) {
-        deliverySent=false;
+    private boolean full(Delivery delivery) {
+        blocked=delivery;
+        return fail("Output full");
+    }
+
+    private boolean deliver(CookTargets t,CookOutput.Transport wire,long now,long result) {
         InventoryMetaItem item=t.items.get(result);
         if (item==null || !matches(item)) return fail("Result not found");
-        if (atDestination(t)) return true;
         if (!Objects.equals(t.parents.get(result),t.main.id)) return fail("Result not found");
-        to=destination;
+        long to=destination;
         if (distribution!=null) {
             List<Long> free=distribution.available(t,null,fillet);
             if (free.isEmpty()) return fail(distribution.key==null?"No empty pans":"Distribution complete");
@@ -289,31 +330,32 @@ final class CookPair {
         CookTargets.Node node=t.nodes.get(to);
         if (node==null) return fail("Out of reach");
         if (node.closed) return fail("Open inventory");
+        Delivery delivery=new Delivery(t,result,to,now);
         if (node.playerInventory?t.mainSlots()==0:node.bin==CookRules.Bin.OTHER && t.inventory(to).size()>=100)
-            return fail("Output full");
+            return full(delivery);
         String issue=CookRules.rejection(item.getType(),item.getBaseName(),item.getRarity(),item.getAuxData(),node);
         if (!issue.isEmpty()) return fail(issue);
-        deliverySource=t.main.id;
-        sentRevision=t.revision;
-        deadline=now+CookOutput.TIMEOUT;
-        request(()->{
-            wire.move(to,result);
-            deliverySent=true;
-        });
-        return false;
+        request(()->wire.move(delivery.to,result));
+        if (failed()) return false;
+        deliveries.add(delivery);
+        return true;
     }
 
-    private boolean delivered(CookTargets t,long now) {
-        if (atDestination(t)) return true;
-        // Bulk deposits absorb the physical ID. Check the source on the first
-        // fresh inventory snapshot, even if the bin's stock row hasn't changed.
-        if (deliverySent && t.revision>sentRevision && t.mainAvailable && t.main.id==deliverySource
-                && !Objects.equals(t.parents.get(result),deliverySource)) return true;
-        if (!t.nodes.containsKey(to)) return fail("Out of reach");
-        if (now>=deadline) {
-            if (!t.mainAvailable || t.main.id!=deliverySource) return fail("Delivery unconfirmed");
-            return fail("Output full");
+    // Each fillet has its own receipt and timeout. Later cuts cannot extend a
+    // stalled move, and a slow receipt does not hold up the next fillet.
+    private boolean checkDeliveries(CookTargets t,long now) {
+        for (Iterator<Delivery> it=deliveries.iterator();it.hasNext();) {
+            Delivery delivery=it.next();
+            if (delivery.confirmed(t)) {
+                if (distribution!=null) distribution.received(delivery.to,now);
+                it.remove();
+            } else if (!t.nodes.containsKey(delivery.to)) {
+                return fail("Out of reach");
+            } else if (now>=delivery.deadline) {
+                if (!t.mainAvailable || t.main.id!=delivery.source) return fail("Delivery unconfirmed");
+                return full(delivery);
+            }
         }
-        return false;
+        return true;
     }
 }

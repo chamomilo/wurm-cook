@@ -1171,10 +1171,121 @@ final class CookFeatureProbe {
         check(moves.size()==4 && moves.get(3).equals("39514:39501"),"600 g of fish yields one fillet");
         inv.removeItem(39514);add(inv,39514,39501,524,"fillet of brook trout","",false,0);observePair(p,hud);
         check(!p.output.busy(),"Confirm trout delivery");
+        inv.removeItem(39512);
+        testFishToBin(ui,hud,inv,fsb,moves);
         stockInventory=null;
-        for(long id:new long[]{39514,39512,39503,39502,39501,39500})inv.removeItem(id);
+        for(long id:new long[]{39514,39503,39502,39501,39500})inv.removeItem(id);
         p.transfer=previous;p.targets.refresh(hud,true);
         System.out.println("PASS: Fish fillet native action, 22 species, food states, FSB, two tick delivery and Chopped fish fillet.");
+    }
+
+    private static void testFishToBin(Trace ui,HeadsUpDisplay hud,InventoryMetaWindowControl inv,
+                                      InventoryMetaWindowControl fsb,List<String> moves) {
+        CookPanel p=ui.body.panel;
+        Recipe fish=p.recipes.current();
+        int before=fillets.size();
+        moves.clear();
+        add(inv,39600,39500,524,"fillet of salmon","",false,0);
+        add(inv,39601,39500,504,"salmon","",false,0);
+        inv.updateItemData(39601,54.86f,0f,13.716f,(short)-1);
+        observePair(p,hud);
+        int fill=p.targets.mainSlots()-15;
+        for(int i=0;i<fill;i++)add(inv,39700+i,39500,357,"carrot","",false,0);
+        observePair(p,hud);ui.draw();
+        check(!ui.enabled("cook.tool") && ui.seen.containsKey("Free inventory slots · 15 / 42"),
+                "A backpack still collects the batch first: "+ui.seen.keySet());
+        ui.clickHit("receiver.button");ui.clickHit("dest29230");
+        check(ui.enabled("cook.tool") && p.targets.mainSlots()==15,"13,716 g salmon to FSB with 15 slots");
+        for(int i=0;i<14;i++)add(inv,39800+i,39500,357,"carrot","",false,0);
+        observePair(p,hud);ui.draw();
+        check(!ui.enabled("cook.tool") && ui.seen.containsKey("Free inventory slots · 1 / 2"),
+                "Leave the server's spare slot");
+        for(int i=0;i<14;i++)inv.removeItem(39800+i);
+        observePair(p,hud);ui.draw();ui.clickHit("cook.tool");
+        check(fillets.size()==before+1 && fillets.get(before)==39601,"One FILET for all 41 portions");
+        add(inv,39602,39500,524,"fillet of perch","",false,0);
+        long start=CookPanel.now();
+        for(int n=1;n<=41;n++) {
+            long id=39610+n,now=start+n*1000L;
+            if(n%2==1)add(inv,id,39500,524,"fillet of salmon","",false,0);
+            else inv.updateItemData(39601,54.86f,0f,(13716-330*n)/1000f,(short)-1);
+            p.targets.refresh(hud,true);p.output.observePair(p.targets,now);
+            check(moves.size()==n-1 && p.output.busy(),"Wait for both messages at cut "+n);
+            if(n==41)inv.removeItem(39601);
+            else if(n%2==1)inv.updateItemData(39601,54.86f,0f,(13716-330*n)/1000f,(short)-1);
+            else add(inv,id,39500,524,"fillet of salmon","",false,0);
+            p.targets.refresh(hud,true);p.output.observePair(p.targets,now+10);
+            p.output.observePair(p.targets,now+20);
+            check(moves.size()==n && moves.get(n-1).equals(id+":29230") && p.output.busy(),
+                    "Send the new salmon fillet immediately and exactly once at cut "+n+": "+moves);
+            if(n!=40) {
+                inv.removeItem(id);
+                p.targets.refresh(hud,true);p.output.observePair(p.targets,now+30);
+                check(p.output.busy(),"Do not finish early, even with out-of-order receipts");
+            }
+        }
+        inv.removeItem(39650);
+        p.targets.refresh(hud,true);p.output.observePair(p.targets,start+41500);
+        check(!p.output.busy() && p.output.delivered(fish) && moves.size()==41 && fillets.size()==before+1 &&
+                p.targets.items.containsKey(39600L) && p.targets.items.containsKey(39602L),
+                "All 41 receipts, old salmon and unrelated perch left in place");
+        System.out.println("PASS: 13,716 g salmon, 15 slots, 41 immediate FSB transfers, reversed events and delayed receipts.");
+
+        inv.removeItem(39602);
+        add(fsb,39603,-1,504,"salmon","1x",false,0);
+        fsb.updateItemData(39603,75f,0f,.084f,(short)-1);
+        observePair(p,hud);
+        int extra=p.targets.mainSlots()-2;
+        for(int i=0;i<extra;i++)add(inv,39800+i,39500,357,"carrot","",false,0);
+        observePair(p,hud);ui.draw();
+        check(!ui.enabled("cook.tool") && ui.seen.containsKey("Free inventory slots · 2 / 3"),
+                "Withdrawal from the same FSB needs one extra slot");
+        inv.removeItem(39800);observePair(p,hud);ui.draw();ui.clickHit("cook.tool");answerOne(p);
+        check(moves.size()==42 && moves.get(41).equals("39603:39500"),"Stage one fish from the selected FSB");
+        fsb.removeItem(39603);
+        add(inv,39604,39500,504,"salmon","",false,0);
+        inv.updateItemData(39604,75f,0f,.630f,(short)-1);observePair(p,hud);
+        check(p.targets.mainSlots()==2 && fillets.size()==before+2 && fillets.get(before+1)==39604,
+                "Two free slots suffice after withdrawal");
+        for(long id=39605;id<=39606;id++) {
+            if(id==39605)inv.updateItemData(39604,75f,0f,.300f,(short)-1);
+            else inv.removeItem(39604);
+            add(inv,id,39500,524,"fillet of salmon","",false,0);observePair(p,hud);
+            check(moves.get(moves.size()-1).equals(id+":29230"),"Return each portion to the source FSB");
+            inv.removeItem(id);observePair(p,hud);
+        }
+        check(!p.output.busy() && p.output.delivered(fish) && moves.size()==44,"Two slots, two deliveries");
+        for(int i=1;i<extra;i++)inv.removeItem(39800+i);
+        for(int i=0;i<fill;i++)inv.removeItem(39700+i);
+
+        add(inv,39607,39500,504,"salmon","",false,0);
+        inv.updateItemData(39607,75f,0f,.96f,(short)-1);
+        observePair(p,hud);ui.draw();ui.clickHit("cook.tool");
+        inv.updateItemData(39607,75f,0f,.300f,(short)-1);
+        for(long id=39608;id<=39609;id++)add(inv,id,39500,524,"fillet of salmon","",false,0);
+        observePair(p,hud);
+        check(moves.size()==46 && moves.contains("39608:29230") && moves.contains("39609:29230"),
+                "Two cuts in one snapshot");
+        inv.removeItem(39609);inv.removeItem(39607);
+        add(inv,39610,39500,524,"fillet of salmon","",false,0);
+        p.targets.refresh(hud,true);p.output.observePair(p.targets,CookPanel.now()+2000);
+        inv.removeItem(39610);
+        p.targets.refresh(hud,true);p.output.observePair(p.targets,CookPanel.now()+5500);
+        check(!p.output.busy() && p.output.full(29230) && !p.output.delivered(fish) &&
+                moves.size()==47 && p.targets.items.containsKey(39608L),"A late cut cannot mask an earlier stalled delivery");
+        inv.removeItem(39608);inv.removeItem(39600);
+        add(fsb,39611,-1,524,"fillet of salmon","1x",false,0);observePair(p,hud);
+        check(!p.output.full(29230) && moves.size()==47,"Late bulk receipt clears the block without a retry");
+        add(inv,39612,39500,504,"salmon","",false,0);
+        inv.updateItemData(39612,75f,0f,.3f,(short)-1);
+        observePair(p,hud);ui.draw();ui.clickHit("cook.tool");
+        inv.removeItem(39612);
+        for(long id=39613;id<=39614;id++)add(inv,id,39500,524,"fillet of salmon","",false,0);
+        observePair(p,hud);
+        check(!p.output.busy() && p.output.failure(fish).equals("Several possible results") && moves.size()==47,
+                "Do not guess between two new matching fillets for a single cut");
+        inv.removeItem(39613);inv.removeItem(39614);
+        System.out.println("PASS: Fish from and to one FSB, 3/2 slot thresholds, grouped ticks, independent timeout and no retry.");
     }
 
     private static void testMeatFillet(RecipeListWindow book,Trace ui) {
@@ -1282,6 +1393,7 @@ final class CookFeatureProbe {
                 "Only weapon knives, exclude cutlery and renamed leather knife");
         knives.selectIndex(1);ui.draw();
         check(p.station.selected(0)==24410 && ui.scenes.contains("tool-knife"),"Explicit carving knife wins over default");
+        testToolPin(book,ui,inv,bacon,fillet,menus);
         menuTarget=0;int sent=fillets.size();ui.click("Fillet");
         check(menuTarget==0&&activeTool==24410&&fillets.size()==sent+1,"Carving knife directly fillets pork");
         contents.getItem(24401).setMaterialId(MATERIAL_MEAT_BEEF);
@@ -1330,6 +1442,53 @@ final class CookFeatureProbe {
         }
         for(int i=0;i<names.length;i++)inv.removeItem(28300+i);
         System.out.println("PASS: All 13 standard knife recipe requirements, four weapon knives for Fillet.");
+    }
+
+    private static void testToolPin(RecipeListWindow book,Trace ui,InventoryMetaWindowControl inv,
+                                    Recipe bacon,Recipe fillet,List<WurmDropdownPopup> menus) {
+        CookPanel p=ui.body.panel;
+        HeadsUpDisplay hud=book.getHud();
+        String slot=p.station.key(0);
+        ui.clickHit("remember.0.24410");
+        check(p.station.pinned(0) && !ui.enabled("select.0.button"),"Pinned knife disables the picker");
+        Recipe fish=CookPreparations.ingredient("Fish fillet",p.recipes.known);
+        ui.clickHit("choose");p.searchName("fish fillet");ui.draw();
+        ui.clickHit("recipe"+fish.getRecipeId());ui.clickHit("preview.select");
+        check(p.recipes.current()==fish && p.station.selected(0)==24407 && !p.station.pinned(0),
+                "The knife is pinned only for the active preparation");
+        ui.clickHit("choose");ui.clickHit("catalog.book");
+        ((ChamomiloUiV1DropDown)menus.get(menus.size()-1).dropDown).selectIndex(1);
+        p.searchName("Bacon");ui.draw();ui.clickHit("recipe-518");ui.clickHit("preview.select");
+        p.recipes.chooseStep(1);ui.draw();
+        check(p.recipes.current()==fillet && p.station.pinned(0) && p.station.selected(0)==24410,
+                "Danky's Bacon uses the same pinned Meat fillet knife");
+        hud.hideComponent(book);WurmCookWindow.pending(hud);WurmCookWindow.openFromBuild(hud,null);
+        p.searchName("Bacon");ui.draw();ui.clickHit("recipe"+bacon.getRecipeId());ui.clickHit("preview.select");
+        ui.clickHit("book2");
+        check(p.station.selected(0)==24410 && p.station.pinned(0),"Reopen personal book and return to Bacon");
+
+        CookPanel fresh=new CookPanel(book);
+        fresh.recipes.refresh(book);fresh.recipes.pin(bacon);fresh.recipes.chooseStep(1);
+        fresh.targets.refresh(hud,true);fresh.station.sync();
+        check(fresh.station.selected(0)==24410 && fresh.station.pinned(0),"New window reloads the exact knife from disk");
+        CookToolPins other=new CookToolPins();
+        other.use("Test world","Other");
+        check(other.get(slot)==0,"No pin shared across characters");
+        other.use("Second world","CookTester");
+        check(other.get(slot)==0,"No pin shared across servers");
+
+        inv.removeItem(24410);p.targets.refresh(hud,true);ui.draw();
+        check(p.station.selected(0)==0 && ui.enabled("remember.0.24410") && ui.seen.containsKey("unpin") &&
+                ui.seen.containsKey("Unavailable") && !ui.enabled("select.0.button") && !ui.enabled("cook.tool"),
+                "Missing pinned knife remains checked without substituting a different tool");
+        add(inv,24410,24400,1201,"carving knife","",false,1);p.targets.refresh(hud,true);ui.draw();
+        check(p.station.pinned(0) && p.station.selected(0)==24410 && ui.enabled("cook.tool"),"Returned knife resumes");
+        inv.removeItem(24410);p.targets.refresh(hud,true);ui.draw();ui.clickHit("remember.0.24410");
+        other.use("Test world","CookTester");
+        check(other.get(slot)==0 && !p.station.pinned(0) && p.station.selected(0)==24407 && ui.enabled("select.0.button"),
+                "Unpin while missing re-enables selection and removes the saved pin");
+        add(inv,24410,24400,1201,"carving knife","",false,1);p.targets.refresh(hud,true);ui.draw();
+        System.out.println("PASS: tool pin across recipes, books, reopen, disk reload, profiles, absence, return and manual unpin.");
     }
 
     private static void testFilletFromStorage(RecipeListWindow book,Trace ui,InventoryMetaWindowControl inv,Recipe bacon) {

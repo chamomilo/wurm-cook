@@ -71,7 +71,12 @@ public final class WindowProbe {
                 .setBody("{if ($1==com.wurmonline.shared.constants.PlayerAction.REPAIR) "+gui+"CookFeatureProbe.repairs.add(java.lang.Long.valueOf($2));else if ($1==com.wurmonline.shared.constants.PlayerAction.FILET) "+gui+"CookFeatureProbe.fillets.add(java.lang.Long.valueOf($2));else if ($1==com.wurmonline.shared.constants.PlayerAction.DROP) "+gui+"CookFeatureProbe.dropped.add(java.lang.Long.valueOf($2));else "+gui+"CookFeatureProbe.volumes.add(java.lang.Integer.valueOf($1.getId()));}");
         CtClass world = pool.get("com.wurmonline.client.game.World");
         if (world.getClassInitializer()!=null) world.getClassInitializer().setBody("{}");
-        world.getDeclaredConstructors()[0].setBody("{this.inventoryManager=new com.wurmonline.client.game.inventory.InventoryMetaWindowManager();}");
+        CtClass player=pool.get("com.wurmonline.client.game.PlayerObj");
+        if (player.getClassInitializer()!=null) player.getClassInitializer().setBody("{}");
+        player.getDeclaredConstructors()[0].setBody("{}");
+        player.getDeclaredMethod("getPlayerName").setBody("{return \"CookTester\";}");
+        world.getDeclaredConstructors()[0].setBody("{this.inventoryManager=new com.wurmonline.client.game.inventory.InventoryMetaWindowManager();"+
+                "this.player=new com.wurmonline.client.game.PlayerObj(this);this.serverName=\"Test world\";}");
         CtClass connection=pool.get("com.wurmonline.client.comm.SimpleServerConnectionClass");
         connection.getDeclaredConstructors()[0].setBody("{this.serverConnectionListener=$1;}");
         connection.getDeclaredMethod("isLoggedIn").setBody("{return this.serverConnectionListener!=null;}");
@@ -96,7 +101,7 @@ public final class WindowProbe {
         world.getDeclaredMethod("getPlayerLayer").setBody("{return "+gui+"CookScanProbe.layer;}");
         String cell="com.wurmonline.client.renderer.cell.";
         pool.get(cell+"CellRenderable").getDeclaredConstructors()[0].setBody("{}");
-        pool.get(cell+"StaticModelRenderable").getDeclaredConstructors()[0].setBody("{super();this.x=$2;this.y=$4;}");
+        pool.get(cell+"StaticModelRenderable").getDeclaredConstructors()[0].setBody("{super();this.x=$2;this.h=$3;this.y=$4;}");
         pool.get(cell+"GroundItemCellRenderable").getDeclaredConstructors()[0].setBody(
                 "{super($1.getModelName(),$1.getX(),$1.getH(),$1.getY(),0f,$1.getLayer(),1f);this.item=$1;}");
         connection.getDeclaredMethod("sendBmlResponse").setBody("{"+gui+"CookLayoutProbe.captureAnswer($1,$2);}");

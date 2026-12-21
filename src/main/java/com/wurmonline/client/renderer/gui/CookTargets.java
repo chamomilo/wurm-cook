@@ -29,7 +29,7 @@ final class CookTargets {
         final List<Node> children = new ArrayList<>();
         boolean closed;
         Boolean lit;
-        float distance, quality, damage;
+        float distance, heightDelta, quality, damage;
         Node(long id, int icon, String name, String base) {
             this(id,icon,name,base,false);
         }
@@ -168,6 +168,7 @@ final class CookTargets {
 
     private void readInventories(HeadsUpDisplay hud, boolean remastered) {
         World w=hud.getWorld();
+        if (w!=null && w.getPlayer()!=null) choices.tools.use(w.getServerName(),w.getPlayer().getPlayerName());
         InventoryMetaWindowManager manager=w==null?null:w.getInventoryManager();
         InventoryMetaWindowView inv=manager==null?null:manager.getPlayerInventory();
         InventoryMetaItem root=inv==null?null:inv.getRootItem();
@@ -190,26 +191,26 @@ final class CookTargets {
         if (listener==null) return;
         Map<Long,InventoryMetaWindowView> views=CookRecipes.read(WINDOWS,manager);
         Map<Long,GroundItemCellRenderable> ground=CookRecipes.read(GROUND,listener);
-        float px=w.getPlayerPosX(),py=w.getPlayerPosY();
+        float px=w.getPlayerPosX(),py=w.getPlayerPosY(),ph=w.getPlayerPosH();
         int layer=w.getPlayerLayer();
         for (GroundItemCellRenderable obj : ground.values()) {
             float dx=obj.getXPos()-px, dy=obj.getYPos()-py;
             if (!reachable(dx,dy,obj.getLayer(),layer)) continue;
             ObjectData data=CookRecipes.read(DATA,obj);
-            world(obj.getId(),dx,dy,data,views,remastered);
+            world(obj.getId(),dx,dy,obj.getHPos()-ph,data,views,remastered);
         }
         for (CreatureCellRenderable obj : listener.getCreatures().values()) {
             if (!obj.isItem()) continue;
             float dx=obj.getXPosValue(1f)-px, dy=obj.getYPosValue(1f)-py;
             if (reachable(dx,dy,obj.getLayer(),layer))
-                world(obj.getId(),dx,dy,obj.getCreatureData(),views,remastered);
+                world(obj.getId(),dx,dy,obj.getHPosValue(1f)-ph,obj.getCreatureData(),views,remastered);
         }
         nearby.sort(Comparator.comparingDouble((Node n)->n.distance).thenComparing(ORDER));
         roots.addAll(nearby);
         expanded.retainAll(nodes.keySet());
     }
 
-    private void world(long id, float dx, float dy, ObjectData data, Map<Long,InventoryMetaWindowView> views,
+    private void world(long id, float dx, float dy, float dh, ObjectData data, Map<Long,InventoryMetaWindowView> views,
                        boolean remastered) {
         if (data==null || nodes.containsKey(id)) return;
         InventoryMetaWindowView view=views.get(id);
@@ -227,6 +228,7 @@ final class CookTargets {
         String name=view!=null && !blank(view.getWindowName()) ? view.getWindowName() : base;
         Node n=new Node(id,icon,blank(name) ? "#"+id : name,base);
         n.distance=(float)Math.hypot(dx,dy);
+        n.heightDelta=dh;
         n.closed=view==null;
         String state="."+model.toLowerCase(Locale.ROOT)+".";
         if (state.contains(".lit.") || state.contains(".burning.")) n.lit=true;

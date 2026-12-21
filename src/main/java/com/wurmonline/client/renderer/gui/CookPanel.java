@@ -186,7 +186,6 @@ final class CookPanel {
     void searchName(String text) { nameQuery=text; scroll.remove("catalog"); }
     void searchIngredient(String text) { ingredientQuery=text; scroll.remove("catalog"); }
     void contents() {
-        scan.request();
         chooser=true;switchBook(false);
         supplyLine=null;dropdown=false;floating=Long.MIN_VALUE;
         nameQuery="";ingredientQuery="";scroll.remove("catalog");scroll.remove("details");nextRecipes=0;
@@ -272,27 +271,26 @@ final class CookPanel {
     static long now() { return System.nanoTime()/1000000; }
     void tick(boolean visible,boolean remastered,long time) {
         highRes=remastered;
-        boolean transferring=output.busy() || station.pending();
-        if (scan.update(hud.getWorld(),visible,transferring,time) || output.changed) nextItems=0;
-        if (visible || output.busy() || station.pending()) poll(visible,time);
-        scan.dispatch(time);
-    }
-
-    private void poll(boolean visible,long time) {
         if (visible && time>=nextRecipes) {
             recipes.refresh(book);
             if (recipes.goal()==null && output.armed) output.arm(false,targets);
             nextRecipes=time+750;
         }
-        if (time>=nextItems && (visible || output.busy() || station.pending())) {
+        // A preview or the old recipe behind the catalogue is not an active
+        // kitchen. Only outstanding transfers still need inventory receipts.
+        boolean working=visible && !chooser && recipes.current()!=null;
+        boolean transferring=output.busy() || station.pending();
+        if (scan.update(hud.getWorld(),visible,working,transferring,time) || output.changed) nextItems=0;
+        if (time>=nextItems && (working || transferring)) {
             targets.refresh(hud,highRes);
-            if (visible) scan.snapshot(targets);
-            if (visible || station.pending()) station.sync();
+            if (working) scan.snapshot(targets);
+            if (working || station.pending()) station.sync();
             output.check(targets,time);
             output.observePair(targets,time);
-            if (visible) output.observe(targets,recipes,time);
+            if (working) output.observe(targets,recipes,time);
             nextItems=time+(output.busy()||output.armed||station.pending() ? 250 : dropdown?450:950);
         }
+        if (working) scan.dispatch(time);
     }
 
     private String tr(String key) { return strings.get(key,locale); }
@@ -722,7 +720,7 @@ final class CookPanel {
         if(width>=620)p.heading(tr(recipes.danky?"Recipes":"Known recipes"),left+14,top+9,pickerX-left-25,28,GOLD,true);
         bookPicker(pickerX,top+9,pickerW);
         button("cancel",tr("Close"),"",left+width-12-buttonW,top+9,buttonW,28,()->{
-            if(recipes.goal()==null)book.closePressed();else chooser=false;
+            if(recipes.goal()==null)book.closePressed();else {chooser=false;nextItems=0;}
         });
         int fieldW=(width-34)/2;
         p.small(tr("Recipe name"),left+11,top+43,fieldW,20,GOLD,true,false);
@@ -778,8 +776,8 @@ final class CookPanel {
 
     private void selectRecipe(short id) {
         Recipe live=recipes.lookup(id);if(live==null)return;
-        recipes.pin(recipes.forCooking(live));resetSteps();targets.refresh(hud,highRes);
-        scroll.keySet().removeIf(k->!k.equals("catalog"));chooser=false;
+        recipes.pin(recipes.forCooking(live));resetSteps();
+        scroll.keySet().removeIf(k->!k.equals("catalog"));chooser=false;nextItems=0;
     }
 
     // Keep visual row positions independent of the recipe indices used by nested steps.
@@ -1237,9 +1235,10 @@ final class CookPanel {
         }
         String key="select."+index;
         boolean remember=!ingredient;
-        boolean locked=remember && item!=null && choices.pinned(slot,item.id);
+        long toolPin=line.zone==CookRecipes.Zone.TOOL?choices.tools.get(slot):0;
+        boolean locked=toolPin>0 || remember && item!=null && choices.pinned(slot,item.id);
         int half=h/2;
-        String info=item==null?tr(options.isEmpty()?"Unavailable":"Select a source"):item.details(strings,locale);
+        String info=item==null?tr(locked || options.isEmpty()?"Unavailable":"Select a source"):item.details(strings,locale);
         String autoLabel="(AUTO-PICK)";
         int autoWidth=autoPick?p.dataWidth(autoLabel,true):0;
         String tip=line.tip(options.isEmpty()?tr(line.zone==CookRecipes.Zone.COOKER?"No heater in reach":"No required item in your inventory"):
@@ -1258,7 +1257,7 @@ final class CookPanel {
                         !slot.equals(CookJug.slot(recipes.current(),index,index<0?CookJug.TOOL:station.line(index)))) return;
                 if (equipment) { station.equip(line.zone,picked); return; }
                 CookChoices.Option current=choices.current(slot,choices.list(targets,line));
-                if (current!=null && choices.pinned(slot,current.id)) return;
+                if (choices.tools.get(slot)>0 || current!=null && choices.pinned(slot,current.id)) return;
                 for (CookChoices.Option candidate:choices.list(targets,line))
                     if (candidate.id==picked) { choices.choose(slot,picked); break; }
             });
@@ -1284,11 +1283,15 @@ final class CookPanel {
             } else button(key+".button",tr("Press to select"),tip,bx,by,120,24,open);
             end=bx-4;
         }
-        if (remember && item!=null) {
+        if (remember && (item!=null || toolPin>0)) {
             int by=y+(h-24)/2;
             String type=line.zone==CookRecipes.Zone.TOOL?"tool":line.zone==CookRecipes.Zone.COOKER?"heater":"container";
-            boolean over=hit("remember."+index+"."+item.id,tr(CookText.pinHint(type)),end-24,by,24,24,
-                    ()->{choices.remember(slot,item.id);if (line.zone==CookRecipes.Zone.CONTAINER) station.distribute=false;});
+            long id=item==null?toolPin:item.id;
+            boolean over=hit("remember."+index+"."+id,tr(CookText.pinHint(type)),end-24,by,24,24,()->{
+                if (line.zone==CookRecipes.Zone.TOOL) choices.rememberTool(slot,id);
+                else choices.remember(slot,id);
+                if (line.zone==CookRecipes.Zone.CONTAINER) station.distribute=false;
+            });
             p.pin(end-24,by,locked,over);
             end-=28;
         }

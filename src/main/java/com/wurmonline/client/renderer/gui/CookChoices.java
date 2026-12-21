@@ -64,6 +64,7 @@ final class CookChoices {
     }
 
     private final Map<String,Long> selected=new HashMap<>(), pinned=new HashMap<>();
+    final CookToolPins tools=new CookToolPins();
     private final Map<CookRecipes.Line,List<Option>> cache=new HashMap<>();
     private Option output;
     void refresh() { cache.clear(); output=null; }
@@ -76,7 +77,11 @@ final class CookChoices {
         return output;
     }
     void leaveStep() { selected.clear(); }
-    boolean pinned(String slot,long id) { return Objects.equals(pinned.get(slot),id); }
+    boolean pinned(String slot,long id) { return id>0 && tools.get(slot)==id || Objects.equals(pinned.get(slot),id); }
+    void rememberTool(String slot,long id) {
+        tools.toggle(slot,id);
+        selected.put(slot,id);
+    }
     void remember(String slot,long id) {
         if (pinned(slot,id)) pinned.remove(slot);
         else pinned.put(slot,id);
@@ -178,6 +183,11 @@ final class CookChoices {
     }
 
     Option current(String slot,List<Option> rows) {
+        long tool=tools.get(slot);
+        if (tool>0) {
+            for (Option o:rows) if (o.id==tool) return o;
+            return null;
+        }
         Long wanted=selected.getOrDefault(slot,pinned.get(slot));
         if (wanted!=null) for (Option o:rows) if (o.id==wanted) return o;
         return rows.isEmpty()?null:rows.get(0);

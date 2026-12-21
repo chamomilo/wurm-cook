@@ -112,8 +112,8 @@ final class CookOutput implements InventoryMetaListener {
             deliveredUntil=now+4000;
             finishPair();
         } else if (pair.failed()) {
-            if (pair.result!=0 && "Output full".equals(pair.error)) {
-                fullOutputs.put(pair.destination(),new FullOutput(t,pair.deliveryTarget(),pair.result));
+            if (pair.blocked!=null) {
+                fullOutputs.put(pair.destination(),new FullOutput(t,pair.blocked.to,pair.blocked.id));
             } else {
                 lastError=pair.error;
                 failedRecipe=pair.recipe.getRecipeId();

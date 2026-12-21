@@ -22,8 +22,10 @@ final class CookTargets {
         final long id;
         final short icon;
         final String name, base;
+        String alias;
         final CookRules.Bin bin;
         final boolean playerInventory;
+        final boolean storage;
         final List<Node> children = new ArrayList<>();
         boolean closed;
         Boolean lit;
@@ -37,10 +39,11 @@ final class CookTargets {
             this.name=name;
             this.base=base;
             this.playerInventory=playerInventory;
+            storage=playerInventory || CookRules.storage(icon,base);
             bin=CookRules.bin(icon,base);
         }
         String label() {
-            String suffix = quality>0 ? String.format(Locale.ROOT,"   Ql %.2f",quality) : "";
+            String suffix = quality>0 ? String.format(Locale.ROOT,"   QL %.2f",quality) : "";
             if (distance>0) suffix+="   "+Math.round(distance*10)/10f+" m";
             return name + suffix;
         }
@@ -53,9 +56,12 @@ final class CookTargets {
     }
 
     Node main;
+    boolean mainAvailable;
     private final Node equipment = new Node(EQUIPMENT,0,"Equipment","equipment");
     final Map<Long,Node> nodes = new LinkedHashMap<>();
     final List<Node> roots = new ArrayList<>();
+    final List<Node> nearby = new ArrayList<>();
+    final List<InventoryMetaWindowView> liveViews = new ArrayList<>();
     final Map<Long,InventoryMetaItem> items = new HashMap<>();
     final Map<Long,Long> parents = new HashMap<>();
     long revision;
@@ -65,6 +71,16 @@ final class CookTargets {
     int mainSlots() {
         if (freeSlots<0) freeSlots=Math.max(0,100-occupied(main.id));
         return freeSlots;
+    }
+    // Virtual inventory groups share the main inventory's slot budget.
+    boolean occupiesMainSlot(long id) {
+        Long parent=parents.get(id);
+        while (parent!=null && parent!=main.id) {
+            InventoryMetaItem group=items.get(parent);
+            if (group==null || !ItemTypeUtilites.isInventoryGroup(group.getTypeBits())) return false;
+            parent=parents.get(parent);
+        }
+        return parent!=null;
     }
     // Server Item.getNumItemsNotCoins counts virtual groups recursively. A
     // physical bag occupies one slot regardless of how many items it holds.
@@ -120,6 +136,8 @@ final class CookTargets {
         equipment.children.clear();
         nodes.clear();
         nodes.put(main.id,main);
+        nearby.clear();
+        liveViews.clear();
         roots.clear();
         roots.add(main);
         parents.clear();
@@ -155,30 +173,36 @@ final class CookTargets {
         InventoryMetaItem root=inv==null?null:inv.getRootItem();
         InventoryMetaItem inventory=inventoryHeader(root);
         clear(inventory);
+        mainAvailable=root!=null;
         if (manager==null) return;
+        if (inv!=null) liveViews.add(inv);
         contents(inventory==null?root:inventory,main);
         nodes.put(EQUIPMENT,equipment);
         if (inventory!=null) contents(root,equipment);
         InventoryMetaWindowView worn=manager.getPlayerEquipment();
-        if (worn!=null) contents(worn.getRootItem(),equipment);
+        if (worn!=null) {
+            liveViews.add(worn);
+            contents(worn.getRootItem(),equipment);
+        }
         roots.sort(Comparator.comparingInt((Node n)->n==main?0:1).thenComparing(ORDER));
         if (w.getServerConnection()==null) return;
         ServerConnectionListenerClass listener=w.getServerConnection().getServerConnectionListener();
         if (listener==null) return;
         Map<Long,InventoryMetaWindowView> views=CookRecipes.read(WINDOWS,manager);
         Map<Long,GroundItemCellRenderable> ground=CookRecipes.read(GROUND,listener);
-        List<Node> nearby=new ArrayList<>();
+        float px=w.getPlayerPosX(),py=w.getPlayerPosY();
+        int layer=w.getPlayerLayer();
         for (GroundItemCellRenderable obj : ground.values()) {
-            float dx=obj.getXPos()-w.getPlayerPosX(), dy=obj.getYPos()-w.getPlayerPosY();
-            if (!reachable(dx,dy,obj.getLayer(),w.getPlayerLayer())) continue;
+            float dx=obj.getXPos()-px, dy=obj.getYPos()-py;
+            if (!reachable(dx,dy,obj.getLayer(),layer)) continue;
             ObjectData data=CookRecipes.read(DATA,obj);
-            world(obj.getId(),dx,dy,data,views,nearby,remastered);
+            world(obj.getId(),dx,dy,data,views,remastered);
         }
         for (CreatureCellRenderable obj : listener.getCreatures().values()) {
             if (!obj.isItem()) continue;
-            float dx=obj.getXPosValue(1f)-w.getPlayerPosX(), dy=obj.getYPosValue(1f)-w.getPlayerPosY();
-            if (reachable(dx,dy,obj.getLayer(),w.getPlayerLayer()))
-                world(obj.getId(),dx,dy,obj.getCreatureData(),views,nearby,remastered);
+            float dx=obj.getXPosValue(1f)-px, dy=obj.getYPosValue(1f)-py;
+            if (reachable(dx,dy,obj.getLayer(),layer))
+                world(obj.getId(),dx,dy,obj.getCreatureData(),views,remastered);
         }
         nearby.sort(Comparator.comparingDouble((Node n)->n.distance).thenComparing(ORDER));
         roots.addAll(nearby);
@@ -186,9 +210,10 @@ final class CookTargets {
     }
 
     private void world(long id, float dx, float dy, ObjectData data, Map<Long,InventoryMetaWindowView> views,
-                       List<Node> nearby, boolean remastered) {
+                       boolean remastered) {
         if (data==null || nodes.containsKey(id)) return;
         InventoryMetaWindowView view=views.get(id);
+        if (view!=null) liveViews.add(view);
         String model=data.getModelName()==null ? "" : data.getModelName().toString();
         int matched=CookRules.worldIcon(data.getIconId(),model);
         int icon=matched==Integer.MIN_VALUE ? data.getIconId() : matched;
@@ -196,7 +221,8 @@ final class CookTargets {
         if (view==null && matched==Integer.MIN_VALUE) {
             String key=icon+"|"+model+"|"+base;
             if (worldTypes.size()>2048) worldTypes.clear();
-            if (!worldTypes.computeIfAbsent(key,k -> remastered && WurmCookSkin.container(model,icon,base))) return;
+            if (!worldTypes.computeIfAbsent(key,k -> CookRules.container(icon,base) ||
+                    remastered && WurmCookSkin.container(model,icon,base))) return;
         }
         String name=view!=null && !blank(view.getWindowName()) ? view.getWindowName() : base;
         Node n=new Node(id,icon,blank(name) ? "#"+id : name,base);
@@ -234,9 +260,9 @@ final class CookTargets {
                     (ItemTypeUtilites.isContainer(bits) || ItemTypeUtilites.isInventoryGroup(bits))) {
                 if (nodes.containsKey(id)) continue;
                 String base=item.getBaseName();
-                String name=item.getCustomName();
-                if (blank(name)) name=item.getDisplayName();
+                String name=item.getDisplayName();
                 child=new Node(id,item.getType(),blank(name) ? base : name,base);
+                child.alias=item.getCustomName();
                 child.quality=item.getQuality();
                 child.damage=item.getDamage();
                 nodes.put(id,child);
@@ -254,6 +280,10 @@ final class CookTargets {
         return rows;
     }
     private void append(List<Entry> rows,Node n,int depth) {
+        if (!n.storage) {
+            for (Node child:n.children) append(rows,child,depth);
+            return;
+        }
         rows.add(new Entry(n,depth));
         if (expanded.contains(n.id)) for (Node child : n.children) append(rows,child,depth+1);
     }

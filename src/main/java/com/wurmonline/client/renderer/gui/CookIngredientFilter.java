@@ -17,6 +17,8 @@ final class CookIngredientFilter {
     private final Set<String> matches=new HashSet<>();
     final String hint;
 
+    static String[] fishNames() { return GROUPS.getProperty("fish").split(","); }
+
     static CookIngredientFilter forName(String name) {
         if (CookTargets.blank(name)) return null;
         String base=name.toLowerCase(Locale.ROOT);
@@ -50,6 +52,7 @@ final class CookIngredientFilter {
             width+=title.length();
             String key=option.toLowerCase(Locale.ROOT);
             if (fillet) {
+                accept("fillet of "+key,raw,state);
                 accept(key+" fish fillet",raw,state);
                 accept("fish fillet",raw,state);
                 key+=" fillet";

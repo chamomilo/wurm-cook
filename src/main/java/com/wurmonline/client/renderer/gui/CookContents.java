@@ -85,9 +85,9 @@ final class CookContents {
                 slot.min=target*8/10;
                 slot.max=target*12/10;
                 slot.invalid=slot.count>0 && slot.max>0 && (slot.grams<slot.min || slot.grams>slot.max);
-            } else slot.invalid=slot.count>1 && !l.repeatable() && l.choiceHeading==null;
-            if (slot.invalid) problems.add(l.name+" · "+slot.amount()+" / "+(slot.liquid?slot.range():"1"));
-            else if (slot.count==0 && !l.optional() && !l.alternatives()) problems.add(l.name+" · 0 / 1");
+            } else slot.invalid=slot.count>0 && slot.count!=l.pieces && !l.repeatable() && l.choiceHeading==null;
+            if (slot.invalid) problems.add(l.name+" · "+slot.amount()+" / "+(slot.liquid?slot.range():l.pieces));
+            else if (slot.count==0 && !l.optional() && !l.alternatives()) problems.add(l.name+" · 0 / "+l.pieces);
         }
         for (Map.Entry<Integer,List<Portion>> entry:groups.entrySet()) {
             List<Portion> group=entry.getValue();
@@ -110,7 +110,7 @@ final class CookContents {
     }
     boolean occupied(CookRecipes.Line line) {
         Portion part=portions.get(line);
-        return line.choiceHeading==null?part!=null && part.count>0:
+        return line.choiceHeading==null?part!=null && part.count>=line.pieces:
                 groupMet.contains(line.group) || groupExcess.contains(line.group);
     }
 
@@ -126,6 +126,9 @@ final class CookContents {
             if (recipes.paired()) {
                 CookChoices.Option choice=t.choices.picked(slot,t.choices.pairOptions(recipes,t,line),t);
                 if (choice!=null && !byId.containsKey(choice.id)) id=choice.id;
+            } else if (recipes.toolAndIngredient()) {
+                CookChoices.Option choice=t.choices.ingredient(slot,CookStation.handSources(recipes,t,line,vessel),t);
+                if (choice!=null) id=choice.id;
             } else {
                 long preferred=t.choices.preferredItem(slot);
                 for (CookChoices.Option option:t.choices.list(t,line)) {

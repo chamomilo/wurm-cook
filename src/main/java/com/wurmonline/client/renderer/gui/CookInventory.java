@@ -11,9 +11,13 @@ final class CookInventory {
         final int depth;
         final short icon;
         final boolean children;
+        long groupParent;
         Row(String key,String name,String base,InventoryMetaItem item,int depth,short icon,boolean children) {
             this.key=key;this.name=name;this.base=base;this.item=item;this.depth=depth;this.icon=icon;this.children=children;
         }
+    }
+    static String groupKey(InventoryMetaItem item) {
+        return "group:"+item.getType()+":"+item.getDisplayName().toLowerCase(Locale.ROOT);
     }
     String query="";
     int sort=-1;
@@ -48,16 +52,19 @@ final class CookInventory {
         Map<String,List<InventoryMetaItem>> groups=new LinkedHashMap<>();
         for(InventoryMetaItem item:items) {
             if(!query.trim().isEmpty()&&!matches(t,item,new HashSet<Long>()))continue;
-            String name=CookMeat.displayName(item);
-            String key=t.nodes.containsKey(item.getId())?item.getType()+":"+name.toLowerCase(Locale.ROOT):"item:"+item.getId();
+            String key=t.nodes.containsKey(item.getId())?groupKey(item):"item:"+item.getId();
             groups.computeIfAbsent(key,k->new ArrayList<>()).add(item);
         }
         for(Map.Entry<String,List<InventoryMetaItem>> entry:groups.entrySet()) {
             List<InventoryMetaItem> group=entry.getValue();
             int indent=depth;
             if(group.size()>2) {
-                InventoryMetaItem first=group.get(0);String key="group:"+entry.getKey();
-                out.add(new Row(key,CookMeat.displayName(first)+" ("+group.size()+")",first.getBaseName(),null,depth,first.getType(),true));
+                InventoryMetaItem first=group.get(0);
+                long parent=t.parents.get(first.getId());
+                String key=parent+":"+entry.getKey();
+                Row groupRow=new Row(key,first.getDisplayName()+" ("+group.size()+")",first.getBaseName(),null,depth,first.getType(),true);
+                groupRow.groupParent=parent;
+                out.add(groupRow);
                 if(query.trim().isEmpty()&&!expanded.contains(key))continue;
                 indent++;
             }

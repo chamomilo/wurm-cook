@@ -29,6 +29,14 @@ public final class LoaderProbe {
             throw new AssertionError("Remastered must load first");
         String gui = "com.wurmonline.client.renderer.gui.";
         ClassPool pool = hooks.getClassPool();
+        if (pool.get(gui+"HeadsUpDisplay").getDeclaredMethod("addInventoryWindow")
+                .getAttribute("WurmCookScanV1")==null) throw new AssertionError("Inventory scan hook missing");
+        String inventory="com.wurmonline.client.game.inventory.InventoryMetaWindow";
+        if (highRes) Files.write(Paths.get("inventory.class"),pool.get(inventory).toBytecode());
+        loader.loadClass(inventory).getDeclaredMethods();
+        String connection="com.wurmonline.client.comm.SimpleServerConnectionClass";
+        if (highRes) Files.write(Paths.get("connection.class"),pool.get(connection).toBytecode());
+        loader.loadClass(connection).getDeclaredMethods();
         if (pool.get(gui+"HeadsUpDisplay").getDeclaredMethod("addDynamicComponent")
                 .getAttribute("WurmCookBulkV1")==null) throw new AssertionError("Bulk form hook missing");
         if (pool.get(gui + "RecipeListWindow").getDeclaredMethod("renderComponent")
@@ -38,7 +46,7 @@ public final class LoaderProbe {
         // Run the real transformed input methods in the disposable GUI test JVM.
         if (highRes) Files.write(Paths.get("quickbar.class"),pool.get(gui+"PlayerStateButtons").toBytecode());
         for (String name : new String[]{"HeadsUpDisplay", "RecipeListWindow", "WurmCookWindow",
-                "CookPanel", "CookRules", "CookTargets", "CookRecipes", "CookOutput","PlayerStateButtons"}) {
+                "CookPanel", "CookRules", "CookTargets", "CookScan", "CookRecipes", "CookOutput","PlayerStateButtons"}) {
             loader.loadClass(gui + name).getDeclaredMethods();
         }
         if (highRes) {

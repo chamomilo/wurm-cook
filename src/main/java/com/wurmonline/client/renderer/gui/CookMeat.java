@@ -7,9 +7,8 @@ import java.util.*;
 import java.util.regex.*;
 
 /** The native Fillet action copies the meat's material and food state to the result. */
-final class CookMeat {
+final class CookMeat extends CookCut {
     private static final Map<String,Byte> MATERIALS=new HashMap<>();
-    private static final List<String> STATES=Arrays.asList("raw","fried","grilled","boiled","roasted","steamed","baked","cooked");
     private static final Pattern NAME;
     static {
         for(byte id=ItemMaterials.MATERIAL_MEAT_BEAR;id<=ItemMaterials.MATERIAL_MEAT_TOUGH;id++)
@@ -19,12 +18,11 @@ final class CookMeat {
                 "(?:("+species+") )?(meat fillet|meat|fillet)(?:\\s*[,]\\s*("+species+")|\\s*\\(("+species+"|any)\\))?$");
     }
 
-    final boolean fillet;
     final byte material; // 0 means that the recipe accepts any meat material.
-    final int state;     // -1 means no preparation state was specified.
     private CookMeat(boolean fillet,byte material,int state) {
-        this.fillet=fillet;this.material=material;this.state=state;
+        super(fillet,state);this.material=material;
     }
+    boolean specific() { return material!=0 || state>=0; }
     static CookMeat parse(String name) {
         if(name==null)return null;
         String text=CookIngredientFilter.uncounted(name).toLowerCase(Locale.ROOT);
@@ -45,8 +43,22 @@ final class CookMeat {
     }
 
     // Cookbook groups and their child entries can specify different parts of a requirement.
-    CookMeat withDefaults(CookMeat other) {
+    CookMeat withDefaults(CookCut fallback) {
+        CookMeat other=(CookMeat)fallback;
         return new CookMeat(fillet,material==0?other.material:material,state<0?other.state:state);
+    }
+
+    static CookMeat filletOf(InventoryMetaItem source) {
+        return productOf(source,true);
+    }
+
+    static CookMeat productOf(InventoryMetaItem source,boolean fillet) {
+        CookMeat meat=parse(source.getBaseName());
+        byte id=source.getMaterialId();
+        if (id==0 || id==ItemMaterials.MATERIAL_MEAT) id=meat==null?0:meat.material;
+        int state=source.getAuxData()&15;
+        if (state==0 && meat!=null && meat.state>0) state=meat.state;
+        return new CookMeat(fillet,id,state);
     }
 
     String label(boolean asFillet) {
@@ -55,9 +67,6 @@ final class CookMeat {
         return Character.toUpperCase(text.charAt(0))+text.substring(1);
     }
 
-    boolean matches(InventoryMetaItem item) {
-        return matches(item.getType(),item.getBaseName(),item.getMaterialId(),item.getAuxData());
-    }
     boolean matches(short icon,String base,byte id,byte aux) {
         if(icon!=503 && icon!=523 || fillet && icon!=503)return false;
         CookMeat actual=parse(base);
@@ -77,10 +86,6 @@ final class CookMeat {
         byte id=item.getMaterialId();
         if(id<ItemMaterials.MATERIAL_MEAT_BEAR || id>ItemMaterials.MATERIAL_MEAT_TOUGH)return "";
         return MaterialUtilities.getMaterialString(id);
-    }
-    static String displayName(InventoryMetaItem item) {
-        String base=item.getBaseName(),material=species(item);
-        return material.isEmpty()||base.toLowerCase(Locale.ROOT).contains(material)?base:base+", "+material;
     }
     static String shortName(InventoryMetaItem item,String original) {
         String material=species(item);

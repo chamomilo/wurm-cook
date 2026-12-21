@@ -19,6 +19,7 @@ final class CookJug {
     // Only apply verified standard WU coefficients to a matching recipe and ingredient.
     // Unknown or customised recipes still allow manual measurement.
     static int ratio(Recipe r,CookRecipes.Line l) {
+        if(l.ratio>0)return l.ratio;
         String name=l.name.split(" / ",2)[0].trim();
         switch (r.getRecipeId()) {
         case 728: return "Stock".equalsIgnoreCase(r.getName()) && "Water".equalsIgnoreCase(name)?400:0;

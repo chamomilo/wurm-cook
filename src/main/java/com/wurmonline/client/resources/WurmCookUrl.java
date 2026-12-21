@@ -25,6 +25,9 @@ public final class WurmCookUrl extends ResourceUrl {
     public static InputStream outputRules() throws IOException {
         return asset("org/chamomilo/wurmcook/output.tsv");
     }
+    public static InputStream danky() throws IOException {
+        return asset("org/chamomilo/wurmcook/danky.tsv");
+    }
     public static InputStream ingredientGroups() throws IOException {
         return asset("org/chamomilo/wurmcook/ingredients.properties");
     }

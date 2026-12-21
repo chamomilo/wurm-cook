@@ -78,8 +78,13 @@ class CookPaint {
     }
     void icon(short id,int x,int y,int side) {
         if (id<0 || side<1) return;
-        Texture img=InventoryListComponent.getIcon(id);
+        drawIcon(InventoryListComponent.getIcon(id),x,y,side);
+    }
+    void drawIcon(Texture img,int x,int y,int side) {
         if (img!=null) Renderer.texturedQuadAlphaBlend(q,img,1f,1f,1f,1f,x,y,side,side,0f,0f,1f,1f);
+    }
+    void recipeIcon(Recipe recipe,int x,int y,int side) {
+        icon(recipe.getIcon(),recipe.getName(),x,y,side);
     }
     void icon(short id,String name,int x,int y,int side) {
         if(!CookArt.paint(this,name,x,y,side))icon(id,x,y,side);

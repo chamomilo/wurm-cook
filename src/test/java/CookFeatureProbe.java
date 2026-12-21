@@ -63,7 +63,7 @@ final class CookFeatureProbe {
             super.panel(x,y,w,h,wood);
         }
         @Override void art(String key,int x,int y,int w,int h,float u,float v,float du,float dv) {
-            if (key.startsWith("food-")) scenes.add(key);
+            if (key.startsWith("food-") || key.startsWith("tool-")) scenes.add(key);
             check(Trace.class.getResource("/org/chamomilo/wurmcook/art/"+key+".png")!=null,"Missing approved artwork "+key);
             if(key.equals("objects") && w==40) {
                 check(du==.25f && dv==.25f && u+du<=1 && v+dv<=1,"Select one complete object, without neighbours");
@@ -208,12 +208,101 @@ final class CookFeatureProbe {
         testPlayerInventoryAndDirectAdd(book,ui);
         testBarleyFlour(book,ui);
         testMeatFillet(book,ui);
+        testFishFillet(book,ui);
         testCookAction(book,ui);
         testNearbyBin(book,ui,diced);
         testBulkForm(book.getHud(),body.panel);
         testButter(book,ui);
         testVegetables(book,ui);
         previewApprovedStates(book,body);
+        testCookbooks(book,ui);
+    }
+
+    private static void testCookbooks(RecipeListWindow book,Trace ui) {
+        CookPanel p=ui.body.panel;
+        CookRecipes recipes=p.recipes;
+        p.contents();
+        ui.draw();
+        check(p.playerBook("Wolfbane").equals("Wolfbane book of recipes"),"Book starts with character name");
+        check(!recipes.danky && ui.enabled("catalog.book"),"Personal book is the default");
+        Map<Short,Recipe> before=new HashMap<>(recipes.known);
+        p.searchName("Full House Pizza");
+        ui.draw();
+        check(!ui.seen.containsKey("Full House Pizza"),"No reference entries in personal search");
+        List<WurmDropdownPopup> menus=CookRecipes.read(CookRecipes.field(HeadsUpDisplay.class,"dropdownPopups"),book.getHud());
+        ui.clickHit("catalog.book");
+        ChamomiloUiV1DropDown picker=(ChamomiloUiV1DropDown)menus.get(menus.size()-1).dropDown;
+        picker.selectIndex(1);
+        ui.draw();
+        check(recipes.danky && recipes.sorted.size()==696 && ui.seen.containsKey("Danky's cook book"),"Reference book");
+        check(recipes.sorted.stream().allMatch(r->CookPreparations.actionId(r)<0),"No reference action IDs");
+        check(recipes.sorted.stream().filter(r->recipes.describe(r).isEmpty()).count()==10,"Unfilled cards stay incomplete");
+        Recipe referenceFish=recipes.lookup((short)-524);
+        check(CookPreparations.fish(recipes.describe(referenceFish).get(1).link),"Danky's raw fish fillet links to Fillet");
+        for(short id:new short[]{-1355,-1356,-1357}) {
+            Recipe card=recipes.lookup(id);
+            check(card.getIcon()==562 && ((CookHighResPaint)ui.body.painter).recipeTexture(card,36)==
+                    org.wurmhighres.client.NativeItemIcons.overrideByName((short)562,"meal",null,36),"Meal variant uses the same item-0347");
+        }
+        p.searchIngredient("passata");
+        ui.draw();
+        ui.click("Full House Pizza");
+        check(ui.seen.containsKey("Dough") && ui.seen.containsKey("Passata · 20%") &&
+                ui.hit("favorite.-1013")==null,"Pizza preview without native favorite");
+        String out=System.getProperty("cook.preview.dir");
+        if(out!=null)new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-books.png");
+        ui.clickHit("preview.select");
+        Recipe pizza=recipes.current();
+        check(pizza.getRecipeId()==-1013 && before.equals(recipes.known),"Selection does not teach a recipe");
+        check(recipes.lines.stream().anyMatch(l->l.icon==285 && l.zone==CookRecipes.Zone.CONTAINER) &&
+                recipes.lines.stream().anyMatch(l->l.icon==289 && l.zone==CookRecipes.Zone.COOKER) &&
+                recipes.lines.stream().anyMatch(l->l.ratio==20 && l.icon==582 && l.link!=null) &&
+                recipes.lines.stream().filter(l->l.repeatable()).count()==12,"Pizza vessel, oven, ratio and alternatives");
+        InventoryMetaWindowControl inv=(InventoryMetaWindowControl)book.getHud().getWorld().getInventoryManager().getPlayerInventory();
+        add(inv,39100,-1,285,"baking stone","",true,0);
+        add(inv,39101,39100,525,"dough","",false,0);
+        add(inv,39102,39100,582,"passata","",false,0);
+        add(inv,39103,39100,695,"sausage","",false,0);
+        inv.updateItemData(39101,75f,0f,.6f,(short)-1);
+        inv.updateItemData(39102,75f,0f,.24f,(short)-1);
+        inv.updateItemData(39103,75f,0f,.6f,(short)-1);
+        oven=new CookTargets.Node(39104,289,"Oven","oven");
+        oven.lit=true;oven.closed=false;oven.distance=2f;
+        ovenInventory=null;
+        p.targets.refresh(book.getHud(),true);p.station.sync();
+        p.station.equip(CookRecipes.Zone.CONTAINER,39100);
+        p.station.equip(CookRecipes.Zone.COOKER,39104);
+        ui.draw();
+        check(ui.enabled("cook.heat"),"Danky pizza ready for real oven action "+ui.seen.keySet());
+        oven=null;
+        ui.clickHit("choose");
+        check(!recipes.danky && recipes.sorted.size()==before.size() && recipes.current()==pizza,"Reopen at personal book");
+        ui.clickHit("cancel");
+        check(recipes.current()==pizza,"Cancel preserves selected reference");
+        Recipe learned=recipe(1013,"full house pizza","Hot Food Cooking",678);
+        learned.setTarget(ingredient("Native detail","Native detail",-1,false,525));
+        register(book,learned,true);
+        recipes.refresh(book);
+        check(recipes.current()==pizza && recipes.sorted.contains(learned) && !recipes.sorted.contains(pizza),
+                "Only the game adds the recipe, without replacing the open card");
+        p.contents();
+        p.searchName("full house pizza");
+        ui.draw();
+        ui.clickHit("recipe1013");
+        check(ui.seen.containsKey("Native detail"),"Server recipe remains independent");
+        ui.clickHit("catalog.book");
+        picker=(ChamomiloUiV1DropDown)menus.get(menus.size()-1).dropDown;
+        picker.selectIndex(1);
+        p.searchName("fire whisky");
+        ui.draw();
+        ui.click("fire whisky");
+        check(ui.seen.containsKey("Incomplete recipe") && !ui.enabled("preview.select"),"No blank recipe selection");
+        ui.clickHit("catalog.book");
+        ((ChamomiloUiV1DropDown)menus.get(menus.size()-1).dropDown).selectIndex(0);
+        ui.draw();
+        check(!recipes.danky && !ui.seen.containsKey("fire whisky"),"Return to personal book");
+        ui.clickHit("cancel");
+        System.out.println("PASS: Two independent cookbooks, 696 reference cards, search, pizza, game discovery and reopen.");
     }
 
     private static void testHeader(RecipeListWindow book,Trace ui) {
@@ -275,8 +364,8 @@ final class CookFeatureProbe {
         check(sent.equals(Collections.singletonList("8510/26002/26012")),"Dicing uses the knife and new meat only: "+sent);
         inv.removeItem(26012);add(inv,26013,26000,503,"diced meat","",false,0);observePair(p,hud);
         check(moves.size()==2 && moves.get(1).equals("26013:26010"),"Move result to the chosen FSB");
-        inv.removeItem(26013);add(fsb,26013,-1,503,"diced meat","1x",false,0);observePair(p,hud);
-        check(!p.output.busy(),"Confirm result");
+        inv.removeItem(26013);observePair(p,hud);
+        check(!p.output.busy(),"Confirm diced meat before the merged FSB row arrives");
         oven=null;ovenInventory=null;
         for(long id=26003;id>=26000;id--)inv.removeItem(id);
         p.recipeSender=old;p.transfer=transport;p.targets.refresh(hud,true);
@@ -384,19 +473,26 @@ final class CookFeatureProbe {
         p.targets.refresh(hud,true);ui.draw();
         ui.clickHit("select.1.button");ui.clickHit("source.24504");
         ui.click("Cook");
-        check(sent.equals(Collections.singletonList("8518/24501/[24506]")) && menuTarget==0 &&
-                p.output.busy() && ui.hit("cook.prepare")==null,"Explicit salt onto bag pork with no context menu: "+sent);
-        ui.clickHit("receiver.button");ui.clickHit("dest24504");
-        add(inv,24509,24504,663,"raw bacon","",false,0);
+        check(moves.equals(Collections.singletonList("24506:24500")) && sent.isEmpty(),
+                "Only the pork is missing from main inventory");
+        inv.removeItem(24506);observePair(p,hud);
+        check(sent.isEmpty(),"Waiting for the selected pork to arrive");
+        add(inv,24506,24500,503,"fillet of meat","",false,0);
+        contents.getItem(24506).setMaterialId(MATERIAL_MEAT_PORK);
         observePair(p,hud);
-        check(moves.isEmpty(),"A fresh item alone is insufficient");
+        check(sent.equals(Collections.singletonList("8518/24501/[24506]")) && menuTarget==0 &&
+                p.output.busy() && ui.hit("cook.prepare")==null,"Use the selected IDs in main inventory: "+sent);
+        ui.clickHit("receiver.button");ui.clickHit("dest24504");
+        add(inv,24509,24500,663,"raw bacon","",false,0);
+        observePair(p,hud);
+        check(p.output.busy() && moves.size()==1,"A fresh item alone is insufficient");
         inv.removeItem(24506);inv.removeItem(24501);observePair(p,hud);observePair(p,hud);
-        check(moves.equals(Collections.singletonList("24509:24500")),"Transfer only the new bacon to original output: "+moves);
-        inv.removeItem(24509);add(inv,24509,24500,663,"raw bacon","",false,0);observePair(p,hud);
-        check(!p.output.busy(),"Confirmed first output");
+        check(!p.output.busy() && moves.size()==1,"Keep the original main destination even if the UI changed");
+        moves.clear();
         testOvenOutput(ui,hud,inv,contents,sent,moves);
         testBulkPair(ui,hud,inv,sent,moves);
         testPairFailure(ui,hud,inv,sent,moves);
+        testChestPair(ui,hud,inv,sent,moves);
         p.transfer=previousMove;
         sent.clear();
         for(long id:new long[]{24509,24507,24505,24504,24503,24502,24500})inv.removeItem(id);
@@ -478,7 +574,7 @@ final class CookFeatureProbe {
         CookPanel p=ui.body.panel;
         HeadsUpDisplay hud=book.getHud();
         InventoryMetaWindowControl inv=(InventoryMetaWindowControl)hud.getWorld().getInventoryManager().getPlayerInventory();
-        Recipe meal=recipe(1355,"meal (meat)","hot food cooking",568);
+        Recipe meal=recipe(1355,"meal (meat)","hot food cooking",562);
         Recipe fried=recipe(735,"fried veg","hot food cooking",1158);
         Recipe chopped=recipe(520,"chopped veg","cooking",1158),mashed=recipe(521,"mashed veg","cooking",1158);
         for (Recipe r:Arrays.asList(meal,fried)) {
@@ -498,6 +594,15 @@ final class CookFeatureProbe {
         add(inv,24810,-1,784,"frying pan","",true,0);
         p.recipes.refresh(book);p.recipes.pin(meal);
         p.targets.refresh(hud,true);p.station.sync();ui.draw();
+        CookSnapshotPaint snapshot=new CookSnapshotPaint(ui.body);
+        String preview=System.getProperty("cook.preview.dir");
+        if(preview!=null)snapshot.save(preview+"/cook-runtime-meal.png");
+        else ui.body.drawPanel(snapshot);
+        for(int size:new int[]{36,30}) {
+            Object texture=org.wurmhighres.client.NativeItemIcons.overrideByName((short)562,"meal",null,size);
+            check(texture!=null && texture==snapshot.recipeIcons.get(size),"Both Meal cards use the inventory texture at "+size+" px");
+        }
+        System.out.println("PASS: Meal (meat) title and master recipe share the Remastered inventory texture.");
         String repeated="One or more items of any type from below";
         check(ui.seen.containsKey(repeated) && ui.bookLeft.get("Raw any veg")-ui.bookLeft.get("Any meat")==18 &&
                 ui.bookLeft.get("Any veg / fried veg").equals(ui.bookLeft.get("Raw any veg")),
@@ -558,11 +663,29 @@ final class CookFeatureProbe {
         p.targets.refresh(hud,true);ui.draw();
         ui.clickHit("select.0.button");ui.clickHit("source.24504");
         ui.clickHit("select.1.button");ui.clickHit("source.24500");
-        ui.clickHit("receiver.button");ui.clickHit("dest24600");ui.clickHit("output.distribute");
+        ui.clickHit("receiver.button");ui.clickHit("dest24600");
+        for (long id=24630;id<24633;id++) {
+            add(c,id,-1,804,"cauldron","",true,0);
+            add(c,id+10,id,663,"raw bacon","",false,0);
+        }
+        observePair(p,hud);ui.draw();
+        String group="output.distribute.24600:group:804:cauldron";
+        ui.clickHit(group);
+        check(ui.hit("cook.prepare")!=null && !ui.enabled("cook.prepare") && ui.seen.containsKey("Distribution complete"),
+                "Cook is grey when all selected cauldrons already have the result");
+        c.removeItem(24641);add(c,24641,24631,357,"carrot","",false,0);observePair(p,hud);ui.draw();
+        check(ui.enabled("cook.prepare"),"Another ingredient does not block the bacon result");
+        ui.clickHit(group);
+        for (long id=24630;id<24633;id++) {c.removeItem(id+10);c.removeItem(id);}
+        observePair(p,hud);ui.draw();ui.clickHit("output.distribute");
         check(ui.seen.containsKey("Distribute evenly · 2") && ui.enabled("cook.prepare"),"Only empty pans count");
         String out=System.getProperty("cook.preview.dir");
         if(out!=null)new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-bacon-oven.png");
         ui.clickHit("cook.prepare");
+        check(moves.equals(Collections.singletonList("24505:24500")) && sent.size()==1,
+                "Stage salt from the selected backpack, not the next QL row");
+        inv.removeItem(24505);add(inv,24505,24500,643,"salt","",false,0);
+        observePair(p,hud);
         check(sent.size()==2 && sent.get(1).equals("8518/24505/[24507]"),"Two sources choose best eligible items: "+sent);
         inv.removeItem(24507);inv.removeItem(24505);observePair(p,hud);ui.draw();
         check(ui.hit("cook.prepare")==null && p.output.busy(),"Next parts cannot start before the result");
@@ -570,14 +693,12 @@ final class CookFeatureProbe {
         check(moves.size()==2 && moves.get(1).equals("24608:24603") && ui.hit("cook.prepare")==null,
                 "Only the new result moves into the first empty pan: "+moves);
         p.output.observePair(p.targets,CookPanel.now()+6000);ui.draw();
-        check(p.output.busy() && ui.enabled("cook.resolve") && ui.hit("cook.prepare")==null && moves.size()==2 &&
-                ui.seen.containsKey("Delivery unconfirmed"),"No silent fallback or next cook on delivery timeout");
-        add(c,24609,24603,663,"raw bacon","",false,0);
-        ui.clickHit("cook.resolve");
-        check(moves.size()==3 && moves.get(2).equals("24608:24604") && sent.size()==2,"Retry transfer only, skip newly occupied pan");
-        inv.removeItem(24608);observePair(p,hud);
-        check(p.output.busy(),"Disappearance is not proof of receipt");
-        add(c,24608,24604,663,"raw bacon","",false,0);observePair(p,hud);ui.draw();
+        check(!p.output.busy() && ui.hit("cook.resolve")==null && !ui.enabled("cook.prepare") && moves.size()==2 &&
+                ui.colors.get("Output full")==CookPaint.ERROR,"Failed delivery blocks this oven without retry");
+        ui.clickHit("cook.prepare");
+        check(moves.size()==2 && sent.size()==2 && p.output.full(24600),"Disabled Cook never resends");
+        inv.removeItem(24608);add(c,24608,24603,663,"raw bacon","",false,0);
+        add(c,24609,24604,663,"raw bacon","",false,0);observePair(p,hud);ui.draw();
         check(!p.output.busy() && ui.hit("cook.prepare")==null && ui.seen.containsKey("No empty pans"),
                 "Both automatic sources advance, but a full oven cannot accept a new batch: "+ui.seen.keySet());
         c.removeItem(24609);observePair(p,hud);ui.draw();
@@ -586,7 +707,36 @@ final class CookFeatureProbe {
         ui.clickHit("receiver.button");ui.clickHit("dest24500");
         inv.removeItem(24606);inv.removeItem(24607);
         oven=null;ovenInventory=null;
-        System.out.println("PASS: Two bag sources, oven distribution, late receipt, delivery retry and full oven.");
+        System.out.println("PASS: Two bag sources, oven distribution, late receipt, blocked full oven without retry.");
+    }
+
+    private static void testChestPair(Trace ui,HeadsUpDisplay hud,InventoryMetaWindowControl inv,
+            List<String> sent,List<String> moves) {
+        CookPanel p=ui.body.panel;
+        sent.clear();moves.clear();
+        oven=new CookTargets.Node(28200,244,"Chest","large chest");
+        ovenInventory=new InventoryMetaWindowManager().getPlayerInventory();
+        InventoryMetaWindowControl chest=(InventoryMetaWindowControl)ovenInventory;
+        add(chest,28201,-1,643,"salt","",false,0);
+        add(inv,28202,24504,503,"fillet of meat","",false,0);
+        hud.getWorld().getInventoryManager().getPlayerInventory().getItem(28202).setMaterialId(MATERIAL_MEAT_PORK);
+        observePair(p,hud);ui.draw();
+        ui.clickHit("select.0.button");ui.clickHit("item.28201");
+        ui.clickHit("select.1.button");ui.clickHit("item.28202");
+        ui.clickHit("receiver.button");ui.clickHit("dest24504");
+        ui.clickHit("cook.prepare");
+        check(moves.equals(Collections.singletonList("28201:24500")) && sent.isEmpty(),"Salt from physical chest first");
+        chest.removeItem(28201);add(inv,28201,24500,643,"salt","",false,0);ui.draw();
+        check(moves.equals(Arrays.asList("28201:24500","28202:24500")) && sent.isEmpty(),
+                "Second ingredient leaves output bag for main inventory");
+        inv.updateItemParent(28202,24500);ui.draw();
+        check(sent.equals(Collections.singletonList("8518/28201/[28202]")),"Both staged, one cook action");
+        inv.removeItem(28201);inv.removeItem(28202);add(inv,28203,24500,663,"raw bacon","",false,0);ui.draw();
+        check(moves.size()==3 && moves.get(2).equals("28203:24504") && !ui.enabled("cook.prepare"),"Return to chosen bag");
+        inv.updateItemParent(28203,24504);ui.draw();
+        check(!p.output.busy() && sent.size()==1,"Bag receipt confirmed");
+        inv.removeItem(28203);oven=null;ovenInventory=null;
+        System.out.println("PASS: Two physical ingredients from chest and output bag, both staged before cooking.");
     }
 
     private static void testBulkPair(Trace ui,HeadsUpDisplay hud,InventoryMetaWindowControl inv,
@@ -612,21 +762,21 @@ final class CookFeatureProbe {
         for (int i=0;i<spare-2;i++)add(inv,25000+i,24500,357,"carrot","",false,0);
         observePair(p,hud);ui.draw();
         check(ui.hit("cook.prepare")==null && ui.seen.containsKey("Free inventory slots · 2 / 3") &&
-                moves.size()==3 && sent.size()==2,"Need two withdrawal slots plus a result slot");
+                moves.size()==2 && sent.size()==2,"Need two withdrawal slots plus a result slot");
         ui.clickHit("select.0.button");ui.clickHit("item.24703");
         check(ui.enabled("cook.prepare"),"One bulk input needs only two slots");
         ui.clickHit("select.0.button");ui.clickHit("item.24701");
         inv.removeItem(25000);observePair(p,hud);ui.draw();ui.clickHit("cook.prepare");
-        check(moves.size()==4 && moves.get(3).equals("24701:24500") && sent.size()==2,"Withdraw salt to main first");
+        check(moves.size()==3 && moves.get(2).equals("24701:24500") && sent.size()==2,"Withdraw salt to main first");
         answerOne(p);
         observePair(p,hud);
-        check(moves.size()==4 && sent.size()==2 && ui.hit("cook.prepare")==null,"Do not use the pre-existing salt");
+        check(moves.size()==3 && sent.size()==2 && ui.hit("cook.prepare")==null,"Do not use the pre-existing salt");
         add(inv,24711,24500,643,"salt","",false,0);
         observePair(p,hud);
-        check(moves.size()==4 && sent.size()==2,"Wait for the five-unit stack to decrease");
+        check(moves.size()==3 && sent.size()==2,"Wait for the five-unit stack to decrease");
         fsb.removeItem(24701);add(fsb,24701,-1,643,"salt","4x",false,0);
         observePair(p,hud);
-        check(moves.size()==5 && moves.get(4).equals("24702:24500") && sent.size()==2,"Withdraw pork to main second");
+        check(moves.size()==4 && moves.get(3).equals("24702:24500") && sent.size()==2,"Withdraw pork to main second");
         answerOne(p);
         fsb.removeItem(24702);add(inv,24712,24500,503,"fillet of meat","",false,0);
         hud.getWorld().getInventoryManager().getPlayerInventory().getItem(24712).setMaterialId(MATERIAL_MEAT_PORK);
@@ -634,7 +784,7 @@ final class CookFeatureProbe {
         check(sent.size()==3 && sent.get(2).equals("8518/24711/[24712]"),"Cook only the two confirmed physical IDs");
         inv.removeItem(24711);inv.removeItem(24712);add(inv,24713,24500,663,"raw bacon","",false,0);
         observePair(p,hud);ui.draw();
-        check(moves.size()==6 && moves.get(5).equals("24713:24504") && p.output.busy(),"Send result to the chosen bag");
+        check(moves.size()==5 && moves.get(4).equals("24713:24504") && p.output.busy(),"Send result to the chosen bag");
         inv.removeItem(24713);add(inv,24713,24504,663,"raw bacon","",false,0);observePair(p,hud);
         check(!p.output.busy(),"Completed after bag receipt");
         for (int i=1;i<spare-2;i++)inv.removeItem(25000+i);
@@ -664,40 +814,39 @@ final class CookFeatureProbe {
         stale.put("id","100");stale.put("items","2147483647");stale.put("numstext","");
         check(!p.bulk.answer(stale,true,CookPanel.now()+31000,(m,a)->{throw new AssertionError();}),"Expired question must stay manual");
         p.output.observePair(p.targets,CookPanel.now()+31000);ui.draw();
-        check(ui.hit("cook.prepare")==null && ui.seen.containsKey("Transfer unconfirmed") && sent.isEmpty(),
+        check(ui.enabled("cook.prepare") && ui.hit("cook.resolve")==null && ui.seen.containsKey("Transfer unconfirmed") && sent.isEmpty(),
                 "A failed withdrawal never starts the action");
-        ui.clickHit("cook.resolve");ui.clickHit("cook.prepare");
+        ui.clickHit("cook.prepare");
         answerOne(p);
         fsb.removeItem(24901);add(inv,24903,24500,643,"salt","",false,0);
         add(inv,24904,24500,357,"carrot","",false,0);observePair(p,hud);ui.draw();
-        check(p.output.busy() && ui.seen.containsKey("Not enough slots") && sent.isEmpty(),"Recheck space after staging");
-        ui.clickHit("cook.resolve");
+        check(!p.output.busy() && ui.hit("cook.resolve")==null && ui.seen.containsKey("Not enough slots") && sent.isEmpty(),"Recheck space after staging");
         check(ui.hit("cook.prepare")==null && ui.seen.containsKey("Free inventory slots · 0 / 1"),
                 "Checking cannot bypass a full inventory");
         inv.removeItem(24904);observePair(p,hud);ui.draw();ui.clickHit("cook.prepare");
         check(sent.equals(Collections.singletonList("8518/24903/[24902]")) && moves.size()==2,
                 "Reuse the confirmed withdrawal without requesting another");
         p.output.observePair(p.targets,CookPanel.now()+31000);ui.draw();
-        check(ui.hit("cook.prepare")==null && ui.seen.containsKey("Cooking unconfirmed") && moves.size()==2,
-                "Stalled action must not move existing food or unlock Cook");
-        ui.clickHit("cook.resolve");
+        check(ui.enabled("cook.prepare") && ui.hit("cook.resolve")==null && ui.seen.containsKey("Cooking unconfirmed") && moves.size()==2,
+                "Stalled action releases Cook without repeating the action or moving existing food");
         for(int i=0;i<100;i++)add(inv,25200+i,24504,357,"carrot","",false,0);
         ui.clickHit("cook.prepare");
-        check(sent.size()==1 && ui.hit("cook.prepare")==null && ui.seen.containsKey("Output full"),"Recheck output on release");
+        check(sent.size()==1 && !ui.enabled("cook.prepare") && ui.seen.containsKey("Output full"),"Recheck output on release");
         inv.removeItem(25200);observePair(p,hud);ui.draw();ui.clickHit("cook.prepare");
         inv.removeItem(24903);inv.removeItem(24902);add(inv,24905,24500,663,"raw bacon","",false,0);
         add(inv,25200,24504,357,"carrot","",false,0);observePair(p,hud);ui.draw();
-        check(ui.seen.containsKey("Output full") && ui.enabled("cook.resolve") && p.output.busy() &&
+        check(ui.colors.get("Full · 100/100")==CookPaint.ERROR && ui.hit("cook.resolve")==null && !p.output.busy() &&
+                !ui.enabled("cook.prepare") && p.output.full(24504) &&
                 moves.size()==2 && sent.size()==2,"Full destination after cooking prevents delivery");
-        inv.removeItem(25200);ui.clickHit("cook.resolve");
-        check(moves.get(2).equals("24905:24504") && p.output.busy() && sent.size()==2,"Repeat only delivery");
+        inv.removeItem(25200);observePair(p,hud);ui.draw();
+        check(!p.output.full(24504) && moves.size()==2 && sent.size()==2,"Space restored without resending the previous result");
         inv.removeItem(24905);add(inv,24905,24504,663,"raw bacon","",false,0);observePair(p,hud);
         check(!p.output.busy(),"Specific result received");
         for (int i=0;i<spare-2;i++) inv.removeItem(25000+i);
         for (int i=1;i<100;i++) inv.removeItem(25200+i);
         inv.removeItem(24905);
         oven=null;ovenInventory=null;
-        System.out.println("PASS: Interrupted bulk move and craft, full inventory and destination, manual check, retry without recrafting.");
+        System.out.println("PASS: Interrupted bulk move and craft, red full destination, release without resending.");
     }
 
     private static void checkCookLayout(Trace ui) {
@@ -900,16 +1049,144 @@ final class CookFeatureProbe {
         System.out.println("PASS: material-qualified barley flour and flour, barley in inventory/FSB, with wheat and custom-name rejection.");
     }
 
+    private static void testFishFillet(RecipeListWindow book,Trace ui) {
+        CookPanel p=ui.body.panel;
+        HeadsUpDisplay hud=book.getHud();
+        InventoryMetaWindowView inventory=hud.getWorld().getInventoryManager().getPlayerInventory();
+        InventoryMetaWindowControl inv=(InventoryMetaWindowControl)inventory;
+        CookRecipes recipes=p.recipes;
+        Recipe chop=recipe(524,"chopped fish fillet","cooking",524);
+        chop.setActive(ingredient("knife","knife",-1,false,940));
+        chop.setTarget(ingredient("raw fish fillet","fish fillet",-1,false,524));
+        register(book,chop,true);
+        recipes.refresh(book);recipes.pin(chop);
+        Recipe fish=recipes.currentLines.get(1).link;
+        Recipe meat=CookPreparations.ingredient("Meat fillet",recipes.known);
+        check(CookPreparations.fish(fish) && !CookDanky.reference(fish) && CookPreparations.actionId(fish)<0 &&
+                CookChapters.chapter(fish).equals("Cooking") && CookChapters.section(fish).equals("Prep items"),
+                "Fish fillet in Prep items with a local ID");
+        check(CookPreparations.portions(fish,299)==0 && CookPreparations.portions(fish,300)==1 &&
+                CookPreparations.portions(fish,600)==1 && CookPreparations.portions(fish,630)==2 &&
+                CookPreparations.portions(fish,960)==3 && CookPreparations.portions(meat,600)==2,"WU filetFish weight thresholds");
+        CookPreparations.favorite(fish,true);CookPreparations.favorite(meat,true);CookPreparations.favorite(meat,false);
+        try(java.io.Reader in=java.nio.file.Files.newBufferedReader(java.nio.file.Paths.get("mods","wurm-cook","preparations.properties"))) {
+            Properties saved=new Properties();saved.load(in);
+            check("true".equals(saved.getProperty("fish-fillet.favorite")) && "false".equals(saved.getProperty("meat-fillet.favorite")),
+                    "Native favorite settings are independent");
+        }catch(java.io.IOException e){throw new AssertionError(e);}
+        CookPreparations.favorite(fish,false);
+        CookCut raw=recipes.currentLines.get(1).cut;
+        for(String species:CookIngredientFilter.fishNames()) {
+            check(raw.matches((short)524,"fillet of "+species,(byte)0,(byte)0) &&
+                    raw.matches((short)524,species+" fillet (2x)",(byte)0,(byte)0) &&
+                    raw.matches((short)524,"raw "+species+" fish fillet",(byte)0,(byte)0),"Species aliases "+species);
+        }
+        check(!raw.matches((short)504,"salmon",(byte)0,(byte)0) &&
+                !raw.matches((short)524,"chopped fillet of tuna",(byte)0,(byte)0) &&
+                !raw.matches((short)524,"fillet of tuna",(byte)0,(byte)16) &&
+                !raw.matches((short)524,"fillet of tuna",(byte)0,(byte)2) &&
+                !raw.matches((short)524,"fried fillet of tuna",(byte)0,(byte)0) &&
+                !raw.matches((short)503,"fillet of meat",MATERIAL_MEAT_PORK,(byte)0) &&
+                !raw.matches((short)524,"fillet of meat",(byte)0,(byte)0),"Reject cooked, chopped, whole, and meat inputs");
+        check(CookFish.parse("Any raw chopped fish fillet").matches((short)524,"fillet of salmon",(byte)0,(byte)16) &&
+                CookPreparations.ingredient("Any chopped fish fillet",recipes.known)==null,"Do not fillet chopped fish");
+        Recipe dish=recipe(1922,"Fish test","cooking",568);
+        dish.setTarget(ingredient("raw fish fillet","salmon fish fillet",-1,false,524));
+        CookRecipes other=new CookRecipes();other.known.putAll(recipes.known);other.known.put(dish.getRecipeId(),dish);
+        other.pin(dish);other.chooseStep(0);CookCut whole=other.currentLines.get(1).cut;
+        check(other.current()==fish && whole.matches((short)504,"salmon",(byte)0,(byte)0) &&
+                !whole.matches((short)504,"tuna",(byte)0,(byte)0) && !whole.matches((short)504,"salmon",(byte)0,(byte)2),
+                "The linked preparation preserves the required raw species");
+        Map<Short,Recipe> server=new HashMap<>();
+        Recipe custom=recipe(1512,"fish fillet","Cooking",524);
+        server.put(custom.getRecipeId(),custom);CookPreparations.include(server);
+        check(server.size()==2 && CookPreparations.ingredient("Any raw fish fillet",server)==custom &&
+                CookPreparations.ingredient("Meat fillet",server)==meat,"Only override the matching local preparation");
+
+        add(inv,39500,-1,20,"inventory","",true,0);
+        add(inv,39501,39500,241,"backpack","",true,0);
+        add(inv,39502,39501,755,"butchering knife","",false,0);
+        add(inv,39503,39500,940,"knife","",false,0);
+        add(inv,39504,39500,504,"salmon","",false,0);
+        add(inv,39505,39500,504,"grilled tuna","",false,0);
+        add(inv,39506,39500,503,"fillet of meat","fillet of tuna",false,0);
+        add(inv,39507,39500,524,"chopped fillet of salmon","",false,0);
+        inv.updateItemData(39504,73f,0f,.299f,(short)-1);
+        p.targets.refresh(hud,true);p.station.reset();ui.draw();
+        check(!ui.enabled("cook.prepare"),"Chopping needs an actual raw fish fillet");
+        ui.clickHit("book1");recipes.refresh(book);ui.draw();
+        check(recipes.current()==fish && recipes.goal()==chop && p.station.selected(0)==39502 &&
+                p.station.sources(recipes.currentLines.get(1)).size()==1 && !ui.enabled("cook.tool") &&
+                ui.seen.containsKey("Need 300 g of fish"),"Fish prep from screenshot, knife and minimum mass "+ui.seen.keySet());
+        inv.updateItemData(39504,73f,0f,.630f,(short)-1);
+        CookOutput.Transport previous=p.transfer;List<String> moves=new ArrayList<>();
+        p.transfer=(owner,id)->moves.add(id+":"+owner);
+        observePair(p,hud);ui.draw();ui.clickHit("receiver.button");ui.clickHit("dest39501");
+        int before=fillets.size();
+        check(ui.enabled("cook.tool"),"Fish and backpack knife ready");
+        String out=System.getProperty("cook.preview.dir");
+        if(out!=null)new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-fish-fillet.png");
+        ui.clickHit("cook.tool");
+        check(fillets.size()==before+1 && fillets.get(before)==39504 && activeTool==39502,"One FILET action on the whole salmon");
+        inv.updateItemData(39504,73f,0f,.300f,(short)-1);
+        add(inv,39508,39500,524,"fillet of tuna","",false,0);
+        inv.updateItemData(39508,75f,0f,.3f,(short)-1);
+        add(inv,39509,39500,524,"fillet of salmon","",false,0);
+        inv.updateItemData(39509,73f,0f,.3f,(short)-1);
+        observePair(p,hud);
+        check(moves.isEmpty() && p.output.busy(),"Wait for the next fillet even if a different species appears");
+        inv.removeItem(39504);add(inv,39510,39500,524,"fillet of salmon","",false,0);observePair(p,hud);
+        for(long id:new long[]{39509,39510}) {
+            check(moves.get(moves.size()-1).equals(id+":39501"),"Deliver only new salmon fillets "+moves);
+            inv.removeItem(id);add(inv,id,39501,524,"fillet of salmon","",false,0);
+            inv.updateItemData(id,73f,0f,.3f,(short)-1);observePair(p,hud);
+        }
+        check(!p.output.busy() && moves.size()==2 && recipes.matchesResult(inventory.getItem(39509)),"Complete the batch");
+        ui.draw();ui.clickHit("path.0");
+        check(recipes.current()==chop && p.station.selected(0)==39503 && ui.enabled("cook.prepare") &&
+                p.station.sources(recipes.currentLines.get(1)).size()==3,"Ready to chop only raw fish with a normal knife");
+        if(out!=null)new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-chopped-fish.png");
+        CookPanel.RecipeSender previousSender=p.recipeSender;
+        List<String> sent=new ArrayList<>();
+        p.recipeSender=(a,b,c)->sent.add(c.getId()+"/"+a+"/"+b[0]);
+        ui.clickHit("cook.prepare");
+        check(sent.equals(Collections.singletonList("8524/39503/39508")),"Chop the selected fillet with the ordinary knife");
+        p.recipeSender=previousSender;
+        for(long id=39510;id>=39505;id--)if(inventory.getItem(id)!=null)inv.removeItem(id);
+        stockInventory=new InventoryMetaWindowManager().getPlayerInventory();
+        InventoryMetaWindowControl fsb=(InventoryMetaWindowControl)stockInventory;
+        add(fsb,39511,-1,504,"brook trout","1x",false,0);
+        fsb.updateItemData(39511,78f,0f,.084f,(short)-1);
+        observePair(p,hud);ui.draw();ui.clickHit("book1");
+        check(ui.enabled("cook.tool"),"FSB checks count before the fish has a physical weight");
+        ui.clickHit("cook.tool");answerOne(p);
+        check(moves.get(2).equals("39511:39500"),"Stage one fish before cutting");
+        fsb.removeItem(39511);
+        add(inv,39512,39500,504,"tuna","",false,0);observePair(p,hud);
+        check(fillets.size()==before+1,"Never substitute an unrelated arrival during withdrawal");
+        add(inv,39513,39500,504,"brook trout","",false,0);
+        inv.updateItemData(39513,78f,0f,.6f,(short)-1);observePair(p,hud);
+        check(fillets.size()==before+2 && fillets.get(before+1)==39513 && activeTool==39502,"Use the staged trout ID");
+        inv.removeItem(39513);add(inv,39514,39500,524,"fillet of brook trout","",false,0);observePair(p,hud);
+        check(moves.size()==4 && moves.get(3).equals("39514:39501"),"600 g of fish yields one fillet");
+        inv.removeItem(39514);add(inv,39514,39501,524,"fillet of brook trout","",false,0);observePair(p,hud);
+        check(!p.output.busy(),"Confirm trout delivery");
+        stockInventory=null;
+        for(long id:new long[]{39514,39512,39503,39502,39501,39500})inv.removeItem(id);
+        p.transfer=previous;p.targets.refresh(hud,true);
+        System.out.println("PASS: Fish fillet native action, 22 species, food states, FSB, two tick delivery and Chopped fish fillet.");
+    }
+
     private static void testMeatFillet(RecipeListWindow book,Trace ui) {
         CookPanel p=ui.body.panel;p.recipes.refresh(book);
-        Recipe fillet=null;for(Recipe r:p.recipes.sorted)if(CookPreparations.local(r))fillet=r;
+        Recipe fillet=CookPreparations.ingredient("Meat fillet",p.recipes.known);
         check(fillet!=null&&CookChapters.chapter(fillet).equals("Cooking")&&CookChapters.section(fillet).equals("Prep items"),
                 "Native Fillet action is discoverable in Cooking / Prep items");
-        CookPreparations.favorite(true);
+        CookPreparations.favorite(fillet,true);
         try(java.io.Reader in=java.nio.file.Files.newBufferedReader(java.nio.file.Paths.get("mods","wurm-cook","preparations.properties"))) {
             Properties saved=new Properties();saved.load(in);check("true".equals(saved.getProperty("meat-fillet.favorite")),"Native preparation favorites persist without sending a client-only ID to the server");
         }catch(java.io.IOException e){throw new AssertionError(e);}
-        CookPreparations.favorite(false);
+        CookPreparations.favorite(fillet,false);
         Recipe bacon=p.recipes.known.get((short)988);
         List<CookRecipes.Line> lines=p.recipes.describe(bacon);
         check(lines.stream().anyMatch(l->l.name.toLowerCase(Locale.ROOT).contains("meat fillet")&&CookPreparations.local(l.link)),
@@ -926,11 +1203,15 @@ final class CookFeatureProbe {
         ui.clickHit("select.1.button");ui.clickHit("item.24301");
         check(ui.enabled("cook.tool"),"Selecting already-carried meat retains the preparation action");
         inv.updateItemData(24301,81f,0f,.1f,(short)-1);p.targets.refresh(book.getHud(),true);ui.draw();
-        check(ui.colors.getOrDefault("Fillet",0)!=CookPaint.GREEN,"Meat below the server's 300 g fillet size is not ready");
+        check(!ui.enabled("cook.tool") && ui.seen.containsKey("Need 300 g of meat"),
+                "A physical cut below 300 g must show its actual blocker");
         inv.removeItem(24300);p.targets.refresh(book.getHud(),true);ui.draw();
         check(ui.colors.getOrDefault("Fillet",0)!=CookPaint.GREEN,"Missing knife cannot produce a fillet");
         inv.removeItem(24301);
         testPorkFillet(book,ui,inv,bacon,fillet);
+        testKnifeRecipes(book.getHud(),p,inv);
+        testFilletFromStorage(book,ui,inv,bacon);
+        testSmallStockAndDistribution(book,ui,inv,bacon);
         System.out.println("PASS: native Meat fillet preparation, Bacon link, Cooking / Prep items, knife classification and FILET with real IDs.");
     }
 
@@ -948,6 +1229,8 @@ final class CookFeatureProbe {
         add(inv,24407,24400,755,"butchering knife","",false,0);
         add(inv,24408,24400,766,"leather knife","knife",false,0);
         add(inv,24409,24400,523,"cooked meat","",false,0);
+        add(inv,24410,24400,1201,"carving knife","",false,1);
+        inv.updateItemData(24410,99f,0f,.3f,(short)-1);
         contents.getItem(24401).setMaterialId(MATERIAL_MEAT_PORK);
         contents.getItem(24402).setMaterialId(MATERIAL_MEAT_INSECT);
         contents.getItem(24403).setMaterialId(MATERIAL_MEAT_BEEF);
@@ -976,7 +1259,7 @@ final class CookFeatureProbe {
                 p.station.sources(recipes.currentLines.get(1)).size()==1,"Pork requirement survives the recipe link and refresh");
         check(recipes.matchesResult(contents.getItem(24404))&&!recipes.matchesResult(contents.getItem(24405)),
                 "Only a pork fillet can finish this step");
-        CookMeat meat=recipes.currentLines.get(1).meat;
+        CookCut meat=recipes.currentLines.get(1).cut;
         check(meat.matches((short)503,"meat, pork",(byte)0,(byte)0) &&
                 !meat.matches((short)503,"meat",MATERIAL_MEAT_PORK,(byte)4) &&
                 !meat.matches((short)503,"meat, pork",MATERIAL_MEAT_BEEF,(byte)0),
@@ -985,7 +1268,8 @@ final class CookFeatureProbe {
         check(ui.hit("item.24401")!=null && ui.hit("item.24402")==null && ui.hit("item.24403")==null,
                 "Manual choices also exclude non-pork meat");
         ui.clickHit("item.24401");
-        check(p.station.selected(0)==24407,"Prefer a direct Fillet tool");
+        check(p.station.selected(0)==24407 && ui.scenes.contains("tool-butchering-knife"),
+                "Prefer a butchering knife over higher QL carving knife");
         int before=fillets.size();
         ui.click("Fillet");
         check(activeTool==24407 && fillets.size()==before+1 && fillets.get(before)==24401L,
@@ -993,11 +1277,13 @@ final class CookFeatureProbe {
         ui.clickHit("select.0.button");
         List<WurmDropdownPopup> menus=CookRecipes.read(CookRecipes.field(HeadsUpDisplay.class,"dropdownPopups"),hud);
         ChamomiloUiV1DropDown knives=(ChamomiloUiV1DropDown)menus.get(menus.size()-1).dropDown;
-        check(t.choices.list(t,recipes.currentLines.get(0)).size()==2,"Include knife but not a renamed leather knife");
+        List<CookChoices.Option> valid=t.choices.list(t,recipes.currentLines.get(0));
+        check(valid.size()==2 && valid.get(0).id==24407 && valid.get(1).id==24410,
+                "Only weapon knives, exclude cutlery and renamed leather knife");
         knives.selectIndex(1);ui.draw();
-        check(p.station.selected(0)==24406,"Plain knife selectable");
+        check(p.station.selected(0)==24410 && ui.scenes.contains("tool-knife"),"Explicit carving knife wins over default");
         menuTarget=0;int sent=fillets.size();ui.click("Fillet");
-        check(menuTarget==24401&&activeTool==24406&&fillets.size()==sent,"Ordinary knife queries the server's actions for pork");
+        check(menuTarget==0&&activeTool==24410&&fillets.size()==sent+1,"Carving knife directly fillets pork");
         contents.getItem(24401).setMaterialId(MATERIAL_MEAT_BEEF);
         menuTarget=0;ui.click("Fillet");
         check(menuTarget==0 && !ui.enabled("cook.tool") && p.station.item(1)==null,
@@ -1017,14 +1303,351 @@ final class CookFeatureProbe {
         other.pin(dish);other.chooseStep(0);
         check(other.currentLines.get(1).matches(contents.getItem(24403)) && other.currentLines.get(1).matches(contents.getItem(24402))
                 && other.matchesResult(contents.getItem(24404)) && other.matchesResult(contents.getItem(24405)),"Any meat fillet accepts mixed species");
-        for(long id=24409;id>=24400;id--)inv.removeItem(id);
+        for(long id=24410;id>=24400;id--)inv.removeItem(id);
         t.refresh(hud,true);
-        System.out.println("PASS: Bacon -> raw pork only, specific and generic fillets, inventory filter, steak/knife texture regions, direct Fillet, plain Knife menu and stale guard.");
+        System.out.println("PASS: Bacon -> raw pork, tool filtering, butchering knife default, manual carving knife, artwork and stale guard.");
     }
 
+    private static void testKnifeRecipes(HeadsUpDisplay hud,CookPanel p,InventoryMetaWindowControl inv) {
+        String[] names={"knife","butchering knife","carving knife","crude knife","sacrificial knife","leather knife","stone chisel"};
+        int[] icons={940,755,1201,1201,1379,766,1201};
+        for(int i=0;i<names.length;i++)add(inv,28300+i,-1,icons[i],names[i],"",false,0);
+        p.targets.refresh(hud,true);
+        Recipe prep=CookPreparations.ingredient("Meat fillet",p.recipes.known);
+        List<CookChoices.Option> fillet=p.targets.choices.list(p.targets,CookPreparations.describe(prep).get(0));
+        Set<Long> allowed=new HashSet<>();
+        for(CookChoices.Option o:fillet)allowed.add(o.id);
+        check(allowed.equals(new HashSet<>(Arrays.asList(28301L,28302L,28303L,28304L))),"FILET weapon knives only");
+        for(int id:new int[]{510,511,512,515,519,520,522,524,537,546,615,616,617}) {
+            int kind=id==519?1:0;
+            Recipe r=recipe(id,"Tool test","Cooking",568);
+            r.setActive(ingredient(names[kind],names[kind],-1,false,icons[kind]));
+            if(id>=615)r.getContainers().add(new RecipeIngredient("Pottery bowl",(byte)0,(short)347,(short)-1,false,false,""));
+            else r.setTarget(ingredient("Potato","Potato",-1,false,352));
+            CookRecipes.Line line=p.recipes.describe(r).stream().filter(l->l.zone==CookRecipes.Zone.TOOL).findFirst().get();
+            List<CookChoices.Option> choices=p.targets.choices.list(p.targets,line);
+            check(choices.size()==1 && choices.get(0).id==28300+kind,"Wrong knife for recipe "+id);
+        }
+        for(int i=0;i<names.length;i++)inv.removeItem(28300+i);
+        System.out.println("PASS: All 13 standard knife recipe requirements, four weapon knives for Fillet.");
+    }
+
+    private static void testFilletFromStorage(RecipeListWindow book,Trace ui,InventoryMetaWindowControl inv,Recipe bacon) {
+        CookPanel p=ui.body.panel;
+        HeadsUpDisplay hud=book.getHud();
+        InventoryMetaWindowView inventory=hud.getWorld().getInventoryManager().getPlayerInventory();
+        add(inv,24800,-1,20,"inventory","",true,0);
+        add(inv,24801,24800,241,"backpack","Knives",true,0);
+        add(inv,24802,24801,755,"butchering knife","",false,1);
+        add(inv,24803,24800,503,"fillet of meat","",false,0);
+        inventory.getItem(24803).setMaterialId(MATERIAL_MEAT_PORK);
+        oven=new CookTargets.Node(24810,468,"Cold room","food storage bin");
+        ovenInventory=new InventoryMetaWindowManager().getPlayerInventory();
+        InventoryMetaWindowControl fsb=(InventoryMetaWindowControl)ovenInventory;
+        add(fsb,24811,-1,503,"meat","20x",false,0);
+        ovenInventory.getItem(24811).setMaterialId(MATERIAL_MEAT_PORK);
+        CookOutput.Transport previous=p.transfer;
+        List<String> moves=new ArrayList<>();
+        p.transfer=(owner,id)->moves.add(id+":"+owner);
+        p.recipes.pin(bacon);p.recipes.chooseStep(1);p.station.reset();
+        p.targets.refresh(hud,true);ui.draw();
+        ui.clickHit("book.add1");ui.clickHit("select.1.button");ui.clickHit("source.24810");
+        p.targets.choices.remember(p.station.key(0),24802);
+        int spare=p.targets.mainSlots();
+        for (int i=0;i<spare-2;i++)add(inv,27000+i,24800,357,"carrot","",false,0);
+        observePair(p,hud);ui.draw();
+        Object disabled=ui.hit("cook.tool");
+        String tip=CookRecipes.read(CookRecipes.field(disabled.getClass(),"tip"),disabled);
+        check(!ui.enabled("cook.tool") && moves.isEmpty() && tip.contains("Main inventory") &&
+                tip.contains("Free slots 2") && tip.contains("Slots needed 3"),"Fillet capacity tooltip: "+tip);
+        inv.removeItem(27000);observePair(p,hud);p.move(-1,-1);ui.draw();
+        check(p.station.ingredient==1 && ui.scenes.contains("tool-butchering-knife") &&
+                ui.colors.get("Fillet")==CookPaint.GREEN && ui.enabled("cook.tool"),
+                "FSB pork and pinned backpack knife enable green Fillet in Add mode: "+ui.scenes);
+        String out=System.getProperty("cook.preview.dir");
+        if(out!=null)new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-fillet-fsb.png");
+        int before=fillets.size();
+        ui.clickHit("cook.tool");
+        check(moves.equals(Collections.singletonList("24811:24800")) && !ui.enabled("add.item") &&
+                fillets.size()==before,"Stage one unit, keep the knife and existing fillet in place");
+        answerOne(p);
+        add(inv,24812,24800,503,"meat","",false,0);
+        inv.updateItemData(24812,85f,0f,.3f,(short)-1);
+        inventory.getItem(24812).setMaterialId(MATERIAL_MEAT_PORK);
+        observePair(p,hud);
+        check(p.targets.mainSlots()==2 && !p.output.pair.failed() && fillets.size()==before,
+                "A new item alone does not confirm the withdrawal");
+        fsb.removeItem(24811);add(fsb,24811,-1,503,"meat","19x",false,0);
+        ovenInventory.getItem(24811).setMaterialId(MATERIAL_MEAT_PORK);
+        observePair(p,hud);observePair(p,hud);
+        check(fillets.size()==before+1 && fillets.get(before)==24812 && activeTool==24802,
+                "One native FILET after both confirmations");
+        inv.removeItem(24812);add(inv,24813,24800,503,"fillet of meat","",false,0);
+        inventory.getItem(24813).setMaterialId(MATERIAL_MEAT_PORK);
+        observePair(p,hud);ui.draw();
+        check(!p.output.busy() && !ui.enabled("cook.tool") && moves.size()==1,"Insufficient room for the next Fillet");
+        inv.removeItem(27001);observePair(p,hud);ui.draw();
+        check(ui.enabled("cook.tool"),"Remaining FSB stock re-enables Fillet");
+        ui.clickHit("receiver.button");ui.clickHit("dest24801");ui.clickHit("cook.tool");answerOne(p);
+        fsb.removeItem(24811);add(fsb,24811,-1,503,"meat","18x",false,0);
+        ovenInventory.getItem(24811).setMaterialId(MATERIAL_MEAT_PORK);
+        add(inv,24814,24800,503,"meat","",false,0);inventory.getItem(24814).setMaterialId(MATERIAL_MEAT_PORK);
+        inv.updateItemData(24814,85f,0f,.3f,(short)-1);
+        observePair(p,hud);
+        inv.removeItem(24814);add(inv,24815,24800,503,"fillet of meat","",false,0);
+        inventory.getItem(24815).setMaterialId(MATERIAL_MEAT_BEEF);
+        observePair(p,hud);
+        check(moves.size()==2 && fillets.size()==before+2,"Do not route an unrelated beef fillet");
+        inv.removeItem(24815);add(inv,24816,24800,503,"fillet of meat","",false,0);
+        inventory.getItem(24816).setMaterialId(MATERIAL_MEAT_PORK);
+        observePair(p,hud);ui.draw();
+        check(moves.equals(Arrays.asList("24811:24800","24811:24800","24816:24801")) && !ui.enabled("cook.tool"),
+                "Deliver only new pork fillet to selected backpack");
+        inv.removeItem(24816);add(inv,24816,24801,503,"fillet of meat","",false,0);
+        inventory.getItem(24816).setMaterialId(MATERIAL_MEAT_PORK);
+        ui.draw();
+        check(!p.output.busy() && ui.enabled("cook.tool") && p.station.item(1).id==24811,
+                "Immediately ready for next batch after bag receipt");
+        ui.clickHit("receiver.button");ui.clickHit("dest24810");ui.clickHit("cook.tool");answerOne(p);
+        fsb.removeItem(24811);add(fsb,24811,-1,503,"meat","17x",false,0);
+        ovenInventory.getItem(24811).setMaterialId(MATERIAL_MEAT_PORK);
+        add(inv,24817,24800,503,"meat","",false,0);
+        inv.updateItemData(24817,85f,0f,.3f,(short)-1);
+        inventory.getItem(24817).setMaterialId(MATERIAL_MEAT_PORK);
+        observePair(p,hud);
+        check(fillets.size()==before+3 && fillets.get(before+2)==24817,"Fillet pork withdrawn from the output FSB");
+        inv.removeItem(24817);add(inv,24818,24800,503,"fillet of meat","",false,0);
+        inventory.getItem(24818).setMaterialId(MATERIAL_MEAT_PORK);
+        ui.draw();observePair(p,hud);
+        check(moves.size()==5 && moves.get(3).equals("24811:24800") && moves.get(4).equals("24818:24810")
+                && p.output.busy(),"Do not confirm while the new pork fillet is still in Inventory");
+        inv.removeItem(24818);ui.draw();
+        check(!p.output.busy() && p.output.delivered(p.recipes.current()) && ui.enabled("cook.tool")
+                && ui.hit("cook.resolve")==null && moves.size()==5 && inventory.getItem(24803)!=null,
+                "Same FSB: unlock on source removal without waiting for any stock update");
+        System.out.println("PASS: Pork fillet from and to the same FSB, immediate release without an FSB update.");
+        ui.clickHit("cook.tool");answerOne(p);
+        fsb.removeItem(24811);add(fsb,24811,-1,503,"meat","16x",false,0);
+        ovenInventory.getItem(24811).setMaterialId(MATERIAL_MEAT_PORK);
+        add(inv,24830,24800,503,"meat","",false,0);
+        inv.updateItemData(24830,85f,0f,.3f,(short)-1);
+        inventory.getItem(24830).setMaterialId(MATERIAL_MEAT_PORK);
+        observePair(p,hud);
+        inv.removeItem(24830);add(inv,24831,24800,503,"fillet of meat","",false,0);
+        inventory.getItem(24831).setMaterialId(MATERIAL_MEAT_PORK);
+        observePair(p,hud);
+        p.output.observePair(p.targets,CookPanel.now()+6000);ui.draw();
+        check(p.output.full(24810) && !ui.enabled("cook.tool") && ui.hit("cook.resolve")==null &&
+                ui.colors.get("Full")==CookPaint.ERROR && ui.colors.get("Output full")==CookPaint.ERROR,
+                "Stalled FSB delivery marks capacity red and blocks Fillet");
+        ui.clickHit("cook.tool");inv.removeItem(24831);observePair(p,hud);ui.draw();
+        check(!ui.enabled("cook.tool") && moves.size()==7 && fillets.size()==before+4,
+                "No automatic retry and no unblock from an unrelated inventory change");
+        ui.clickHit("receiver.button");ui.clickHit("dest24801");
+        check(ui.enabled("cook.tool"),"Another output remains usable");
+        ui.clickHit("receiver.button");ui.clickHit("dest24810");
+        check(!ui.enabled("cook.tool"),"Returning to the same full FSB keeps the block");
+        fsb.removeItem(24811);add(fsb,24811,-1,503,"meat","15x",false,0);
+        ovenInventory.getItem(24811).setMaterialId(MATERIAL_MEAT_PORK);
+        observePair(p,hud);ui.draw();
+        check(ui.enabled("cook.tool") && !p.output.full(24810) && moves.size()==7,"Lower FSB count unlocks without retry");
+        System.out.println("PASS: Red full FSB, no retries, lock per destination, release on bulk withdrawal.");
+        ui.clickHit("receiver.button");ui.clickHit("dest24801");
+        oven=new CookTargets.Node(24820,244,"Chest","large chest");
+        ovenInventory=new InventoryMetaWindowManager().getPlayerInventory();
+        InventoryMetaWindowControl chest=(InventoryMetaWindowControl)ovenInventory;
+        add(chest,24821,-1,503,"meat","",false,0);
+        chest.updateItemData(24821,75f,0f,.6f,(short)-1);
+        ovenInventory.getItem(24821).setMaterialId(MATERIAL_MEAT_PORK);
+        inv.removeItem(27002);
+        for(int i=0;i<97;i++)add(inv,28000+i,24801,357,"carrot","",false,0);
+        observePair(p,hud);ui.draw();
+        ui.clickHit("select.1.button");ui.clickHit("source.24820");
+        disabled=ui.hit("cook.tool");
+        tip=CookRecipes.read(CookRecipes.field(disabled.getClass(),"tip"),disabled);
+        check(!ui.enabled("cook.tool") && tip.contains("Knives") &&
+                tip.contains("Free slots 1") && tip.contains("Slots needed 2"),"Named output capacity tooltip: "+tip);
+        inv.removeItem(28000);observePair(p,hud);ui.draw();ui.clickHit("cook.tool");
+        check(moves.get(7).equals("24821:24800") && fillets.size()==before+4,"Stage a physical item from a chest");
+        chest.removeItem(24821);
+        add(inv,24821,24800,503,"meat","",false,0);
+        inv.updateItemData(24821,75f,0f,.6f,(short)-1);
+        inventory.getItem(24821).setMaterialId(MATERIAL_MEAT_PORK);
+        ui.draw();
+        check(fillets.size()==before+5 && fillets.get(before+4)==24821,"Fillet the same physical meat ID");
+        inv.removeItem(24821);
+        for(long id:new long[]{24822,24823}) {
+            add(inv,id,24800,503,"fillet of meat","",false,0);
+            ui.draw();
+            inventory.getItem(id).setMaterialId(MATERIAL_MEAT_PORK);
+            inv.updateItemData(id,75f,0f,.3f,(short)-1);
+            ui.draw();
+            if(id==24822)check(moves.size()==8,"Wait for both fillets");
+        }
+        for(long id:new long[]{24822,24823}) {
+            check(moves.get(moves.size()-1).equals(id+":24801") && p.output.busy(),"Deliver each fillet once");
+            inv.removeItem(id);add(inv,id,24801,503,"fillet of meat","",false,0);
+            inventory.getItem(id).setMaterialId(MATERIAL_MEAT_PORK);
+            ui.draw();
+        }
+        check(!p.output.busy() && moves.size()==10 && !ui.enabled("cook.tool"),"Complete the batch and stop on empty source");
+        p.targets.choices.remember(p.station.key(0),24802);
+        for (int i=1;i<97;i++)inv.removeItem(28000+i);
+        for (int i=3;i<spare-2;i++)inv.removeItem(27000+i);
+        for (long id:new long[]{24823,24822,24816,24813,24803,24802,24801,24800})inv.removeItem(id);
+        p.transfer=previous;oven=null;ovenInventory=null;p.targets.refresh(hud,true);
+        System.out.println("PASS: FSB pork -> main inventory -> native Fillet -> output, knife art and immediate reactivation.");
+        System.out.println("PASS: Chest -> two fillets, named space hints and next-frame confirmations without polling delays.");
+    }
+
+    private static void testSmallStockAndDistribution(RecipeListWindow book,Trace ui,InventoryMetaWindowControl inv,Recipe bacon) {
+        CookPanel p=ui.body.panel;
+        HeadsUpDisplay hud=book.getHud();
+        InventoryMetaWindowView inventory=hud.getWorld().getInventoryManager().getPlayerInventory();
+        add(inv,29200,-1,20,"inventory","",true,0);
+        add(inv,29201,29200,241,"backpack","",true,0);
+        add(inv,29202,29201,755,"butchering knife","",false,1);
+        oven=new CookTargets.Node(29210,289,"oven","oven");
+        ovenInventory=new InventoryMetaWindowManager().getPlayerInventory();
+        InventoryMetaWindowControl c=(InventoryMetaWindowControl)ovenInventory;
+        for (long id=29211;id<=29222;id++) {
+            boolean pot=id<29220;
+            add(c,id,-1,pot?804:511,pot?"cauldron":"pie dish","",true,0);
+            ovenInventory.getItem(id).setMaterialId(pot?MATERIAL_IRON:MATERIAL_POTTERY);
+            c.updateItemData(id,id==29218?99f:id==29215?92f:id==29222?97f:75f,0f,1f,(short)-1);
+        }
+        stockInventory=new InventoryMetaWindowManager().getPlayerInventory();
+        InventoryMetaWindowControl fsb=(InventoryMetaWindowControl)stockInventory;
+        porkStock(fsb,3);
+        CookOutput.Transport previous=p.transfer;
+        List<String> moves=new ArrayList<>();
+        p.transfer=(owner,id)->moves.add(id+":"+owner);
+        p.recipes.pin(bacon);p.recipes.chooseStep(1);p.station.reset();
+        observePair(p,hud);ui.draw();
+        p.targets.expanded.clear();
+        ui.clickHit("receiver.button");
+        check(ui.hit("dest29210")!=null,"Oven in picker: "+ui.seen.keySet()+" "+p.targets.visible().size());
+        ui.clickHit("dest29210");ui.clickHit("receiver.remember");
+        if (p.station.ingredient!=1) ui.clickHit("book.add1");
+        ui.clickHit("select.1.button");ui.clickHit("source.29230");
+        String pots="output.distribute.29210:group:804:cauldron, iron";
+        String pies="output.distribute.29210:group:511:pie dish, pottery";
+        check(ui.enabled(pots) && ui.enabled(pies) && ui.hit("output.distribute")==null,
+                "Both container stacks have independent controls inside the oven: "+ui.seen.keySet());
+        check(ui.enabled("cook.tool") && ui.colors.get("Fillet")==CookPaint.GREEN &&
+                !ui.seen.containsKey("Move to inventory"),"3x meat in FSB is bulk volume, not 252 g of physical meat");
+        ui.clickHit(pots);
+        String out=System.getProperty("cook.preview.dir");
+        if (out!=null) new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-fillet-distribution.png");
+        checkStackControls(ui,pots,pies);
+        for (long id=29211;id<=29219;id++) {
+            add(c,id+100,id,503,"fillet of meat","",false,0);
+            ovenInventory.getItem(id+100).setMaterialId(MATERIAL_MEAT_PORK);
+        }
+        observePair(p,hud);ui.draw();
+        check(!ui.enabled("cook.tool") && ui.enabled("add.item") && ui.enabled("book.add1") &&
+                ui.seen.containsKey("Distribution complete") && moves.isEmpty(),
+                "Do not spill into another group when every cauldron already has pork fillet");
+        ui.clickHit("add.item");answerOne(p);
+        check(moves.equals(Collections.singletonList("29231:29218")),"Add selects highest QL despite an existing fillet: "+moves);
+        fsb.removeItem(29231);porkStock(fsb,2);observePair(p,hud);ui.draw();
+        ui.clickHit("add.item");answerOne(p);
+        check(moves.equals(Arrays.asList("29231:29218","29231:29215")),"Add reserves its own previous target until the row arrives");
+        fsb.removeItem(29231);porkStock(fsb,1);
+        for (long id=29211;id<=29219;id++) {
+            add(c,id+200,id,503,"meat","",false,0);
+            ovenInventory.getItem(id+200).setMaterialId(id==29219?MATERIAL_MEAT_BEEF:MATERIAL_MEAT_PORK);
+        }
+        observePair(p,hud);ui.draw();
+        check(ui.enabled("add.item"),"Beef is not raw pork");
+        // The last available pot receives pork just before the user releases the button.
+        ovenInventory.getItem(29419).setMaterialId(MATERIAL_MEAT_PORK);
+        ui.clickHit("add.item");
+        check(!ui.enabled("book.add1") && !ui.enabled("add.item") && !ui.enabled("cook.tool") && moves.size()==2,
+                "Both action guards recheck the selected group and block duplicates");
+        for (long id=29211;id<=29219;id++) c.removeItem(id+100);
+        fsb.removeItem(29231);porkStock(fsb,3);moves.clear();
+        observePair(p,hud);ui.draw();
+        check(ui.enabled("cook.tool") && !ui.enabled("add.item") && !ui.enabled("book.add1"),
+                "Raw pork in every cauldron disables Add, never Fillet");
+        System.out.println("PASS: Separate pork and fillet distribution checks, QL order, stale-click guard and per-action disabled buttons.");
+        int before=fillets.size();
+        long[] expected={29218,29215,29222};
+        for (int i=0;i<3;i++) {
+            if (i==2) ui.clickHit(pies);
+            check(ui.enabled("cook.tool"),"Ready with "+(3-i)+" bulk units left: "+ui.seen.keySet());
+            ui.clickHit("cook.tool");answerOne(p);
+            check(moves.get(2*i).equals("29231:29200"),"Stage one small-stock unit");
+            fsb.removeItem(29231);
+            if (i<2) porkStock(fsb,2-i);
+            long cut=29240+i,result=29250+i;
+            add(inv,cut,29200,503,"meat","",false,0);
+            inv.updateItemData(cut,98.81f,0f,.3f,(short)-1);
+            inventory.getItem(cut).setMaterialId(MATERIAL_MEAT_PORK);
+            observePair(p,hud);
+            check(fillets.size()==before+i+1 && fillets.get(before+i)==cut && activeTool==29202,"Physical pork and backpack knife");
+            inv.removeItem(cut);add(inv,result,29200,503,"fillet of meat","",false,0);
+            inventory.getItem(result).setMaterialId(MATERIAL_MEAT_PORK);
+            observePair(p,hud);
+            check(moves.get(2*i+1).equals(result+":"+expected[i]),"Selected stack in descending QL, no repeat: "+moves);
+            inv.removeItem(result);
+            // Deliberately delay the first destination update until after the next send.
+            if (i==1) for (int n=0;n<2;n++) {
+                add(c,29250+n,expected[n],503,"fillet of meat","",false,0);
+                ovenInventory.getItem(29250+n).setMaterialId(MATERIAL_MEAT_PORK);
+            }
+            observePair(p,hud);ui.draw();
+        }
+        check(!p.output.busy() && !ui.enabled("cook.tool") && moves.size()==6,"Stop after last FSB unit");
+        ui.clickHit(pies);ui.clickHit("receiver.remember");ui.clickHit("receiver.button");ui.clickHit("dest29200");
+        for(long id=29202;id>=29200;id--)inv.removeItem(id);
+        p.transfer=previous;oven=null;ovenInventory=null;stockInventory=null;p.targets.refresh(hud,true);
+        System.out.println("PASS: FSB 3x/2x/1x pork, pinned oven, 9 cauldrons and 3 pie dishes, group switching and delayed receipt.");
+    }
+
+    private static void checkStackControls(Trace ui,String pots,String pies) {
+        WurmCookWindow body=ui.body;
+        int width=body.width,height=body.height;
+        CookText text=new CookText();
+        for(String locale:new String[]{"en","ru","pt-BR","de"}) for(int pixels:new int[]{14,16,18})
+            for(int w:new int[]{900,1280}) {
+                body.setLocation(body.x,body.y,w,Math.round(w*716f/1280));
+                Trace view=new Trace(body) {
+                    @Override String language(){return locale;}
+                    @Override int size(){return pixels;}
+                    @Override void styledLabel(String s,int x,int y,int width,int h,int rgb,boolean bold,int align,boolean caption,int size) {
+                        super.styledLabel(s,x,y,width,h,rgb,bold,align,caption,size);
+                        if (!s.startsWith(text.get("Distribute",locale)) && !s.startsWith(text.get("Distribute evenly",locale)))return;
+                        for(boolean heavy:new boolean[]{false,true}) {
+                            java.awt.Rectangle ink=CookTypography.ink(s,size,heavy,caption);
+                            int base=CookTypography.baseline(h,size,caption);
+                            check(ink.width<=width && base+ink.y>=0 && base+ink.y+ink.height<=h,"Stack caption "+s+" "+width+" "+size);
+                        }
+                    }
+                };
+                view.draw();
+                int[] first=CookInteractionProbe.hit(body.panel,pots),second=CookInteractionProbe.hit(body.panel,pies);
+                check(first[0]==second[0] && first[1]+first[3]<=second[1],"Separate distribution hit areas "+locale);
+            }
+        body.setLocation(body.x,body.y,width,height);ui.draw();
+        System.out.println("PASS: Distribution checkboxes on group rows in four languages, two widths and three reading sizes.");
+    }
+
+    private static void porkStock(InventoryMetaWindowControl fsb,int count) {
+        add(fsb,29231,-1,503,"meat",count+"x",false,0);
+        fsb.updateItemData(29231,98.81f,0f,.084f*count,(short)-1);
+        stockInventory.getItem(29231).setMaterialId(MATERIAL_MEAT_PORK);
+    }
+    private static InventoryMetaWindowView stockInventory;
     private static CookTargets.Node oven;
     private static InventoryMetaWindowView ovenInventory;
     static void addOven(CookTargets targets) {
+        if (stockInventory!=null) {
+            CookTargets.Node food=new CookTargets.Node(29230,468,"food storage bin","food storage bin");
+            targets.nodes.put(food.id,food);
+            targets.roots.add(food);
+            targets.contents(stockInventory.getRootItem(),food);
+        }
         if (oven==null) return;
         targets.nodes.put(oven.id,oven);
         targets.roots.add(oven);
@@ -1516,6 +2139,15 @@ final class CookFeatureProbe {
         InventoryMetaWindowControl c=(InventoryMetaWindowControl)inv;
         add(c,50,-1,241,"backpack","Herbs",true,0);
         add(c,51,50,510,"pottery jar","Honey",true,0);
+        add(c,52,50,1456,"archaeology journal","Notes",true,0);
+        add(c,53,50,242,"satchel","archaeology",true,0);
+        inv.getItem(53).setMaterialId(com.wurmonline.shared.constants.ItemMaterials.MATERIAL_COTTON);
+        add(c,54,50,242,"satchel","empty",true,0);
+        add(c,55,50,244,"tackle box","",true,0);
+        add(c,56,50,244,"chest","tackle box",true,0);
+        add(c,57,50,1454,"almanac","",true,0);
+        add(c,58,50,294,"clay measuring jug","",true,0);
+        add(c,59,50,314,"measuring jug","",true,0);
         int[] point=ui.seen.get("Inventory");
         try {
             Class<?> type=Class.forName(InventoryListComponent.class.getName()+"$SingleTreeListItem");
@@ -1526,10 +2158,17 @@ final class CookFeatureProbe {
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
         check(ui.body.panel.output.destination==50,"Native inventory drag");
         ui.draw();
-        ui.click("Herbs");
+        ui.click("backpack (Herbs)");
         ui.click("expand");
-        ui.click("Honey   Ql 75.00");
+        check(ui.hit("dest52")==null && ui.hit("dest55")==null && ui.hit("dest57")==null && ui.hit("dest58")==null
+                && ui.hit("dest56")!=null && ui.hit("dest59")!=null,"Hide unsuitable storage, preserve chest and fired jug");
+        check(ui.seen.containsKey("satchel, cotton (archaeology)   QL 75.00") &&
+                ui.seen.containsKey("satchel (empty)   QL 75.00"),"Use full native names for renamed bags: "+ui.seen.keySet());
+        System.out.println("PASS: Full item names and material, specialized containers excluded by template, not nickname.");
+        ui.click("pottery jar (Honey)   QL 75.00");
         check(ui.body.panel.output.destination==51,"Choose nested container by id");
+        for (long id=52;id<=59;id++) c.removeItem(id);
+        ui.body.panel.targets.refresh(book.getHud(),true);
         System.out.println("PASS: native inventory row drop, named backpack and nested Output selection.");
     }
 
@@ -1572,41 +2211,35 @@ final class CookFeatureProbe {
         add(c,28,-1,503,"Diced meat","",false,0);
         CookTargets t=new CookTargets();
         t.contents(inv.getRootItem(),t.main);
-        check(t.visible().size()==2 && t.visible().get(1).node.name.equals("Satchel A"),"Named backpack");
+        check(t.visible().size()==2 && t.visible().get(1).node.name.equals("backpack (Satchel A)"),"Named backpack");
         t.expanded.add(23L);
         t.expanded.add(24L);
-        check(t.visible().size()==4 && t.visible().get(3).depth==2 && t.visible().get(2).node.name.equals("Baker"),"Recursive branch");
+        check(t.visible().size()==4 && t.visible().get(3).depth==2 && t.visible().get(2).node.name.equals("chest (Baker)"),"Recursive branch");
         t.nodes.put(20L,fsb);
         List<String> moves=new ArrayList<>();
         CookOutput router=new CookOutput((dest,id)->moves.add(id+":"+dest));
         router.select(fsb);
         router.route(t,26,0);
         check(moves.equals(Arrays.asList("26:-1")),"Actual rare item goes directly to main");
-        router.check(Collections.singletonMap(26L,-1L),100);
+        t.parents.put(26L,-1L);router.check(t,100);
         check(!router.busy(),"Confirmed main");
         router.select(bag);
         router.send(41,24,t.main.id,"",1);
-        router.check(Collections.singletonMap(41L,24L),5002);
-        router.check(Collections.singletonMap(41L,24L),10003);
-        check(moves.equals(Arrays.asList("26:-1","41:23","41:-1")) && !router.busy(),"Exactly one fallback");
-        router.send(42,-1,t.main.id,"",1);
-        router.check(Collections.singletonMap(42L,-1L),5002);
-        router.send(43,24,t.main.id,"",1);
-        router.check(Collections.singletonMap(43L,23L),5002);
-        router.send(44,24,t.main.id,"",1);
-        router.check(Collections.emptyMap(),5002);
-        check(moves.size()==6 && !router.busy(),"No retry for main, accepted or consumed item");
+        t.parents.put(41L,24L);router.check(t,5002);router.check(t,10003);
+        check(moves.equals(Arrays.asList("26:-1","41:23")) && !router.busy() && router.full(23),"No fallback or retry");
+        t.parents.put(41L,23L);router.observePair(t,10004);
+        check(!router.full(23),"Late receipt clears the destination block");
         router.arm(true,t);
         router.observe(t,recipes,100);
-        check(moves.size()==6,"Does not sweep existing items");
+        check(moves.size()==2,"Does not sweep existing items");
         add(c,29,-1,503,"Diced meat","",false,0);
         t.items.put(29L,inv.getItem(29));
         t.parents.put(29L,-1L);
         router.observe(t,recipes,200);
-        check(moves.size()==6,"A new matching item alone is insufficient");
+        check(moves.size()==2,"A new matching item alone is insufficient");
         t.items.remove(27L);
         router.observe(t,recipes,400);
-        check(moves.size()==7 && moves.get(6).equals("29:23") && !router.armed,"Only new result");
+        check(moves.size()==3 && moves.get(2).equals("29:23") && !router.armed,"Only new result");
         Recipe master=recipe(2300,"Master pie","Baking",668),child=recipes.current();
         master.setTarget(ingredient(child.getName(),child.getName(),child.getRecipeId(),true,child.getIcon()));
         CookRecipes nested=new CookRecipes();nested.known.put(master.getRecipeId(),master);nested.known.put(child.getRecipeId(),child);
@@ -1615,7 +2248,7 @@ final class CookFeatureProbe {
         router.arm(true,t);
         add(c,31,-1,503,"Diced meat","",false,0);t.items.put(31L,inv.getItem(31));t.parents.put(31L,-1L);t.items.remove(30L);
         router.observe(t,nested,500);
-        check(moves.size()==8&&moves.get(7).equals("31:23"),"Current Container receives the nested step result, independently of the master recipe");
-        System.out.println("PASS: live inventory model, recursive containers, reach, rarity, batch detection and fallback.");
+        check(moves.size()==4&&moves.get(3).equals("31:23"),"Current Container receives the nested step result, independently of the master recipe");
+        System.out.println("PASS: live inventory model, recursive containers, reach, rarity, batch detection and blocked output.");
     }
 }

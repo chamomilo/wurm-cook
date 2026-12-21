@@ -13,9 +13,10 @@ final class CookRecipes {
         final short icon;
         final Recipe link;
         final CookIngredientFilter filter;
-        final CookMeat meat;
+        final CookCut cut;
         private final java.util.function.Predicate<com.wurmonline.client.game.inventory.InventoryMetaItem> matcher;
         int group=-1;
+        int ratio, pieces=1;
         String choiceHeading;
         boolean repeatable() { return "One or more".equals(role) || "Any".equals(role); }
         boolean optional() { return "Optional".equals(role) || "Zero or one".equals(role) || "Any".equals(role); }
@@ -31,12 +32,12 @@ final class CookRecipes {
             this.icon = icon;
             this.link = link;
             this.matcher=matcher;
-            meat=zone==Zone.INGREDIENT?CookMeat.parse(name):null;
+            cut=zone==Zone.INGREDIENT?CookCut.parse(name):null;
             filter=zone==Zone.INGREDIENT?CookIngredientFilter.forName(name):null;
         }
         boolean matches(com.wurmonline.client.game.inventory.InventoryMetaItem item) {
             if(matcher!=null)return matcher.test(item);
-            if(meat!=null)return meat.matches(item);
+            if(cut!=null)return cut.matches(item);
             if (filter!=null) return filter.matches(item.getBaseName()) || filter.matches(CookIngredientFilter.materialName(item));
             if (item.getType()!=icon || CookTargets.blank(name)) return false;
             if (zone==Zone.INGREDIENT) {
@@ -69,32 +70,55 @@ final class CookRecipes {
     }
 
     final Map<Short,Recipe> known = new HashMap<>();
+    private CookDanky reference;
+    boolean danky;
+    Recipe lookup(Short id) {
+        if(id==null)return null;
+        Recipe r=known.get(id);
+        return r==null && reference!=null ? reference.lookup(id) : r;
+    }
+    void catalog(boolean useDanky) {
+        if(useDanky && danky)return;
+        danky=useDanky;
+        if(danky && reference==null)reference=new CookDanky();
+        sorted.clear();
+        sorted.addAll(danky?reference.catalog:known.values());
+        sorted.sort(Comparator.comparing(CookRecipes::skill, String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(Recipe::getName, String.CASE_INSENSITIVE_ORDER)
+                .thenComparingInt(Recipe::getRecipeId));
+    }
     final List<Recipe> sorted = new ArrayList<>();
     final List<Recipe> path = new ArrayList<>();
     final List<Line> lines = new ArrayList<>();
     final List<Line> currentLines = new ArrayList<>();
     private static final class Branch {
         final int index;
-        final CookMeat result;
+        final CookCut result;
         Branch(int index,Line line) {
             this.index=index;
-            CookMeat output=CookMeat.parse(line.link.getName());
-            result=output!=null && output.fillet && line.meat!=null && line.meat.fillet ? line.meat.withDefaults(output) : null;
+            CookCut output=CookCut.parse(line.link.getName());
+            result=output!=null && output.fillet && output.getClass().isInstance(line.cut) && line.cut.fillet ?
+                    line.cut.withDefaults(output) : null;
         }
     }
     private final List<Branch> branches = new ArrayList<>();
-    private CookMeat meatResult;
+    private CookCut cutResult;
     int selected = -1;
     Recipe goal() { return path.isEmpty() ? null : path.get(0); }
     Recipe current() { return path.isEmpty() ? null : path.get(path.size()-1); }
+    final Map<Short,CookDistribution> distributeTo=new HashMap<>();
+    CookDistribution distribution(long owner) {
+        CookDistribution mode=current()==null?null:distributeTo.get(current().getRecipeId());
+        return mode!=null && mode.owner==owner?mode:null;
+    }
     String stepName(int level) {
-        CookMeat result=level==0?null:branches.get(level-1).result;
+        CookCut result=level==0?null:branches.get(level-1).result;
         return result==null?path.get(level).getName():result.label(true);
     }
     boolean matchesResult(InventoryMetaItem item) {
         Recipe r=current();
         if(r==null)return false;
-        if(meatResult!=null)return meatResult.matches(item);
+        if(cutResult!=null)return cutResult.matches(item);
         return item.getType()==r.getIcon() && CookIngredientFilter.sameProduct(r.getName(),item);
     }
 
@@ -109,14 +133,10 @@ final class CookRecipes {
             }
         }
         CookPreparations.include(known);
-        sorted.clear();
-        sorted.addAll(known.values());
-        sorted.sort(Comparator.comparing(CookRecipes::skill, String.CASE_INSENSITIVE_ORDER)
-                .thenComparing(Recipe::getName, String.CASE_INSENSITIVE_ORDER)
-                .thenComparingInt(Recipe::getRecipeId));
+        catalog(danky);
         if (goal() == null) return;
         // Rebuild the path against fresh server objects, including removed links.
-        Recipe root = known.get(goal().getRecipeId());
+        Recipe root = lookup(goal().getRecipeId());
         List<Recipe> old = new ArrayList<>(path);
         List<Branch> edges = new ArrayList<>(branches);
         int was = selected;
@@ -126,8 +146,9 @@ final class CookRecipes {
             int index=edges.get(i).index;
             if (index >= currentLines.size()) return;
             Recipe next=currentLines.get(index).link;
-            if (next == null || next.getRecipeId() != old.get(i+1).getRecipeId()) return;
-            chooseStep(index);
+            Recipe prior=lookup(old.get(i+1).getRecipeId());
+            if (next==null || prior==null || next!=prior && forCooking(next)!=prior) return;
+            enterStep(index,prior);
         }
         if (was >= 0 && was < currentLines.size() && currentLines.get(was).link == null) selected = was;
     }
@@ -150,7 +171,7 @@ final class CookRecipes {
         path.clear();
         branches.clear();
         selected = -1;
-        if (recipe != null && known.get(recipe.getRecipeId()) == recipe) path.add(recipe);
+        if (recipe != null && lookup(recipe.getRecipeId()) == recipe) path.add(recipe);
         lines.clear();
         lines.addAll(describe(goal()));
         showCurrent();
@@ -162,9 +183,23 @@ final class CookRecipes {
         chooseStep(i);
     }
 
+    // Resolve only on explicit selection. The two books and an open reference
+    // card stay independent when the game later announces a discovery.
+    Recipe forCooking(Recipe card) {
+        if(!CookDanky.reference(card))return card;
+        if(card.getRecipeId()>-10000) {
+            Recipe nativeRecipe=known.get((short)-card.getRecipeId());
+            if(nativeRecipe!=null && card.getName().equalsIgnoreCase(nativeRecipe.getName()))return nativeRecipe;
+        }
+        return card;
+    }
+
     void chooseStep(int i) {
         if (i < 0 || i >= currentLines.size()) return;
-        Recipe next=currentLines.get(i).link;
+        enterStep(i,forCooking(currentLines.get(i).link));
+    }
+
+    private void enterStep(int i,Recipe next) {
         if (next == null || path.contains(next)) {
             selected=i;
             return;
@@ -208,15 +243,15 @@ final class CookRecipes {
     private void showCurrent() {
         currentLines.clear();
         currentLines.addAll(current() == goal() ? lines : describe(current()));
-        meatResult=branches.isEmpty()?null:branches.get(branches.size()-1).result;
-        if(meatResult==null && current()!=null)meatResult=CookMeat.parse(current().getName());
-        if(meatResult==null || !meatResult.fillet || meatResult.material==0 && meatResult.state<0)return;
+        cutResult=branches.isEmpty()?null:branches.get(branches.size()-1).result;
+        if(cutResult==null && current()!=null)cutResult=CookCut.parse(current().getName());
+        if(cutResult==null || !cutResult.fillet || !cutResult.specific())return;
         // Constrain the input of this step only. The shared recipe and its
-        // standalone selection must continue to accept other meat types.
+        // standalone selection must continue to accept other species.
         for(int i=0;i<currentLines.size();i++) {
             Line line=currentLines.get(i);
-            if(line.meat==null || line.meat.fillet)continue;
-            Line constrained=new Line(line.role,meatResult.withDefaults(line.meat).label(false),line.zone,line.icon,line.link);
+            if(!cutResult.getClass().isInstance(line.cut) || line.cut.fillet)continue;
+            Line constrained=new Line(line.role,cutResult.withDefaults(line.cut).label(false),line.zone,line.icon,line.link);
             constrained.group=line.group;
             currentLines.set(i,constrained);
         }
@@ -226,6 +261,11 @@ final class CookRecipes {
         return currentLines.size()==2 && currentLines.get(0).zone==Zone.INGREDIENT &&
                 currentLines.get(1).zone==Zone.INGREDIENT && "Active".equals(currentLines.get(0).role) &&
                 "Target".equals(currentLines.get(1).role);
+    }
+
+    boolean toolAndIngredient() {
+        return currentLines.size()==2 && currentLines.get(0).zone==Zone.TOOL &&
+                currentLines.get(1).zone==Zone.INGREDIENT && "Target".equals(currentLines.get(1).role);
     }
 
     // Several learned alternatives in one native group still supply just one action ID slot.
@@ -239,7 +279,8 @@ final class CookRecipes {
     List<Line> describe(Recipe r) {
         List<Line> out = new ArrayList<>();
         if (r == null) return out;
-        if (CookPreparations.local(r)) return CookPreparations.describe();
+        if (CookPreparations.local(r)) return CookPreparations.describe(r);
+        if (CookDanky.reference(r) && reference!=null) return reference.describe(r,known);
         if (r.getContainers()!=null)
             for (RecipeIngredient item : r.getContainers()) add(out,"Container",Zone.CONTAINER,item);
         if (r.getCookers()!=null)
@@ -300,7 +341,7 @@ final class CookRecipes {
         boolean groupTool=g.isTool() || CookPreparations.cookingTool(label);
         if (!groupTool && CookIngredientFilter.forName(label)!=null &&
                 g.getIngredients().stream().allMatch(item -> !item.isTool() && item.getLinkRecipeId()<0)) {
-            out.add(new Line(role,label,Zone.INGREDIENT,g.getIconId(),null));
+            out.add(new Line(role,label,Zone.INGREDIENT,g.getIconId(),CookPreparations.ingredient(label,known)));
             return;
         }
         if (g.getIngredients().isEmpty()) {
@@ -316,15 +357,15 @@ final class CookRecipes {
             boolean tool=groupTool || ing.isTool() || CookPreparations.cookingTool(ing.getName());
             String name=ing.getName();
             Recipe link=ing.isLinkKnown() ? known.get(ing.getLinkRecipeId()) : null;
-            CookMeat groupMeat=tool?null:CookMeat.parse(label);
-            CookMeat childMeat=tool?null:CookMeat.parse(name);
-            if(groupMeat!=null) {
-                if(childMeat==null)name=label;
-                else if(groupMeat.fillet==childMeat.fillet && !label.equalsIgnoreCase(name))
-                    name=groupMeat.withDefaults(childMeat).label(groupMeat.fillet);
+            CookCut groupCut=tool?null:CookCut.parse(label);
+            CookCut childCut=tool?null:CookCut.parse(name);
+            if(groupCut!=null) {
+                if(childCut==null)name=label;
+                else if(groupCut.getClass()==childCut.getClass() && groupCut.fillet==childCut.fillet && !label.equalsIgnoreCase(name))
+                    name=groupCut.withDefaults(childCut).label(groupCut.fillet);
             }
             if(link==null&&!tool)link=CookPreparations.ingredient(name,known);
-            if (link!=null && groupMeat==null && childMeat==null && !CookTargets.blank(label) && !label.equalsIgnoreCase(name))
+            if (link!=null && groupCut==null && childCut==null && !CookTargets.blank(label) && !label.equalsIgnoreCase(name))
                 name=label+" / "+link.getName();
             out.add(new Line(tool ? "Tool" : role, name, tool?Zone.TOOL:Zone.INGREDIENT,ing.getIconId(),link));
         }

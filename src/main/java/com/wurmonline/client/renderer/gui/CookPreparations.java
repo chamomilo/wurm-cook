@@ -11,33 +11,51 @@ final class CookPreparations {
         int id=recipe.getRecipeId();
         return id>=0 && id<2000 ? 8000+id : -1;
     }
-    private static final short FILLET_ID=Short.MIN_VALUE;
-    private static final Recipe FILLET=new Recipe(FILLET_ID,"Meat fillet",(byte)0,(short)503,false,false,"","Butchering",
-            new ArrayList<RecipeIngredient>(),new ArrayList<RecipeIngredient>());
+    static final int FILLET_GRAMS=300;
+    private static Recipe preparation(short id,String name,short icon) {
+        return new Recipe(id,name,(byte)0,icon,false,false,"","Butchering",
+                new ArrayList<RecipeIngredient>(),new ArrayList<RecipeIngredient>());
+    }
+    private static final Recipe MEAT=preparation(Short.MIN_VALUE,"Meat fillet",(short)503);
+    private static final Recipe FISH=preparation((short)(Short.MIN_VALUE+1),"Fish fillet",CookFish.FILLET);
     private static final java.nio.file.Path PREFERENCES=java.nio.file.Paths.get("mods","wurm-cook","preparations.properties");
     static {
         if(java.nio.file.Files.isRegularFile(PREFERENCES))try(java.io.Reader in=java.nio.file.Files.newBufferedReader(PREFERENCES)) {
-            Properties state=new Properties();state.load(in);FILLET.setIsFavourite(Boolean.parseBoolean(state.getProperty("meat-fillet.favorite","false")));
+            Properties state=new Properties();state.load(in);
+            MEAT.setIsFavourite(Boolean.parseBoolean(state.getProperty("meat-fillet.favorite","false")));
+            FISH.setIsFavourite(Boolean.parseBoolean(state.getProperty("fish-fillet.favorite","false")));
         }catch(java.io.IOException e){java.util.logging.Logger.getLogger("wurm-cook").warning("Cannot read preparation preferences: "+e.getMessage());}
     }
-    static void favorite(boolean value) {
-        FILLET.setIsFavourite(value);
+    static void favorite(Recipe recipe,boolean value) {
+        if(!local(recipe))return;
+        recipe.setIsFavourite(value);
         try {
             java.nio.file.Files.createDirectories(PREFERENCES.getParent());
-            Properties state=new Properties();state.setProperty("meat-fillet.favorite",Boolean.toString(value));
+            Properties state=new Properties();
+            state.setProperty("meat-fillet.favorite",Boolean.toString(MEAT.isFavourite()));
+            state.setProperty("fish-fillet.favorite",Boolean.toString(FISH.isFavourite()));
             try(java.io.Writer out=java.nio.file.Files.newBufferedWriter(PREFERENCES)){state.store(out,"Wurm Cook native preparations");}
         }catch(java.io.IOException e){java.util.logging.Logger.getLogger("wurm-cook").warning("Cannot save preparation preferences: "+e.getMessage());}
     }
     static void include(Map<Short,Recipe> recipes) {
         // Prefer a real server recipe when one is provided by a server mod.
-        for(Recipe r:recipes.values())if(r.getName().equalsIgnoreCase(FILLET.getName()))return;
-        recipes.put(FILLET_ID,FILLET);
+        for(Recipe local:Arrays.asList(MEAT,FISH))
+            if(recipes.values().stream().noneMatch(r->r.getName().equalsIgnoreCase(local.getName())))
+                recipes.put(local.getRecipeId(),local);
     }
-    static boolean local(Recipe recipe) { return recipe==FILLET; }
+    static boolean local(Recipe recipe) { return recipe==MEAT || recipe==FISH; }
+    static boolean fish(Recipe recipe) { return recipe==FISH; }
+    static int portions(Recipe recipe,int grams) {
+        // MethodsItems.filetFish consumes a further tenth between successive fillets.
+        int extra=fish(recipe)?FILLET_GRAMS/10:0;
+        return (grams+extra)/(FILLET_GRAMS+extra);
+    }
     static Recipe ingredient(String name,Map<Short,Recipe> recipes) {
-        CookMeat meat=CookMeat.parse(name);
-        if(meat==null || !meat.fillet)return null;
-        for(Recipe r:recipes.values())if(r.getName().equalsIgnoreCase(FILLET.getName()))return r;
+        CookCut cut=CookCut.parse(name);
+        if(cut==null || !cut.fillet || cut instanceof CookFish && ((CookFish)cut).chopped)return null;
+        Recipe local=cut instanceof CookFish?FISH:MEAT;
+        if(recipes.get(local.getRecipeId())==local)return local;
+        for(Recipe r:recipes.values())if(r.getName().equalsIgnoreCase(local.getName()))return r;
         return null;
     }
     static boolean cookingTool(String name) {
@@ -46,24 +64,38 @@ final class CookPreparations {
         return Arrays.asList("grindstone","knife","butchering knife","carving knife","fork","meat fork",
                 "spoon","wooden spoon","measuring jug","mortar and pestle","fruit press","press","cheese drill").contains(key);
     }
-    // Template 258 is a food tool, not a weapon knife. Ask the connected
-    // server which actions it offers instead of assuming action 225 works.
-    static boolean menuKnife(InventoryMetaItem item) {
-        return item!=null && item.getType()==940 && "knife".equalsIgnoreCase(item.getBaseName());
+    static boolean butcheringKnife(InventoryMetaItem item) {
+        return item!=null && item.getType()==755 && "butchering knife".equalsIgnoreCase(item.getBaseName());
     }
+    // ItemBehaviour offers FILET on meat and fish only for isWeaponKnife (type 17).
+    // Cookbook recipes use their own exact tool templates, including knife 258.
     private static boolean knife(InventoryMetaItem item) {
         String base=item.getBaseName();
-        return menuKnife(item) || item.getType()==755 && "butchering knife".equalsIgnoreCase(base) ||
+        return butcheringKnife(item) ||
                 item.getType()==1201 && ("carving knife".equalsIgnoreCase(base)||"crude knife".equalsIgnoreCase(base)) ||
                 item.getType()==1379 && "sacrificial knife".equalsIgnoreCase(base);
     }
-    static List<CookRecipes.Line> describe() {
+    static List<CookRecipes.Line> describe(Recipe recipe) {
         return Arrays.asList(
             new CookRecipes.Line("Tool","Knife",CookRecipes.Zone.TOOL,(short)755,null,CookPreparations::knife),
-            new CookRecipes.Line("Target","Meat",CookRecipes.Zone.INGREDIENT,(short)503,null));
+            fish(recipe)?new CookRecipes.Line("Target","Any fish",CookRecipes.Zone.INGREDIENT,CookFish.WHOLE,null):
+                         new CookRecipes.Line("Target","Meat",CookRecipes.Zone.INGREDIENT,(short)503,null));
     }
-    static boolean ready(CookTargets targets,CookRecipes.Line required,long meat,long knife) {
-        InventoryMetaItem source=targets.items.get(meat),tool=targets.items.get(knife);
-        return source!=null&&tool!=null&&required.matches(source)&&knife(tool)&&targets.carried(meat)&&targets.carried(knife)&&CookJug.grams(source)>=300;
+    static String portionIssue(CookTargets targets,InventoryMetaItem item) {
+        // For an FSB row getFullWeight(false) carries stored volume, not the
+        // weight of one cut. A 3x meat row can therefore report just 0.252.
+        if (targets.bulk(item.getId())) {
+            int units=CookBulk.count(item);
+            return units>0 || units<0 && item.getWeight()>0?"":"Ingredient unavailable";
+        }
+        return CookJug.grams(item)>=FILLET_GRAMS?"":item.getType()==CookFish.WHOLE?"Need 300 g of fish":"Need 300 g of meat";
+    }
+    static boolean suitable(CookTargets targets,CookRecipes.Line required,long target,long knife) {
+        InventoryMetaItem source=targets.items.get(target),tool=targets.items.get(knife);
+        return source!=null && tool!=null && required.matches(source) && knife(tool) && targets.carried(knife)
+                && portionIssue(targets,source).isEmpty();
+    }
+    static boolean ready(CookTargets targets,CookRecipes.Line required,long target,long knife) {
+        return targets.carried(target) && !targets.bulk(target) && suitable(targets,required,target,knife);
     }
 }

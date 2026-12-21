@@ -29,7 +29,7 @@ final class CookArt {
         add("butter","butter (cow)","cow butter","bison butter","sheep butter");
         add("chopped","chopped veg");add("mash","mashed veg");
         add("undistilled","undistilled brandy");add("redwine","red wine");add("whitewine","white wine");
-        add("chopped","chopped carrot");add("raw","fish","any fish","fish fillet","any fillet fish");
+        add("chopped","chopped carrot");
         add("press","fruit press");add("drill","wooden spindle","wooden drill");
         for(String key:keys)names.putIfAbsent(key,key);
         for(String key:new String[]{"onion","garlic","carrot","cabbage","pumpkin","lettuce","cucumber","pea","tomato","fennel","ginger","basil","sugar","egg","lemon","wheat","barley","rye","oat","rice","flour","butter","cheese","pastry","ketchup","vinegar","milk","brandy","walnut","spoon","eye","gland","juice","oil","hammer","book"})names.putIfAbsent(key,key);
@@ -42,6 +42,8 @@ final class CookArt {
         value=value.replaceFirst("^(?:rare|supreme|fantastic)\\s+","");
         CookMeat meat=CookMeat.parse(value);
         if(meat!=null)return meat.fillet?"meat":"raw";
+        // Let the renderer use the fish icon rather than the generic vegetable fallback.
+        if(CookFish.parse(value)!=null)return null;
         value=value.replaceFirst("^(?:raw|cooked|boiled|fried|grilled|roasted|steamed|baked|chopped|diced|ground)\\s+","");
         value=value.replaceFirst("\\s*\\([^)]+\\)$","");
         key=names.get(value);

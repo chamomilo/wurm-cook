@@ -8,15 +8,28 @@ import java.util.*;
 final class CookRules {
     enum Bin { FSB, BSB, CRATE, OTHER }
     static final int HOLLOW=1, VESSEL=2, LIQUID=4, FOOD=8, BULK=16, DISH=32, STATE=64;
+    private static final int NO_STORAGE=128;
+    // Special insertion rules in Item.moveToItem and template restrictions.
+    // Match template names, never a player's inscription on a bag or chest.
+    private static final Set<String> specialized=new HashSet<>(Arrays.asList(
+            "archaeology journal","almanac","almanac folder","book","quiver","tackle box","compartment",
+            "fishing rod","fishing pole","fish keep net","fishing rod rack","saddle","armour stand",
+            "weapons rack","polearms rack","bow rack","wine barrel rack","small barrel rack","planter rack",
+            "amphora rack","crate rack","rack for empty bsb","wagoner container","kiln","smelter","ice box",
+            "creature transporter","ship transporter","chicken coop","spirit house","spirit cottage",
+            "spirit mansion","spirit castle","trash heap"));
     private static final Map<Integer,Integer> common = new HashMap<>();
     private static final Map<Integer,Integer> possible = new HashMap<>();
     private static final Map<Integer,Map<String,Integer>> byName = new HashMap<>();
     private static final Map<String,Integer> models = new HashMap<>();
+    private static final Map<String,Short> icons = new HashMap<>();
     static {
         try (BufferedReader in = new BufferedReader(new InputStreamReader(WurmCookUrl.outputRules(),"US-ASCII"))) {
             for (String line; (line=in.readLine())!=null;) {
                 String[] fields=line.split("\\t",-1);
                 int icon=Integer.parseInt(fields[0]), mask=Integer.parseInt(fields[1]);
+                icons.putIfAbsent(fields[3].toLowerCase(Locale.ROOT),(short)icon);
+                if ((mask & HOLLOW)!=0 && specialized.contains(fields[3].toLowerCase(Locale.ROOT))) mask|=NO_STORAGE;
                 common.merge(icon,mask,(a,b)->a & b);
                 possible.merge(icon,mask,(a,b)->a | b);
                 byName.computeIfAbsent(icon,k->new HashMap<>()).merge(fields[3].toLowerCase(Locale.ROOT),mask,(a,b)->a & b);
@@ -28,8 +41,18 @@ final class CookRules {
         } catch (IOException e) { throw new IllegalStateException("Output flags", e); }
     }
 
+    static short icon(String name) {
+        String base=name.toLowerCase(Locale.ROOT).replaceFirst("\\s*\\(x\\d+\\)$","");
+        if(base.startsWith("meal (") && base.endsWith(")"))base="meal";
+        CookFish fish=CookFish.parse(base);
+        if(fish!=null)return fish.fillet?CookFish.FILLET:CookFish.WHOLE;
+        while (!icons.containsKey(base) && base.contains(" ")) base=base.substring(base.indexOf(' ')+1);
+        return icons.getOrDefault(base,(short)0);
+    }
+
     /** Ground objects sometimes omit the icon. Prefer the longest matching model prefix. */
     static int worldIcon(int icon,String model) {
+        model=model.toLowerCase(Locale.ROOT);
         String prefix=model.endsWith(".")?model:model+".";
         while (prefix.length()>6) {
             Integer match=models.get(prefix);
@@ -39,6 +62,18 @@ final class CookRules {
             prefix=prefix.substring(0,cut+1);
         }
         return Integer.MIN_VALUE;
+    }
+
+    static boolean container(int icon,String name) {
+        return bin(icon,name)!=Bin.OTHER ||
+                (byName.getOrDefault(icon,Collections.emptyMap()).getOrDefault(
+                        name.toLowerCase(Locale.ROOT),0) & HOLLOW)!=0;
+    }
+
+    static boolean storage(int icon,String base) {
+        String key=base.toLowerCase(Locale.ROOT).trim();
+        int flags=byName.getOrDefault(icon,Collections.emptyMap()).getOrDefault(key,common.getOrDefault(icon,0));
+        return (flags & NO_STORAGE)==0 && !specialized.contains(key);
     }
 
     static Bin bin(int icon, String base) {

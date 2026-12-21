@@ -27,7 +27,7 @@ try {
     $stage = "$work/stage"
     $jar = "$stage/mods/wurm-cook/wurm-cook.jar"
     $zip = "$work/wurm-cook.zip"
-    [void](New-Item -ItemType Directory -Force -Path "$stage/mods/wurm-cook","$work/tests","$work/home","dist")
+    [void](New-Item -ItemType Directory -Force -Path "$stage/mods/wurm-cook","$work/tests","$work/home","dist","output")
     if ($provider.EndsWith('.zip')) {
         $reference = [IO.Compression.ZipFile]::OpenRead($provider)
         try {
@@ -44,6 +44,13 @@ try {
     Invoke-CookTool javac (@('-encoding','UTF-8','-cp',"$cp;$provider;$uiJar",'-d',$classes) + $sources)
     [void](New-Item -ItemType Directory -Force -Path "$classes/org/chamomilo/wurmcook")
     Copy-Item -LiteralPath 'src/main/resources/org/chamomilo/wurmcook/ingredients.properties' -Destination "$classes/org/chamomilo/wurmcook/ingredients.properties"
+    $danky = "$classes/org/chamomilo/wurmcook/danky.tsv"
+    if (Test-Path -LiteralPath "$PSScriptRoot/docs/data/dank-recipe-book.md") {
+        & "$PSScriptRoot/tools/Export-Danky.ps1" "$PSScriptRoot/docs/data/dank-recipe-book.md" $danky
+    } else {
+        # Source distributions include the same compact index as the runtime JAR.
+        Copy-Item -LiteralPath 'src/main/resources/org/chamomilo/wurmcook/danky.tsv' -Destination $danky
+    }
     Copy-Item -LiteralPath 'src/main/resources/org/chamomilo/wurmcook/art' -Destination "$classes/org/chamomilo/wurmcook/art" -Recurse
     # Reduce templates to item capabilities, type names and container model prefixes. No recipes or UI.
     $catalog = [IO.Compression.ZipFile]::OpenRead($provider)
@@ -59,6 +66,10 @@ try {
                 $mask = 0
                 foreach ($id in @(212,82,146,5,26,33,1)) {
                     $mask = ($mask * 2) + [int]($flags -contains [string]$id)
+                }
+                # Body/equipment slots, no-put, unfired clay, fishing reels, lines and hooks.
+                if (($mask -band 1) -and $row[7] -match '(^|,)(8|63|170|196|250|251|253)(,|$)') {
+                    $mask = $mask -bor 128
                 }
                 $model = if (($mask -band 1) -and $row[6] -ne 'model.') { $row[6] } else { '' }
                 "$($row[3])`t$mask`t$model`t$($row[1])"
@@ -108,7 +119,7 @@ try {
                 Invoke-CookTool javac @('-encoding','UTF-8','-cp',$layoutCp,'-d',"$work/tests",
                     "$PSScriptRoot/src/test/java/WindowProbe.java","$PSScriptRoot/src/test/java/CookLayoutProbe.java",
                     "$PSScriptRoot/src/test/java/CookFeatureProbe.java","$PSScriptRoot/src/test/java/CookSnapshotPaint.java",
-                    "$PSScriptRoot/src/test/java/CookInteractionProbe.java")
+                    "$PSScriptRoot/src/test/java/CookInteractionProbe.java","$PSScriptRoot/src/test/java/CookScanProbe.java")
                 Invoke-CookTool java @('-Xverify:all','-Djava.awt.headless=true',"-Duser.home=$work/home",
                     "-Dcook.preview.dir=$PSScriptRoot/output",'-cp',$layoutCp,'WindowProbe')
             }

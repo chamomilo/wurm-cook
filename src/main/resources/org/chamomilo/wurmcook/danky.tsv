@@ -1,0 +1,5575 @@
+Recipe	WU-0504	Flour	Milling
+Tool		Grindstone		0	1
+Target		Any Cereal		0	1
+Recipe	WU-0505	Cornflour	Milling
+Tool		Grindstone		0	1
+Target		Raw Corn		0	1
+Recipe	WU-0507	Dough	Baking
+Active		Water		100	1
+Target		Flour	WU-0504	0	1
+Recipe	WU-0510	Diced Meat	Butchering
+Tool		Knife		0	1
+Target		Any Raw Meat		0	1
+Recipe	WU-0511	Chopped Mushroom	Cooking
+Tool		Knife		0	1
+Target		Any Raw Mushroom		0	1
+Recipe	WU-0512	Chopped Camellia	Cooking
+Tool		Knife		0	1
+Target		Raw Camellia		0	1
+Recipe	WU-0515	Minced Meat	Butchering
+Tool		Knife		0	1
+Target		Any Diced Meat		0	1
+Recipe	WU-0518	Bacon	Cooking
+Active		Salt	WU-0575	0	1
+Target		Raw Pork Fillet		0	1
+Recipe	WU-0519	Raw Fries	Cooking
+Tool		Butchering Knife		0	1
+Target		Raw Potato		0	1
+Recipe	WU-0520	Chopped Veg	Cooking
+Tool		Knife		0	1
+Target		Any Raw Veg		0	1
+Recipe	WU-0521	Mashed Veg	Cooking
+Tool		Fork		0	1
+Target		Any Raw Veg		0	1
+Recipe	WU-0522	Chopped Herb	Cooking
+Tool		Knife		0	1
+Target		Any Herb		0	1
+Recipe	WU-0523	Ground Spice	Milling
+Tool		Mortar And Pestle		0	1
+Target		Any Spice		0	1
+Recipe	WU-0524	Chopped Fish Fillet	Cooking
+Tool		Knife		0	1
+Target		Any Raw Fish Fillet		0	1
+Recipe	WU-0526	Raw Rat On A Stick	Cooking
+Active		Branch		0	1
+Target		Large Rat Corpse		0	1
+Recipe	WU-0527	Raw Hog Roast	Cooking
+Active		Branch		0	1
+Target		Pig Corpse		0	1
+Recipe	WU-0528	Raw Lamb Spit	Cooking
+Active		Branch		0	1
+Target		Lamb Corpse		0	1
+Recipe	WU-0529	Raw Ram Spit	Cooking
+Active		Branch		0	1
+Target		Ram Corpse		0	1
+Recipe	WU-0530	Raw Sheep Spit	Cooking
+Active		Branch		0	1
+Target		Sheep Corpse		0	1
+Recipe	WU-0532	Pineapple	Cooking
+Active		Pinenut		0	1
+Target		Raw Green Apple		0	1
+Recipe	WU-0533	Coconut	Cooking
+Active		Cocoa	WU-0545	0	1
+Target		Raw Hazelnuts		0	1
+Recipe	WU-0537	Croutons	Cooking
+Tool		Knife		0	1
+Target		Toast	WU-0772	0	1
+Recipe	WU-0538	Chocolate Nut Spread	Cooking
+Active		Chocolate	WU-1041	0	1
+Target		Hazelnuts		0	1
+Recipe	WU-0540	Nori	Cooking
+Tool		Press		0	1
+Target		Kelp		0	1
+Recipe	WU-0542	Pineapple Juice	Beverages
+Tool		Fruit Press		0	1
+Target		Raw Pineapple		0	1
+Recipe	WU-0543	Orange Juice	Beverages
+Tool		Fruit Press		0	1
+Target		Orange		0	1
+Recipe	WU-0544	Mushroom For Stuffing	Cooking
+Container		Mushroom		0	1
+Tool		Spoon		0	1
+Target		Any Raw Mushroom		0	1
+Recipe	WU-0545	Cocoa	Milling
+Tool		Mortar And Pestle		0	1
+Target		Cocoa Bean		0	1
+Recipe	WU-0546	Sausage Skin	Cooking
+Container		Sausage Skin		0	1
+Tool		Knife		0	1
+Target		Bladder		0	1
+Recipe	WU-0547	Apple Juice	Beverages
+Tool		Fruit Press		0	1
+Target		Green Apple		0	1
+Recipe	WU-0548	Lemon Juice	Beverages
+Tool		Fruit Press		0	1
+Target		Lemon		0	1
+Recipe	WU-0549	Green Grape Juice	Beverages
+Tool		Fruit Press		0	1
+Target		Green Grapes		0	1
+Recipe	WU-0550	Blue Grape Juice	Beverages
+Tool		Fruit Press		0	1
+Target		Blue Grapes		0	1
+Recipe	WU-0551	Olive Oil	Beverages
+Tool		Fruit Press		0	1
+Target		Olives		0	1
+Recipe	WU-0552	Hazelnut Oil	Beverages
+Tool		Fruit Press		0	1
+Target		Hazelnuts		0	1
+Recipe	WU-0553	Nutmeg Oil	Beverages
+Tool		Fruit Press		0	1
+Target		Nutmeg		0	1
+Recipe	WU-0554	Fennel Oil	Beverages
+Tool		Fruit Press		0	1
+Target		Fennel		0	1
+Recipe	WU-0555	Walnut Oil	Beverages
+Tool		Fruit Press		0	1
+Target		Walnut		0	1
+Recipe	WU-0556	Corn Oil	Beverages
+Tool		Fruit Press		0	1
+Target		Corn		0	1
+Recipe	WU-0557	Cotton Seed Oil	Beverages
+Tool		Fruit Press		0	1
+Target		Cotton Seed		0	1
+Recipe	WU-0558	Pinenut Oil	Beverages
+Tool		Fruit Press		0	1
+Target		Pinenut		0	1
+Recipe	WU-0559	Strawberry Juice	Beverages
+Tool		Fruit Press		0	1
+Target		Strawberries		0	1
+Recipe	WU-0560	Lingonberry Juice	Beverages
+Tool		Fruit Press		0	1
+Target		Lingonberry		0	1
+Recipe	WU-0561	Cherry Juice	Beverages
+Tool		Fruit Press		0	1
+Target		Cherries		0	1
+Recipe	WU-0562	Blueberry Juice	Beverages
+Tool		Fruit Press		0	1
+Target		Blueberry		0	1
+Recipe	WU-0563	Raspberry Juice	Beverages
+Tool		Fruit Press		0	1
+Target		Raspberries		0	1
+Recipe	WU-0566	Cheese (Cow)	Dairy Food Making
+Tool		Cheese Drill		0	1
+Target		Milk		0	1
+Recipe	WU-0567	Feta Cheese	Dairy Food Making
+Tool		Cheese Drill		0	1
+Target		Sheep Milk		0	1
+Recipe	WU-0568	Buffalo Cheese	Dairy Food Making
+Tool		Cheese Drill		0	1
+Target		Bison Milk		0	1
+Recipe	WU-0574	Breadcrumbs	Milling
+Tool		Mortar And Pestle		0	1
+Target		Raw Slice Of Bread		0	1
+Recipe	WU-0575	Salt	Milling
+Tool		Grindstone		0	1
+Target		Rock Salt		0	1
+Recipe	WU-0577	Cream (Cow)	Dairy Food Making
+Tool		Spoon		0	1
+Target		Milk		0	1
+Recipe	WU-0578	Butter (Cow)	Dairy Food Making
+Tool		Fork		0	1
+Target		Milk		0	1
+Recipe	WU-0579	Sheep Butter	Dairy Food Making
+Tool		Fork		0	1
+Target		Sheep Milk		0	1
+Recipe	WU-0580	Bison Butter	Dairy Food Making
+Tool		Fork		0	1
+Target		Bison Milk		0	1
+Recipe	WU-0581	Sheep Cream	Dairy Food Making
+Tool		Spoon		0	1
+Target		Sheep Milk		0	1
+Recipe	WU-0582	Whipped Cream (Cow)	Dairy Food Making
+Tool		Fork		0	1
+Target		Cow Cream		0	1
+Recipe	WU-0583	Bison Cream	Dairy Food Making
+Tool		Spoon		0	1
+Target		Bison Milk		0	1
+Recipe	WU-0584	Whipped Sheep Cream	Dairy Food Making
+Tool		Fork		0	1
+Target		Sheep Cream	WU-0581	0	1
+Recipe	WU-0585	Whipped Bison Cream	Dairy Food Making
+Tool		Fork		0	1
+Target		Bison Cream	WU-0583	0	1
+Recipe	WU-0587	Unfermented White Wine	Beverages
+Active		Maple Syrup	WU-0705	0	1
+Target		Green Grape Juice	WU-0549	0	1
+Recipe	WU-0588	Unfermented Red Wine	Beverages
+Active		Maple Syrup	WU-0705	0	1
+Target		Blue Grape Juice	WU-0550	0	1
+Recipe	WU-0589	Unfermented Rice Wine	Beverages
+Active		Maple Syrup	WU-0705	0	1
+Target		Cooked Rice	WU-0773	0	1
+Recipe	WU-0594	Lemonade	Beverages
+Active		Maple Syrup	WU-0705	0	1
+Target		Lemon Juice	WU-0548	0	1
+Recipe	WU-0595	Honey Water	Beverages
+Active		Water		0	1
+Target		Honey		0	1
+Recipe	WU-0596	Fruit-Ade	Beverages
+Active		Maple Syrup	WU-0705	0	1
+Target		Fruit Juice		0	1
+Recipe	WU-0605	Pastry	Baking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Water		100	1
+Mandatory		Butter		0	1
+Recipe	WU-0607	Corn Dough	Baking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Any Milk		100	1
+Mandatory		Raw Egg		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0608	Scone Mix	Baking
+Container		Pottery Bowl		0	1
+Tool		Spoon		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Butter		0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Any Milk		100	1
+One of	 1	Wheat Flour		0	1
+One of	 1	Barley Flour		0	1
+One of	 1	Oat Flour		0	1
+Recipe	WU-0609	Biscuit Mix	Baking
+Container		Pottery Bowl		0	1
+Tool		Spoon		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Butter		0	1
+Mandatory		Sugar		0	1
+Mandatory		Any Milk		100	1
+Mandatory		Raw Egg		0	1
+Recipe	WU-0610	Cake Mix	Baking
+Container		Pottery Bowl		0	1
+Tool		Spoon		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Butter		0	1
+Mandatory		Sugar		0	1
+Mandatory		Any Milk		100	1
+Mandatory		Salt	WU-0575	0	1
+Recipe	WU-0611	Batter	Baking
+Container		Pottery Bowl		0	1
+Tool		Spoon		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Any Milk		100	1
+Mandatory		Salt	WU-0575	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0615	Dry Pasta	Cooking
+Container		Pottery Bowl		0	1
+Tool		Knife		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Wheat Flour		0	1
+Mandatory		Water		100	1
+Recipe	WU-0616	Fresh Pasta	Cooking
+Container		Pottery Bowl		0	1
+Tool		Knife		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Wheat Flour		0	1
+Mandatory		Water		100	1
+Mandatory		Raw Egg		0	1
+Recipe	WU-0617	Spaghetti	Cooking
+Container		Pottery Bowl		0	1
+Tool		Knife		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Wheat Flour		0	1
+Mandatory		Water		100	1
+Mandatory		Salt	WU-0575	0	1
+Recipe	WU-0623	Tomato Ketchup	Cooking
+Container		Pottery Bowl		0	1
+Tool		Fork		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Tomato		0	1
+Mandatory		Onion		0	1
+Mandatory		Fennel		0	1
+Mandatory		Vinegar		33	1
+Mandatory		Ginger		0	1
+Mandatory		Garlic		0	1
+Mandatory		Basil		0	1
+Mandatory		Sugar		0	1
+Recipe	WU-0624	Passata	Cooking
+Container		Pottery Bowl		0	1
+Tool		Fork		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Garlic		0	1
+Mandatory		Tomato		0	1
+Mandatory		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0625	Pesto	Cooking
+Container		Pottery Bowl		0	1
+Tool		Fork		0	1
+Container		Pottery Bowl		0	1
+Mandatory		PInenut		0	1
+Mandatory		Basil		0	1
+Mandatory		Garlic		0	1
+Mandatory		Any Oil		33	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0626	Custard	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Sugar		0	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Any Milk		33	1
+Recipe	WU-0630	Meat Sashimi	Cooking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Any Raw Diced Meat		0	1
+Mandatory		Pickled Ginger	WU-0651	0	1
+Recipe	WU-0631	Fish Sashimi	Cooking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Any Raw Chopped Fish Fillet		0	1
+Mandatory		Pickled Ginger	WU-0651	0	1
+Recipe	WU-0632	Tako Sushi	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Cooked Rice	WU-0773	0	1
+Mandatory		Raw Chopped Octopus Fillet		0	1
+Optional		Pickled Ginger	WU-0651	0	1
+Recipe	WU-0633	Tamago Sushi	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Cooked Rice	WU-0773	0	1
+Mandatory		Nori	WU-0540	0	1
+Mandatory		Omelette	WU-0757	0	1
+Optional		Pickled Ginger	WU-0651	0	1
+Recipe	WU-0634	Tekka Maki	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Cooked Rice	WU-0773	0	1
+Mandatory		Nori	WU-0540	0	1
+Mandatory		Raw Chopped Tuna Fillet		0	1
+Optional		Pickled Ginger	WU-0651	0	1
+Recipe	WU-0635	Surimi Sushi	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Cooked Rice	WU-0773	0	1
+Mandatory		Raw Crab Meat		0	1
+Optional		Pickled Ginger	WU-0651	0	1
+Recipe	WU-0636	Futomaki	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Cooked Rice	WU-0773	0	1
+Mandatory		Nori	WU-0540	0	1
+Mandatory		Raw Chopped Fish Fillet		0	1
+Mandatory		Raw Crab Meat		0	1
+Mandatory		Any Raw Chopped Veg		0	1
+Optional		Pickled Ginger	WU-0651	0	1
+Recipe	WU-0637	Fish Maki	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Cooked Rice	WU-0773	0	1
+Mandatory		Nori	WU-0540	0	1
+Mandatory		Raw Chopped Fish Fillet		0	1
+Optional		Pickled Ginger	WU-0651	0	1
+Recipe	WU-0638	Veg Maki	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Cooked Rice	WU-0773	0	1
+Mandatory		Nori	WU-0540	0	1
+Mandatory		Any Raw Chopped Veg		0	1
+Optional		Pickled Ginger	WU-0651	0	1
+Recipe	WU-0639	Fish Nigiri	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Cooked Rice	WU-0773	0	1
+Mandatory		Raw Chopped Fish Fillet		0	1
+Optional		Pickled Ginger	WU-0651	0	1
+Recipe	WU-0645	Ploughman'S Lunch	Cooking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Cheese		0	1
+Mandatory		Bread	WU-0764	0	1
+Mandatory		Pickled Onion		0	1
+Optional		Lettuce		0	1
+Optional		Tomato		0	1
+Optional		Onion		0	1
+Optional		Boiled Egg	WU-0758	0	1
+Optional		Green Apple		0	1
+Optional		Any Cooked Meat		0	1
+Recipe	WU-0646	White Fish Salad	Cooking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Lettuce		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		Olives		0	1
+Mandatory		Bouquet of White Flowers		0	1
+Mandatory		Sassafras		0	1
+Mandatory		Any Steamed Fish		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0647	Salad	Cooking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Lettuce		0	1
+Zero or one	 1	Any Roasted Meat		0	1
+Zero or one	 1	Any Fried Meat		0	1
+Zero or one	 1	Any Steamed Fish		0	1
+Zero or one	 1	Any Grilled Fish		0	1
+Optional		Any Mushroom		0	1
+Optional		Raw Corn		0	1
+Optional		Raw Onion		0	1
+Optional		Raw Potato		0	1
+Optional		Raw Chopped Pumpkin		0	1
+Optional		Raw Cabbage		0	1
+Optional		Raw Carrot		0	1
+Optional		Raw Pea		0	1
+Optional		Raw Pea Pod		0	1
+Optional		Raw Tomato		0	1
+Optional		Raw Cucumber		0	1
+Optional		Any Herb		0	1
+Optional		Any Raw Fruit		0	1
+Optional		Any Raw Nut		0	1
+Optional		Crisps		0	1
+Optional		Croutons	WU-0537	0	1
+Recipe	WU-0649	Egg Nog	Baking
+Container		Pottery Bowl		0	1
+Tool		Spoon		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Milk		500	1
+Mandatory		Cream		100	1
+Mandatory		Whiskey		100	1
+Mandatory		Raw Egg		0	1
+Mandatory		Ground Nutmeg		0	1
+Recipe	WU-0651	Pickled Ginger	Cooking
+Container		Pottery Jar		0	1
+Container		Pottery Jar		0	1
+Mandatory		Vinegar		200	1
+Mandatory		Ginger		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0652	Pickled Veg	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Jar		0	1
+Container		Pottery Bowl		0	1
+Container		Pottery Jar		0	1
+Mandatory		Vinegar		200	1
+Mandatory		Any Chopped Veg		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Any Ground Spice		0	1
+Recipe	WU-0655	Strawberry Trifle	Baking
+Container		Pottery Bowl		0	1
+Tool		Spoon		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Plain Sponge Cake	WU-0789	0	1
+Mandatory		Custard	WU-0626	50	1
+Mandatory		Strawberry Jelly		0	1
+Mandatory		Raw Strawberry		0	1
+Mandatory		Whipped Cream		50	1
+Recipe	WU-0656	Chocolate Toffee Trifle	Baking
+Cooker		Oven		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Chocolate Cake	WU-0795	0	1
+Mandatory		Fudge Sauce	WU-1042	50	1
+Mandatory		Whipped Cream		50	1
+Recipe	WU-0657	Raspberry Trifle	Baking
+Container		Pottery Bowl		0	1
+Tool		Spoon		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Plain Sponge Cake	WU-0789	0	1
+Mandatory		Custard	WU-0626	50	1
+Mandatory		Raspberry Jelly		0	1
+Mandatory		Raw Raspberry		0	1
+Mandatory		Whipped Cream		50	1
+Recipe	WU-0658	Berry Trifle	Baking
+Container		Pottery Bowl		0	1
+Tool		Spoon		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Plain Sponge Cake	WU-0789	0	1
+Mandatory		Custard	WU-0626	50	1
+Mandatory		Jelly	WU-0827	0	1
+Mandatory		Any Raw Berry		0	1
+Mandatory		Whipped Cream		50	1
+Recipe	WU-0660	Egg Salad Crostini	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	1
+Mandatory		Boiled Egg	WU-0758	0	1
+Mandatory		Red Wine Vinegar	WU-1408	50	1
+Mandatory		Bouquet of White Flowers		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0661	Hot Dog	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	1
+Mandatory		Canine Sausage		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Onion		0	1
+Optional		Butter		0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0662	Ham Sandwich	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	2
+Mandatory		Roasted Pork Meat		0	1
+Optional		Butter		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0663	Open Sandwich	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	1
+One or more	 1	Any Mushroom		0	1
+One or more	 1	Any Raw Veg		0	1
+One or more	 1	Any Chopped Herb		0	1
+One or more	 1	Any Cheese		0	1
+One or more	 1	Pesto	WU-0625	10	1
+One or more	 1	Boiled Egg	WU-0758	0	1
+One or more	 1	Fried Egg	WU-0756	0	1
+One or more	 1	Butter		0	1
+Zero or one	 A	Any Cooked Meat		0	1
+Zero or one	 A	Any Cooked Meat Fillet		0	1
+Zero or one	 A	Any Cooked Fish		0	1
+Zero or one	 A	Any Cooked Fish Fillet		0	1
+Zero or one	 B	Sausage		0	1
+Zero or one	 B	Bacon	WU-0518	0	1
+Recipe	WU-0664	Baco	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	2
+Mandatory		Cooked Bacon	WU-0720	0	1
+Mandatory		Lettuce		0	1
+Mandatory		Tomato		0	1
+Optional		Butter		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0666	Rolf'S Favourite Sandwich	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	2
+Mandatory		Buffalo Cheese	WU-0568	0	1
+Mandatory		Cucumber		0	1
+Mandatory		Butter		0	1
+Recipe	WU-0667	Bacon Butty	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	2
+Mandatory		Bacon	WU-0518	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Butter		0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0668	Dagwood	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	3
+One or more	 1	Any Veg		0	1
+One or more	 1	Any Herb		0	1
+One or more	 1	Any Cheese		0	1
+One or more	 1	Any Raw Nut		0	1
+One or more	 1	Any Spice		0	1
+One or more	 1	Cooked Bacon	WU-0720	0	1
+One or more	 1	Sausage		0	1
+One or more	 1	Fries	WU-0926	0	1
+One or more	 1	Pesto	WU-0625	50	1
+One or more	 1	Haggis	WU-0784	0	1
+One or more	 1	Slice of Bread		0	1
+One or more	 1	Croutons	WU-0537	0	1
+One or more	 1	Tomato Ketchup	WU-0623	0	1
+One or more	 1	Pineapple	WU-0532	0	1
+One or more	 1	Chocolate Nut Spread	WU-0538	0	1
+One or more	 1	Jam		0	1
+One or more	 1	Keilbasa		0	1
+One or more	 1	Any Raw Berry		0	1
+One or more	 1	Honey		50	1
+One or more	 1	Salt	WU-0575	0	1
+One or more	 1	Mayonnaise	WU-0677	0	1
+Zero or one	 1	Any Cooked Meat		0	1
+Zero or one	 1	Any Cooked Meat Fillet		0	1
+Zero or one	 1	Any Cooked Fish		0	1
+Zero or one	 1	Any Cooked Fish Fillet		0	1
+Optional		Butter		0	1
+Recipe	WU-0669	Jam Sandwich	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	2
+Mandatory		Jam		0	1
+Optional		Butter		0	1
+Recipe	WU-0670	Cheese Sandwich	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	2
+Mandatory		Any Cheese		0	1
+Optional		Butter		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0671	Boiled Egg Sandwich	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	2
+Mandatory		Boiled Egg	WU-0758	0	1
+Optional		Butter		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0672	Fried Egg Sandwich	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	2
+Mandatory		Fried Egg	WU-0756	0	1
+Optional		Butter		0	1
+Optional		Mayonnaise	WU-0677	20	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0673	Syrup Sandwich	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	2
+Mandatory		Maple Syrup	WU-0705	50	1
+Optional		Butter		0	1
+Recipe	WU-0674	Sandwich	Baking
+Container		Wooden Plate		0	1
+Container		Wooden Plate		0	1
+Mandatory		Slice of Bread		0	2
+One or more	 1	Boiled Egg	WU-0758	0	1
+One or more	 1	Fried Egg	WU-0756	0	1
+One or more	 1	Any Mushroom		0	1
+One or more	 1	Any Raw Veg		0	1
+One or more	 1	Any Chopped Herb		0	1
+One or more	 1	Any Cheese		0	1
+One or more	 1	Cooked Bacon	WU-0720	0	1
+One or more	 1	Sausage		0	1
+One or more	 1	Pesto	WU-0625	50	1
+One or more	 1	Butter		0	1
+Zero or one	 1	Any Cooked Meat		0	1
+Zero or one	 1	Any Cooked Meat Fillet		0	1
+Zero or one	 1	Any Cooked Fish		0	1
+Zero or one	 1	Any Cooked Fish Fillet		0	1
+Recipe	WU-0677	Mayonnaise	Baking
+Container		Pottery Bowl		0	1
+Tool		Fork		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Fennel Seed		0	1
+Mandatory		Any Oil		50	1
+One of	 1	Vinegar		25	1
+One of	 1	Lemon Juice	WU-0548	25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0680	Icing	Baking
+Container		Pottery Bowl		0	1
+Tool		Fork		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Sugar		0	1
+Mandatory		Water		50	1
+Recipe	WU-0681	Buttercream Icing	Baking
+Container		Pottery Bowl		0	1
+Tool		Fork		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Sugar		0	1
+Mandatory		Butter		0	1
+Mandatory		Any Milk		33	1
+Recipe	WU-0682	Chocolate Icing	Baking
+Container		Pottery Bowl		0	1
+Tool		Fork		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Sugar		0	1
+Mandatory		Cocoa	WU-0545	0	1
+Mandatory		Water		50	1
+Recipe	WU-0683	Chocolate Buttercream Icing	Baking
+Container		Pottery Bowl		0	1
+Tool		Fork		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Sugar		0	1
+Mandatory		Cocoa	WU-0545	0	1
+Mandatory		Butter		0	1
+Mandatory		Any Milk		33	1
+Recipe	WU-0685	Chocolate Cheesecake	Cooking
+Container		Cake Tin		0	1
+Container		Cake Tin		0	1
+Mandatory		Chocolate Biscuit	WU-0806	0	1
+Mandatory		Sugar		0	1
+Mandatory		Butter		0	1
+Mandatory		Cream		50	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	WU-0686	Lemon Cheesecake	Cooking
+Container		Cake Tin		0	1
+Container		Cake Tin		0	1
+Mandatory		Digestive Biscuit	WU-0808	0	1
+Mandatory		Sugar		0	1
+Mandatory		Butter		0	1
+Mandatory		Cream		50	1
+Mandatory		Any Cheese		0	1
+Mandatory		Lemon		0	1
+Recipe	WU-0687	Fruit Cheesecake	Cooking
+Container		Cake Tin		0	1
+Container		Cake Tin		0	1
+Mandatory		Digestive Biscuit	WU-0808	0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Gelatine	WU-0727	50	1
+Mandatory		Any Raw Fruit		0	1
+Optional		Any Chopped Herb		0	1
+Recipe	WU-0688	Berry Cheesecake	Cooking
+Container		Cake Tin		0	1
+Container		Cake Tin		0	1
+Mandatory		Digestive Biscuit	WU-0808	0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Gelatine	WU-0727	50	1
+Mandatory		Any Raw Berry		0	1
+Optional		Any Chopped Herb		0	1
+Recipe	WU-0689	Plain Cheesecake	Cooking
+Container		Cake Tin		0	1
+Container		Cake Tin		0	1
+Mandatory		Digestive Biscuit	WU-0808	0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Gelatine	WU-0727	50	1
+Optional		Any Chopped Herb		0	1
+Recipe	WU-0691	Raw Meatballs	Cooking
+Container		Baking Stone		0	1
+Container		Baking Stone		0	1
+Mandatory		Any Minced Meat		0	1
+Mandatory		Milk		50	1
+Mandatory		Breadcrumbs	WU-0574	0	1
+Optional		Any Spice		0	1
+Optional		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Any Cheese		0	1
+Recipe	WU-0693	Fermenting Mead	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Honey Water	WU-0595	0	1
+Recipe	WU-0694	Fermenting Cider	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Apple Juice	WU-0547	0	1
+Recipe	WU-0695	Fermenting Beer	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Wort	WU-1111	0	1
+Recipe	WU-0696	Fermenting White Wine	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented White Wine	WU-0587	0	1
+Recipe	WU-0697	Fermenting Red Wine	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Red Wine	WU-0588	0	1
+Recipe	WU-0698	Fermenting Rice Wine	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Rice Wine	WU-0589	0	1
+Recipe	WU-0699	Fermenting Rift Beer	Beverages
+Container		Wine Barrel		0	1
+Active		Rift Wood		0	1
+Container		Wine Barrel		0	1
+Mandatory		Wort	WU-1111	0	1
+Recipe	WU-0705	Maple Syrup	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Maple Sap		0	1
+Recipe	WU-0711	Hog Roast	Hot Food Cooking
+Cooker		Campfire		0	1
+Mandatory		Raw Hog Roast	WU-0527	0	1
+Recipe	WU-0712	Lamb Spit	Hot Food Cooking
+Cooker		Campfire		0	1
+Mandatory		Raw Lamb Spit	WU-0528	0	1
+Recipe	WU-0713	Rat On A Stick	Hot Food Cooking
+Cooker		Campfire		0	1
+Mandatory		Raw Rat-on-a-Stick		0	1
+Recipe	WU-0718	Steak	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Raw Beef Meat		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0719	Fried Meat	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Raw Meat		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0720	Cooked Bacon	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Raw Bacon		0	1
+Recipe	WU-0722	Roasted Meat	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Roasting Dish		0	1
+Mandatory		Any Raw Meat		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0724	Fire Roasted Meat	Hot Food Cooking
+Cooker		Campfire		0	1
+Mandatory		Any Raw Meat		0	1
+Recipe	WU-0726	Marmalade	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Orange		0	1
+Mandatory		Maple Syrup	WU-0705	100	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Ground Spice		0	1
+Recipe	WU-0727	Gelatine	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+One or more	 1	Hoof		0	1
+One or more	 1	Horn		0	1
+One or more	 1	Twisted Horn		0	1
+One or more	 1	Long Horn		0	1
+One or more	 1	Tooth		0	1
+Recipe	WU-0728	Stock	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+Mandatory		Onion		0	1
+Mandatory		Carrot		0	1
+One or more	 1	Heart		0	1
+One or more	 1	Eye		0	1
+One or more	 1	Gland		0	1
+Optional		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0729	Lemon Marmalade	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Lemon		0	1
+Mandatory		Maple Syrup	WU-0705	100	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Ground Spice		0	1
+Recipe	WU-0730	Fruit Jam	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Any Raw Fruit		0	1
+Mandatory		Maple Syrup	WU-0705	100	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Ground Spice		0	1
+Recipe	WU-0731	Berry Jam	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Any Raw Berry		0	1
+Mandatory		Maple Syrup	WU-0705	100	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Ground Spice		0	1
+Recipe	WU-0732	Pumpkin Jam	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Chopped Pumpkin		0	1
+Mandatory		Maple Syrup	WU-0705	100	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Ground Spice		0	1
+Recipe	WU-0734	Roasted Veg	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Roasting Dish		0	1
+Mandatory		Any Raw Veg		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0735	Fried Veg	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Raw Veg		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0736	Fire Roasted Veg	Hot Food Cooking
+Cooker		Campfire		0	1
+Mandatory		Any Raw Veg		0	1
+Recipe	WU-0741	Mushy Peas	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Water		50	1
+One or more	 1	Pea		0	1
+Optional		Chopped Mint		0	1
+Recipe	WU-0743	Cheesy Baked Potato	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Raw Potato		0	1
+Mandatory		Cow Cheese		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Olive Oil	WU-0551	10	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Recipe	WU-0744	Tuna And Mayo Baked Potato	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Raw Potato		0	1
+Mandatory		Tuna Fillet		0	1
+Mandatory		Mayonnaise	WU-0677	25	1
+Optional		Salt	WU-0575	0	1
+Optional		Olive Oil	WU-0551	10	1
+Optional		Cow Cheese		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Recipe	WU-0746	Fire Roasted Fish	Hot Food Cooking
+Cooker		Campfire		0	1
+Mandatory		Any Raw Fish		0	1
+Recipe	WU-0747	Fire Roasted Fish Fillet	Hot Food Cooking
+Cooker		Campfire		0	1
+Mandatory		Any Raw Fish Fillet		0	1
+Recipe	WU-0748	Roasted Fish	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Roasting Dish		0	1
+Mandatory		Any Raw Fish		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0749	Grilled Fish	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Raw Fish		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0750	Steamed Fish	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Raw Fish		0	1
+Mandatory		Water		200	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0751	Roasted Fish Fillet	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Roasting Dish		0	1
+Mandatory		Any Raw Fish Fillet		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0752	Grilled Fish Fillet	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Raw Fish Fillet		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0753	Steamed Fish Fillet	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Raw Fish Fillet		0	1
+Mandatory		Water		200	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0755	Plain Omelette	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Egg		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0756	Fried Egg	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Any Oil		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0757	Omelette	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Egg		0	1
+Optional		Any Cooked Meat		0	1
+Optional		Any Cheese		0	1
+Optional		Any Mushroom		0	1
+Optional		Tomato		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0758	Boiled Egg	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Water		400	1
+Recipe	WU-0763	Waybread	Baking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Honey		33	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Butter		0	1
+Mandatory		Sugar		0	1
+Mandatory		Any Milk		33	1
+Mandatory		Raw Green Apple		0	1
+Mandatory		Any Raw Nut		0	1
+Recipe	WU-0764	Bread	Baking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Recipe	WU-0765	Olive Bread	Baking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Olives		0	1
+Recipe	WU-0766	Fruit Bread	Baking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Any Raw Fruit		0	1
+Recipe	WU-0768	Cheese And Tomato Swirls	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Pastry	WU-0605	0	1
+Mandatory		Passata	WU-0624	20	1
+Mandatory		Cow Cheese		0	1
+Mandatory		Chopped Onion		0	1
+Optional		Any Chopepd Herb		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0772	Toast	Baking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Slice of Bread		0	1
+Recipe	WU-0773	Cooked Rice	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Rice		0	1
+Mandatory		Water		100	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0774	Rice Porridge	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Cooked Rice	WU-0773	0	1
+Mandatory		Any Milk		100	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0775	Oat Porridge	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Oat		0	1
+Mandatory		Water		100	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0776	Gruel	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Cereal		0	1
+Mandatory		Water		100	1
+Recipe	WU-0777	Cheese Toast	Baking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Toast	WU-0772	0	1
+Mandatory		Butter		0	1
+Mandatory		Any Cheese		0	1
+Recipe	WU-0783	Kielbasa	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sausage Skin		0	1
+Mandatory		Any Raw Minced Meat		0	1
+Mandatory		Fat		0	1
+Mandatory		Raw Chopped Garlic		0	1
+Optional		Any Chopepd Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0784	Haggis	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sausage Skin		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Eye		0	1
+Mandatory		Heart		0	1
+Mandatory		Oat		0	1
+Mandatory		Fat		0	1
+Mandatory		Gland		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0785	Meat Sausage	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sausage Skin		0	1
+Mandatory		Any Raw Minced Meat		0	1
+Mandatory		Fat		0	1
+Mandatory		Breadcrumbs	WU-0574	0	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Ground Spice		0	1
+Optional		Any Raw Fruit		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0786	Veg Sausage	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sausage Skin		0	1
+Mandatory		Any Chopped Veg		0	1
+Mandatory		Fat		0	1
+Mandatory		Breadcrumbs	WU-0574	0	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Ground Spice		0	1
+Optional		Any Raw Fruit		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0788	Carrot Cake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		Buttercream Icing	WU-0681	0	1
+Mandatory		Walnut		0	1
+Optional		Raw Pineapple		0	1
+Optional		Chocolate Coated Rose Pedals		0	1
+Recipe	WU-0789	Plain Sponge Cake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Cake mix	WU-0610	0	1
+Optional		Jam		0	1
+Optional		Whipped Cream		25	1
+Optional		Chocolate Coated Rose Pedals		0	1
+Recipe	WU-0790	Fruit Cake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Any Raw Fruit		0	1
+Optional		Any Raw Nut		0	1
+Optional		Brandy	WU-1420	25	1
+Optional		Chocolate Coated Rose Pedals		0	1
+Recipe	WU-0791	Sponge Cake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Any Raw Berry		0	1
+One or more	 1	Jam		0	1
+One or more	 1	Whipped Cream		50	1
+Optional		Icing	WU-0680	0	1
+Optional		Chocolate Coated Rose Pedals		0	1
+Recipe	WU-0792	Ginger Cake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Ground Ginger		0	1
+Optional		Icing	WU-0680	0	1
+Optional		Chocolate Coated Rose Pedals		0	1
+Recipe	WU-0793	Lemon Drizzle Cake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Lemon		0	1
+Optional		Icing	WU-0680	0	1
+Optional		Chocolate Coated Rose Pedals		0	1
+Recipe	WU-0794	Black Forest Gateau	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Cherries		0	1
+Mandatory		Cocoa	WU-0545	0	1
+Mandatory		Chocolate	WU-1041	0	1
+Mandatory		Moonshine	WU-1426	10	1
+Mandatory		Whipped Cream		25	1
+Optional		Chocolate Coated Rose Pedals		0	1
+Recipe	WU-0795	Chocolate Cake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Cocoa	WU-0545	0	1
+Mandatory		Chocolate Icing	WU-0682	0	1
+Optional		Chocolate Coated Rose Pedals		0	1
+Recipe	WU-0796	Christmas Cake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Any Raw Fruit		0	1
+Mandatory		Icing	WU-0680	0	1
+Optional		Any Raw Nut		0	1
+Optional		Brandy	WU-1420	25	1
+Optional		Chocolate Coated Rose Pedals		0	1
+Recipe	WU-0797	Lavender Honey Cake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Lavender Flower		0	1
+Mandatory		Custard	WU-0626	25	1
+Mandatory		Honey		25	1
+Mandatory		Chocolate Coated Rose Pedals		0	1
+Recipe	WU-0798	Jaffa Cake	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Orange Jelly		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Optional		Chocolate Coated Rose Pedals		0	1
+Recipe	WU-0801	Fruit Biscuits	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Mandatory		Any Raw Fruit		0	1
+Recipe	WU-0802	Berry Biscuits	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Mandatory		Any Raw Berry		0	1
+Recipe	WU-0803	Spiced Biscuits	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Mandatory		Any Ground Spice		0	1
+Recipe	WU-0804	Custard Creams	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Mandatory		Custard	WU-0626	75	1
+Recipe	WU-0805	Jammy Dodgers	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		BIscuit Mix	WU-0609	0	1
+Mandatory		Jam		0	1
+Recipe	WU-0806	Chocolate Biscuit	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Mandatory		Cocoa	WU-0545	0	1
+Recipe	WU-0807	Iced Biscuits	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Mandatory		Icing	WU-0680	0	1
+Recipe	WU-0808	Digestive Biscuit	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Recipe	WU-0809	Chocolate Chip Biscuit	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	WU-0814	English Tea Scone	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Scone Mix	WU-0608	0	1
+Mandatory		Raspberry Jam		0	1
+Mandatory		Clotted Cream		25	1
+Recipe	WU-0815	Jam And Cream Scone	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Scone Mix	WU-0608	0	1
+Mandatory		Jam		0	1
+Mandatory		Clotted Cream		25	1
+Recipe	WU-0816	Cheese Scone	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Scone Mix	WU-0608	0	1
+Mandatory		Any Cheese		0	1
+Recipe	WU-0817	Fruit Scone	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Scone Mix	WU-0608	0	1
+Mandatory		Any Raw Fruit		0	1
+Optional		Whipped Cream		25	1
+Recipe	WU-0818	Jam Scone	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Scone Mix	WU-0608	0	1
+Mandatory		Jam		0	1
+Optional		Whipped Cream		25	1
+Recipe	WU-0819	Plain Scone	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Scone Mix	WU-0608	0	1
+Optional		Whipped Cream		25	1
+Recipe	WU-0825	White Sauce	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Milk		100	1
+Mandatory		Butter		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0826	Gravy	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Stock	WU-0728	100	1
+Mandatory		Fat		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0827	Jelly	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Gelatine	WU-0727	100	1
+Mandatory		Fruit Juice		100	1
+One of	 1	Any Raw Fruit		0	1
+One of	 1	Any Raw Berry		0	1
+Recipe	WU-0830	Fish Broth	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Stock	WU-0728	300	1
+Optional		Any Chopped Veg		0	1
+Recipe	WU-0831	Meat Broth	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Stock	WU-0728	300	1
+Optional		Any Chopped Veg		0	1
+Recipe	WU-0832	Ox Tail Soup	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Tail		0	1
+Mandatory		Water		300	1
+Optional		Croutons	WU-0537	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0833	Cream Of Tomato Soup	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		Water		200	1
+Mandatory		Cream		100	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Ground Spice		0	1
+Optional		Croutons	WU-0537	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0834	Crab Bisque	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Crab Meat		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Stock	WU-0728	200	1
+Mandatory		Cream		100	1
+Mandatory		Flour	WU-0504	0	1
+Optional		Croutons	WU-0537	0	1
+Recipe	WU-0835	Meat Soup	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Water		300	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Ground Spice		0	1
+Optional		Croutons	WU-0537	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0836	Fish Soup	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Water		300	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Ground Spice		0	1
+Optional		Croutons	WU-0537	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0837	Veg Soup	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Veg		0	1
+Mandatory		Water		300	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Ground Spice		0	1
+Optional		Croutons	WU-0537	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0839	Fishermans Soup	Hot Food Cooking
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Open Helm		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Raw Fish Fillet		0	1
+Mandatory		Water		200	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Carrot		0	1
+Optional		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0842	Mushroom Stir Fry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Any Mushroom		0	1
+Mandatory		Any Oil		33	1
+One or more	 1	Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0843	Fish Stir Fry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Any Oil		33	1
+One or more	 1	Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0844	Meat Stir Fry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Any Oil		33	1
+One or more	 1	Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0845	Veg Stir Fry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Any Oil		33	1
+One or more	 1	Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0846	Stir Fry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Any Oil		33	1
+One or more	 1	Any Chopped Veg		0	1
+Zero or one	 1	Any Diced Meat		0	1
+Zero or one	 1	Any Chopped Fish Fillet		0	1
+Optional		Any Mushroom		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0847	Campania Style Fennel	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Chopped Fennel		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Cooking Oil		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0850	Hunter'S Stew	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Diced Game Meat		0	1
+Mandatory		Water		300	1
+Mandatory		Flour	WU-0504	0	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0851	Meat Stew	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Water		300	1
+Mandatory		Flour	WU-0504	0	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0852	Fish Stew	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Water		300	1
+Mandatory		Flour	WU-0504	0	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0853	Veg Stew	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Veg		0	1
+Mandatory		Water		300	1
+Mandatory		Flour	WU-0504	0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0854	Meat Stew With Dumplings	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Water		300	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Dough	WU-0507	0	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0855	Fish Stew With Dumplings	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Water		300	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Dough	WU-0507	0	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0856	Veg Stew With Dumplings	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Veg		0	1
+Mandatory		Water		300	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Dough	WU-0507	0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0857	Bug Guts Stew	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Open Helm		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Diced Insect Meat		0	1
+Mandatory		Cochineal		0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		Water		100	1
+Mandatory		Flour	WU-0504	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0861	Meat Casserole	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Water		300	1
+Mandatory		Flour	WU-0504	0	1
+One or more	 1	Any Chopped Veg		0	1
+Optional		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0862	Fish Casserole	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Water		300	1
+Mandatory		Flour	WU-0504	0	1
+One or more	 1	Any Chopped Veg		0	1
+Optional		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0863	Veg Casserole	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Water		300	1
+Mandatory		Flour	WU-0504	0	1
+One or more	 1	Any Chopped Veg		0	1
+Optional		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0865	Breakfast Of Squaddies	Hot Food Cooking
+Cooker		Campfire		0	1
+Container		Open Helm		0	1
+Mandatory		Oat		0	1
+Mandatory		Water		100	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0866	Campaign Bread	Baking
+Cooker		Campfire		0	1
+Container		Open Helm		0	1
+Mandatory		Barley		0	1
+Mandatory		Wheat		0	1
+Mandatory		Lovage		0	1
+Mandatory		Water		100	1
+Mandatory		Any Meat		0	1
+Optional		Any Raw Nut		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0867	Marine'S Stew	Hot Food Cooking
+Cooker		Campfire		0	1
+Container		Open Helm		0	1
+Mandatory		Any Raw Veg		0	1
+Mandatory		Water		100	1
+One of	 1	Any Raw Fish		0	1
+One of	 1	Any Raw Fish Fillet		0	1
+Optional		Any Herb		0	1
+Optional		Any Spice		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0868	Warrior'S Stew	Hot Food Cooking
+Cooker		Campfire		0	1
+Container		Open Helm		0	1
+Mandatory		Any Raw Meat		0	1
+Mandatory		Any Raw Veg		0	1
+Mandatory		Water		100	1
+Optional		Any Herb		0	1
+Optional		Any Spice		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0870	Meat Gulasch	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Stock	WU-0728	100	1
+One or more	 1	Chopped Corn		0	1
+One or more	 1	Chopped Garlic		0	1
+One or more	 1	Chopped Potato		0	1
+One or more	 1	Chopped Pumpkin		0	1
+One or more	 1	Chopped Cabbage		0	1
+One or more	 1	Chopped Lettuce		0	1
+One or more	 1	Chopped Pea		0	1
+One or more	 1	Chopped Pea Pod		0	1
+One or more	 1	Chopped Tomato		0	1
+One or more	 1	Chopped Cucumber		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0871	Fish Gulasch	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Stock	WU-0728	100	1
+One or more	 1	Chopped Corn		0	1
+One or more	 1	Chopped Garlic		0	1
+One or more	 1	Chopped Potato		0	1
+One or more	 1	Chopped Pumpkin		0	1
+One or more	 1	Chopped Cabbage		0	1
+One or more	 1	Chopped Lettuce		0	1
+One or more	 1	Chopped Pea		0	1
+One or more	 1	Chopped Pea Pod		0	1
+One or more	 1	Chopped Tomato		0	1
+One or more	 1	Chopped Cucumber		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0872	Veg Gulasch	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Stock	WU-0728	100	1
+One or more	 1	Chopped Corn		0	1
+One or more	 1	Chopped Garlic		0	1
+One or more	 1	Chopped Potato		0	1
+One or more	 1	Chopped Pumpkin		0	1
+One or more	 1	Chopped Cabbage		0	1
+One or more	 1	Chopped Lettuce		0	1
+One or more	 1	Chopped Pea		0	1
+One or more	 1	Chopped Pea Pod		0	1
+One or more	 1	Chopped Tomato		0	1
+One or more	 1	Chopped Cucumber		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0873	Meat Gulasch With Wine	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Fat		0	1
+Mandatory		Flour	WU-0504	0	1
+One or more	 1	Chopped Corn		0	1
+One or more	 1	Chopped Garlic		0	1
+One or more	 1	Chopped Potato		0	1
+One or more	 1	Chopped Pumpkin		0	1
+One or more	 1	Chopped Cabbage		0	1
+One or more	 1	Chopped Lettuce		0	1
+One or more	 1	Chopped Pea		0	1
+One or more	 1	Chopped Pea Pod		0	1
+One or more	 1	Chopped Tomato		0	1
+One or more	 1	Chopped Cucumber		0	1
+One of	 1	Red Wine	WU-1418	10	1
+One of	 1	White Wine	WU-1417	10	1
+One of	 1	Rice Wine	WU-1419	10	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0874	Fish Gulasch With Wine	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Fat		0	1
+Mandatory		Flour	WU-0504	0	1
+One or more	 1	Chopped Corn		0	1
+One or more	 1	Chopped Garlic		0	1
+One or more	 1	Chopped Potato		0	1
+One or more	 1	Chopped Pumpkin		0	1
+One or more	 1	Chopped Cabbage		0	1
+One or more	 1	Chopped Lettuce		0	1
+One or more	 1	Chopped Pea		0	1
+One or more	 1	Chopped Pea Pod		0	1
+One or more	 1	Chopped Tomato		0	1
+One or more	 1	Chopped Cucumber		0	1
+One of	 1	Red Wine	WU-1418	10	1
+One of	 1	White Wine	WU-1417	10	1
+One of	 1	Rice Wine	WU-1419	10	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0875	Veg Gulasch With Wine	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Fat		0	1
+Mandatory		Flour	WU-0504	0	1
+One or more	 1	Chopped Corn		0	1
+One or more	 1	Chopped Garlic		0	1
+One or more	 1	Chopped Potato		0	1
+One or more	 1	Chopped Pumpkin		0	1
+One or more	 1	Chopped Cabbage		0	1
+One or more	 1	Chopped Lettuce		0	1
+One or more	 1	Chopped Pea		0	1
+One or more	 1	Chopped Pea Pod		0	1
+One or more	 1	Chopped Tomato		0	1
+One or more	 1	Chopped Cucumber		0	1
+One of	 1	Red Wine	WU-1418	10	1
+One of	 1	White Wine	WU-1417	10	1
+One of	 1	Rice Wine	WU-1419	10	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0879	Ratatouille	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		Any Chopped Veg		0	1
+Mandatory		Any Chopped Herb		0	1
+Mandatory		Any Oil		33	1
+One of	 1	Red Wine	WU-1418	10	1
+One of	 1	White Wine	WU-1417	10	1
+One of	 1	Rice Wine	WU-1419	10	1
+Recipe	WU-0882	Pansy Petal Pancake	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Batter	WU-0611	0	1
+Mandatory		Butter		0	1
+Mandatory		Bouquet of Blue Flowers		0	1
+Optional		Maple Syrup	WU-0705	0	1
+Optional		Any Raw Nut		0	1
+Optional		Any Berry		0	1
+Recipe	WU-0883	Pancake	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Batter	WU-0611	0	1
+Mandatory		Butter		0	1
+Optional		Maple Syrup	WU-0705	0	1
+Optional		Jam		0	1
+Optional		Any Raw Nut		0	1
+Optional		Any Berry		0	1
+Recipe	WU-0884	Honey Pancake	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Batter	WU-0611	0	1
+Mandatory		Butter		0	1
+Mandatory		Honey		33	1
+Optional		Any Raw Nut		0	1
+Optional		Any Berry		0	1
+Recipe	WU-0885	Toad In The Hole	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Batter	WU-0611	0	1
+Mandatory		Any Oil		10	1
+Mandatory		Sausage		0	1
+Optional		Gravy	WU-0826	100	1
+Recipe	WU-0886	Yorkshire Pudding	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Milk		100	1
+Mandatory		Any Oil		20	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Raw Egg		0	1
+Recipe	WU-0887	Onion Bhaji	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Batter	WU-0611	0	1
+Mandatory		Any Oil		10	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Cornflour	WU-0505	0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0888	Onion Rings	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Batter	WU-0611	0	1
+Mandatory		Any Oil		10	1
+Mandatory		Onion		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0889	Tempura Vegetables	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Batter	WU-0611	0	1
+Mandatory		Any Oil		10	1
+Mandatory		Any Veg		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0890	Deep Fried Haven Bar	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Batter	WU-0611	0	1
+Mandatory		Any Oil		10	1
+Mandatory		Chocolate	WU-1041	0	1
+Mandatory		Honey		10	1
+Mandatory		Any Raw Nut		0	1
+Recipe	WU-0892	Meat Paella	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Rice		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Any Oil		33	1
+Optional		Chopped Garlic		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0893	Fish Paella	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Rice		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Any Oil		33	1
+Optional		Chopped Garlic		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0895	Risotto	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Rice		0	1
+Mandatory		Olive Oil	WU-0551	25	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Stock	WU-0728	200	1
+Zero or one	 1	Red Wine	WU-1418	10	1
+Zero or one	 1	White Wine	WU-1417	10	1
+Zero or one	 1	Rice Wine	WU-1419	10	1
+Optional		Any Cheese		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0896	Scotched Egg	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Any Minced Meat		0	1
+Mandatory		Any Chopped Herb		0	1
+Mandatory		Boiled Egg	WU-0758	0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0897	Welsh Rarebit	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Toast	WU-0772	0	1
+Mandatory		Cow Cheese		0	1
+Mandatory		Flour	WU-0504	0	1
+One of	 1	Beer	WU-1433	33	1
+One of	 1	Any Milk		33	1
+Optional		Butter		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0899	Cheesy Meat Paella	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Rice		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Any Oil		33	1
+Optional		Chopped Garlic		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0900	Cheesy Fish Paella	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Rice		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Any Oil		33	1
+Optional		Chopped Garlic		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0901	Special Fried Rice	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Rice		0	1
+Mandatory		Any Oil		33	1
+Optional		Any Chopped Veg		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0903	Doner Meat Keebab	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Lemon		0	1
+Mandatory		Butter		0	1
+One or more	 1	Any Ground Spice		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0904	Doner Fish Keebab	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Lemon		0	1
+Mandatory		Butter		0	1
+One or more	 1	Any Ground Spice		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0905	Shish Meat Keebab	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Lemon		0	1
+Mandatory		Butter		0	1
+One or more	 1	Any Ground Spice		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0906	Shish Fish Keebab	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Lemon		0	1
+Mandatory		Butter		0	1
+One or more	 1	Any Ground Spice		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0907	Roast Meal	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Roasting Dish		0	1
+Mandatory		Any Meat		0	1
+Mandatory		Any Veg		0	1
+Mandatory		Gravy	WU-0826	25	1
+Optional		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0908	Lemon Fowl	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Roasting Dish		0	1
+Mandatory		Raw Fowl Meat		0	1
+Mandatory		Fowl Broth		50	1
+Mandatory		Cooking Oil		10	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Lemon		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0912	Fish Meal	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Roasting Dish		0	1
+Mandatory		Any Raw Fish		0	1
+Mandatory		Any Raw Veg		0	1
+Mandatory		White Sauce	WU-0825	50	1
+Optional		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0913	Fish Fillet Meal	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Roasting Dish		0	1
+Mandatory		Any Raw Fish Fillet		0	1
+Mandatory		Any Raw Veg		0	1
+Mandatory		White Sauce	WU-0825	50	1
+Optional		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0917	Bangers And Mash	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Sausage		0	1
+Mandatory		Mashed Potato		0	1
+Optional		Gravy	WU-0826	20	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0919	Lisabet'S Corned Beef And Cabbage	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Roasting Dish		0	1
+Mandatory		Raw Minced Beef Meat		0	1
+Mandatory		Potato		0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		Chopped Cabbage		0	1
+Mandatory		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0921	Battered Fish And Chips	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Fish		0	1
+Mandatory		Fries	WU-0926	0	1
+Mandatory		Batter	WU-0611	0	1
+Zero or one	 1	Vinegar		10	1
+Zero or one	 1	Tomato Ketchup	WU-0623	0	1
+Optional		Mushy Peas	WU-0741	0	1
+Optional		Salt	WU-0575	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0922	Grilled Fish And Chips	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Grilled Fish		0	1
+Mandatory		Fries	WU-0926	0	1
+Zero or one	 1	Vinegar		10	1
+Zero or one	 1	Tomato Ketchup	WU-0623	0	1
+Optional		Mushy Peas	WU-0741	0	1
+Optional		Salt	WU-0575	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0926	Fries	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Fries	WU-0519	0	1
+Optional		Cooking Oil		10	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Optional		Vinegar		20	1
+Recipe	WU-0927	Steak And Chips	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Fried Beef Meat		0	1
+Mandatory		Fries	WU-0926	0	1
+Optional		Mushy Peas	WU-0741	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Fried Egg	WU-0756	0	1
+Optional		Salt	WU-0575	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0931	Kalakukko	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Rye Pastry		0	1
+Mandatory		Bacon	WU-0518	0	1
+One of	 1	Roach		0	1
+One of	 1	Perch		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0932	Meat Pasty	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Pastry	WU-0605	0	1
+Mandatory		Any Diced Meat		0	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Gravy	WU-0826	25	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0933	Fish Pasty	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Pastry	WU-0605	0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		White Sauce	WU-0825	25	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0934	Veg Pasty	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Pastry	WU-0605	0	1
+Mandatory		Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Gravy	WU-0826	25	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0935	Hawaiian Pasty	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Pastry	WU-0605	0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Raw Pineapple		0	1
+Mandatory		Bacon	WU-0518	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0938	Pork Pie	Baking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Pastry	WU-0605	0	1
+Mandatory		Diced Pork Meat		0	1
+Mandatory		Gelatine	WU-0727	50	1
+Optional		Boiled Egg	WU-0758	0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0939	Steak And Ale Pie	Baking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Pastry	WU-0605	0	1
+Mandatory		Diced Beef Meat		0	1
+Mandatory		Beer	WU-1433	100	1
+Optional		Any Chopped Veg		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0940	Game Pie	Baking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Pastry	WU-0605	0	1
+Mandatory		Diced Game Meat		0	1
+Mandatory		Gravy	WU-0826	100	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0941	Cottage Pie	Baking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Mashed Potato		0	1
+Mandatory		Gravy	WU-0826	100	1
+Optional		Cow Cheese		0	1
+Optional		Pastry	WU-0605	0	1
+Optional		Any Chopped Veg		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0942	Meat Pie	Baking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Pastry	WU-0605	0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Gravy	WU-0826	100	1
+Optional		Any Chopped Veg		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0943	Quiche	Baking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Pastry	WU-0605	0	1
+Mandatory		Raw Egg		0	1
+Optional		Any Diced Meat		0	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Cheese		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0945	Fish Pie	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Mashed Potato		0	1
+Mandatory		White Sauce	WU-0825	50	1
+Optional		Pastry	WU-0605	0	1
+Optional		Cow Cheese		0	1
+Optional		Boiled Egg	WU-0758	0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0950	Raspberry Pi	Baking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Raw Raspberry		0	1
+Mandatory		Pastry	WU-0605	0	1
+Optional		Sugar		0	1
+Optional		Custard	WU-0626	20	1
+Recipe	WU-0955	Fruit Pie	Baking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Any Raw Fruit		0	1
+Mandatory		Pastry	WU-0605	0	1
+Optional		Sugar		0	1
+Optional		Any Ground Spice		0	1
+Recipe	WU-0956	Berry Pie	Baking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Any Raw Berry		0	1
+Mandatory		Pastry	WU-0605	0	1
+Optional		Sugar		0	1
+Optional		Any Ground Spice		0	1
+Recipe	WU-0957	Custard Pie	Baking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Custard	WU-0626	100	1
+Mandatory		Pastry	WU-0605	0	1
+Optional		Ground Nutmeg		0	1
+Recipe	WU-0962	Fruit Tart	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Any Raw Fruit		0	1
+Mandatory		Pastry	WU-0605	0	1
+Optional		Sugar		0	1
+Optional		Any Ground Spice		0	1
+Recipe	WU-0963	Berry Tart	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Any Raw Berry		0	1
+Mandatory		Pastry	WU-0605	0	1
+Optional		Sugar		0	1
+Optional		Any Ground Spice		0	1
+Recipe	WU-0969	Fiskbolle	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Cornflour	WU-0505	0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0970	Lutefisk	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Lye		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0971	Veg Fritter	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Mashed Veg		0	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Any Oil		33	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0977	Fried Slice	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Slice of Bread		0	1
+Mandatory		Cooking Oil		33	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0978	Fried Dandelions	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Bouquet of Yellow Flowers		0	1
+Mandatory		Fennel Oil	WU-0554	25	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Butter		0	1
+Mandatory		Chopped Thyme		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0984	Meatloaf	Hot Food Cooking
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Cake Tin		0	1
+Mandatory		Minced Tough Meat		0	1
+Mandatory		Breadcrumbs	WU-0574	0	1
+Mandatory		Raw Egg		0	1
+Zero or one	 1	Chopped Sage		0	1
+Zero or one	 1	Chopped Parsley		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Mashed Potato		0	1
+Optional		Any Cereal		0	1
+Optional		Bacon	WU-0518	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0987	Meatballs	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Minced Meat		0	1
+Mandatory		Chopped Parsley		0	1
+Mandatory		Hazelnut Oil	WU-0552	25	1
+Mandatory		Ground Fennel Seed		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0988	Meatballs	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Minced Meat		0	1
+Mandatory		Any Chopped Herb		0	1
+Mandatory		Any Oil		25	1
+Optional		Any Ground Spice		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0990	Meatballs And Spaghetti	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Meatballs		0	1
+Mandatory		Spaghetti	WU-0617	0	1
+Mandatory		Parsley		0	1
+Mandatory		Passata	WU-0624	20	1
+Optional		Sugar		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Basil		0	1
+Recipe	WU-0992	Frikadeller	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Minced Meat		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Any Oil		25	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0993	Meatballs With Potato	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Meatballs		0	1
+Mandatory		Potato		0	1
+Mandatory		Gravy	WU-0826	75	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0994	Frikadeller With Creamed Cabbage	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Sauce Pan		0	1
+Mandatory		Frikadeller	WU-0992	0	1
+Mandatory		Cabbage		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-0996	Ravioli In Spiced Butter Sauce	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Pasta		0	1
+Mandatory		Any Mushroom		0	1
+Mandatory		Buffalo Cheese	WU-0568	0	1
+Mandatory		Bouquet of Purple Flowers		0	1
+Mandatory		Water		100	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0997	Pasta Napolitana	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Passata	WU-0624	100	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Olive Oil	WU-0551	20	1
+Mandatory		Water		100	1
+One of	 1	Dry Pasta	WU-0615	0	1
+One of	 1	Raw Spaghetti		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0998	Pasta Carbonara	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Bacon	WU-0518	0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Raw Spaghetti		0	1
+Mandatory		Butter		0	1
+Mandatory		Water		100	1
+Optional		Chopped Garlic		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-0999	Budda'S Terrible Pasta Dish	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Fresh Pasta	WU-0616	0	1
+Mandatory		Any Minced Meat		0	1
+Mandatory		Tomato Ketchup	WU-0623	0	1
+Mandatory		Chopped Potato		0	1
+Mandatory		Any Cheese		0	1
+Optional		Bacon	WU-0518	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1000	Pasta Ai Funghi	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Mushroom		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Water		100	1
+One of	 1	Dry Pasta	WU-0615	0	1
+One of	 1	Raw Spaghetti		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1001	Macaroni Cheese	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Wihte Sauce		50	1
+Mandatory		Any Cheese		0	1
+Mandatory		Water		100	1
+One of	 1	Dry Pasta	WU-0615	0	1
+One of	 1	Raw Spaghetti		0	1
+Optional		Bacon	WU-0518	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1002	Lasagne	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Fresh Pasta	WU-0616	0	1
+Mandatory		Any Minced Meat		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		Any Cheese		0	1
+Mandatory		White Sauce	WU-0825	25	1
+Optional		Bacon	WU-0518	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1003	Tagliatelle	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Fresh Pasta	WU-0616	0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Water		100	1
+Mandatory		Cream		10	1
+One of	 1	White Wine	WU-1417	10	1
+One of	 1	Red Wine	WU-1418	10	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1004	Meat Ravioli	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Pasta		0	1
+Mandatory		Any Minced Meat		0	1
+Mandatory		Water		100	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1005	Veg Ravioli	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Pasta		0	1
+Mandatory		Any Chopped Veg		0	1
+Mandatory		Water		100	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1006	Simple Pasta	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Water		100	1
+Mandatory		Pesto	WU-0625	50	1
+One of	 1	Raw Pasta		0	1
+One of	 1	Raw Spaghetti		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1008	Three Cheese Pizza	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Passata	WU-0624	20	1
+Mandatory		Cheese		0	1
+Mandatory		Feta Cheese	WU-0567	0	1
+Mandatory		Buffalo Cheese	WU-0568	0	1
+Recipe	WU-1009	Four Seasons Pizza	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Passata	WU-0624	20	1
+Mandatory		Any Cheese		0	1
+Mandatory		Bacon	WU-0518	0	1
+Mandatory		Any Mushroom		0	1
+Mandatory		Olives		0	1
+Mandatory		Fennel		0	1
+Recipe	WU-1010	Pizza Marinara	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Passata	WU-0624	20	1
+Mandatory		Garlic		0	1
+Recipe	WU-1011	Pizza Margherita	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Passata	WU-0624	20	1
+Mandatory		Buffalo Cheese	WU-0568	0	1
+Optional		Chopped Basil		0	1
+Optional		Chopped Tomato		0	1
+Recipe	WU-1012	Pandalet'S One True Pizza	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Passata	WU-0624	20	1
+Mandatory		Garlic		0	1
+Mandatory		Pineapple	WU-0532	0	1
+Mandatory		Feta Cheese	WU-0567	0	1
+Mandatory		Buffalo Cheese	WU-0568	0	1
+Mandatory		Bacon	WU-0518	0	1
+Mandatory		Olives		0	1
+Recipe	WU-1013	Full House Pizza	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Passata	WU-0624	20	1
+One or more	 1	Any Chopped Veg		0	1
+One or more	 1	Any Chopped Herb		0	1
+One or more	 1	Any Cheese		0	1
+One or more	 1	Any Raw Nut		0	1
+One or more	 1	Any Meat		0	1
+One or more	 1	Any Fish		0	1
+One or more	 1	Any Ground Spice		0	1
+One or more	 1	Bacon	WU-0518	0	1
+One or more	 1	Sausage		0	1
+One or more	 1	Fries	WU-0926	0	1
+One or more	 1	Pesto	WU-0625	100	1
+One or more	 1	Haggis	WU-0784	0	1
+Recipe	WU-1014	Hawaiian Pizza	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Pork Meat		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Passata	WU-0624	20	1
+Mandatory		Raw PIneapple		0	1
+Mandatory		Buffalo Cheese	WU-0568	0	1
+Recipe	WU-1018	Retrograde Pie	Baking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Container		Pie Dish		0	1
+Mandatory		Snake Meat		0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Gravy	WU-0826	50	1
+Optional		Chopped Garlic		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-1019	Haggis With Whisky Sauce	Baking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Raw Potato		0	1
+Mandatory		Raw Haggis		0	1
+Mandatory		Butter		0	1
+Mandatory		Cream		40	1
+Mandatory		Fennel Seed		0	1
+Mandatory		Whisky	WU-1422	10	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-1023	Garlic Bread	Baking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Butter		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1025	Focaccia	Baking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1026	Cornbread	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Corn Dough	WU-0607	0	1
+Recipe	WU-1031	Breakfast	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Pottery Bowl		0	1
+One or more	 1	Any Veg		0	1
+One or more	 1	Any Herb		0	1
+One or more	 1	Any Cheese		0	1
+One or more	 1	Any Raw Nut		0	1
+One or more	 1	Any Meat		0	1
+One or more	 1	Any Fish		0	1
+One or more	 1	Any Spice		0	1
+One or more	 1	Bacon	WU-0518	0	1
+One or more	 1	Sausage		0	1
+One or more	 1	Fries	WU-0926	0	1
+One or more	 1	Pesto	WU-0625	20	1
+One or more	 1	Haggis	WU-0784	0	1
+One or more	 1	Slice of Bread		0	1
+One or more	 1	Croutons	WU-0537	0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-1034	Cheese And Onion Stuffed Mushroom	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Mushroom		0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Sage		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1035	Bacon Stuffed Mushroom	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Mushroom		0	1
+Mandatory		Bacon	WU-0518	0	1
+Optional		Any Cheese		0	1
+Optional		Chopped Garlic		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1036	Cheese Stuffed Mushroom	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Mushroom		0	1
+Mandatory		Any Cheese		0	1
+Optional		Bacon	WU-0518	0	1
+Optional		Garlic		0	1
+Optional		Any Ground Spice		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1037	Stuffed Garlic Mushroom	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Mushroom		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Chopped Onion		0	1
+Optional		Bacon	WU-0518	0	1
+Optional		Any Cheese		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1041	Chocolate	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Cocoa	WU-0545	0	1
+Mandatory		Milk		100	1
+Mandatory		Sugar		0	1
+Recipe	WU-1042	Fudge Sauce	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Butter		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Mandatory		Sugar		0	1
+Mandatory		Maple Syrup	WU-0705	25	1
+Mandatory		Cream		25	1
+Recipe	WU-1046	Dandelion Bread Pudding	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Bouquet of Yellow Flowers		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Whipped Cream		20	1
+Mandatory		Feta Cheese	WU-0567	0	1
+Mandatory		Breadcrumbs	WU-0574	0	1
+Recipe	WU-1047	Poppies Golden Spaghetti	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Spaghetti		0	1
+Mandatory		Ground Turmeric		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Buffalo Cheese	WU-0568	0	1
+Mandatory		Bouquet of Orange-Red Flowers		0	1
+Optional		Chopped Garlic		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-1048	Candied Rose Petals	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Rose Flower		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Sugar		0	1
+Recipe	WU-1049	Chocolate Coated Rose Petals	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Rose Flower		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	WU-1050	Baked Apple	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Raw Green Apple		0	1
+Mandatory		Honey		50	1
+Mandatory		Ground Nutmeg		0	1
+One of	 1	Raw Blue Grapes		0	1
+One of	 1	Raw Green Grapes		0	1
+Optional		Cream		25	1
+Recipe	WU-1053	Rice Pudding	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Milk		200	1
+Mandatory		Rice		0	1
+Mandatory		Sugar		0	1
+Recipe	WU-1054	Spaghetti Bolognese	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Spaghetti		0	1
+Mandatory		Passata	WU-0624	50	1
+Mandatory		Any Minced Meat		0	1
+Mandatory		Any Cheese		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1055	Fish Cake	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Chopped Fish Fillet	WU-0524	0	1
+Mandatory		Mashed Potato		0	1
+Mandatory		Breadcrumbs	WU-0574	0	1
+Mandatory		Parsley		0	1
+Optional		Raw Egg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		And Ground Spice		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-1060	Fire Roasted Chestnut	Hot Food Cooking
+Cooker		Campfire		0	1
+Mandatory		Raw Chestnut		0	1
+Recipe	WU-1061	Oven Roasted Chestnut	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Roasting Dish		0	1
+Mandatory		Raw Chestnut		0	1
+Recipe	WU-1063	Berry Muffin	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Any Raw Berry		0	1
+Recipe	WU-1064	Choc Chip Muffin	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Chocolate	WU-1041	0	1
+Optional		Any Raw Nut		0	1
+Recipe	WU-1065	Double Chocolate Muffin	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Chocolate	WU-1041	0	1
+Mandatory		Cocoa	WU-0545	0	1
+Recipe	WU-1066	Iced Muffin	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Icing	WU-0680	0	1
+Recipe	WU-1067	Fruit Muffin	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Any Raw Fruit		0	1
+Optional		Icing	WU-0680	0	1
+Recipe	WU-1068	Cheese Muffin	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Any Cheese		0	1
+Recipe	WU-1069	Breakfast Muffin	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Egg		0	1
+Mandatory		Bacon	WU-0518	0	1
+Recipe	WU-1070	Fairy Cakes	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Any Flower		0	1
+Mandatory		Icing	WU-0680	0	1
+Recipe	WU-1071	Plain Muffin	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Recipe	WU-1072	Nut Roast	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Roasting Dish		0	1
+Mandatory		Stock	WU-0728	20	1
+Mandatory		Breadcrumbs	WU-0574	0	1
+Mandatory		Raw Egg		0	1
+One or more	 A	Any Raw Nut		0	1
+One or more	 B	Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Passata	WU-0624	10	1
+Optional		Cow Cheese		0	1
+Optional		Any Chopped Mushroom		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1074	Unfermented Lingonberry Gin	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+Mandatory		Raw Lingonberry		0	1
+One or more	 A	Wheat		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1075	Unfermented Blueberry Gin	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+Mandatory		Raw Blueberry		0	1
+One or more	 A	Wheat		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1076	Unfermented Raspberry Gin	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+Mandatory		Raw Raspberry		0	1
+One or more	 A	Wheat		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1078	Clotted Cream (Cow)	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Cow Cream		0	1
+Recipe	WU-1079	Clotted Sheep Cream	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Sheep Cream	WU-0581	0	1
+Recipe	WU-1080	Clotted Bison Cream	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Bison Cream	WU-0583	0	1
+Recipe	WU-1081	Salted Popcorn	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Corn		0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Salt	WU-0575	0	1
+Optional		Butter		0	1
+Recipe	WU-1082	Sweet Popcorn	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Corn		0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Salt	WU-0575	0	1
+Zero or one	 1	Ground Nutmeg		0	1
+Zero or one	 1	Ground Cumin		0	1
+Recipe	WU-1083	Plain Popcorn	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Corn		0	1
+Mandatory		{Cooking Oil}		25	1
+Recipe	WU-1086	Corn Crisps	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Corn Dough	WU-0607	0	1
+Mandatory		{Cooking Oil}		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1087	Plain Crisps	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Chopped Potato		0	1
+Mandatory		{Cooking Oil}		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1088	Onion Crisps	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		{Cooking Oil}		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1089	Pumpkin Crisps	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Chopped Pumpkin		0	1
+Mandatory		{Cooking Oil}		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1090	Carrot Crisps	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		{Cooking Oil}		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1091	Tomato Crisps	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		{Cooking Oil}		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1092	Cheese And Onion Crisps	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Chopped Potato		0	1
+Mandatory		Cow Cheese		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		{Cooking Oil}		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1093	Salt And Vinegar Crisps	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Chopped Potato		0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Vinegar		20	1
+Mandatory		{Cooking Oil}		25	1
+Recipe	WU-1094	Roast Beef Crisps	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Chopped Potato		0	1
+Mandatory		Minced Beef Meat		0	1
+Mandatory		{Cooking Oil}		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1095	Lamb And Mint Crisps	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Chopped Potato		0	1
+Mandatory		Minced Lamb Meat		0	1
+Mandatory		Chopped Mint		0	1
+Mandatory		{Cooking Oil}		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1096	Tomato Sauce Crisps	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Chopped Potato		0	1
+Mandatory		Tomato Ketchup	WU-0623	0	1
+Mandatory		{Cooking Oil}		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1098	Unfermented Cherry Gin	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+Mandatory		Raw Cherries		0	1
+One or more	 A	Wheat		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1099	Unfermented Lemon Gin	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+Mandatory		Raw Lemon		0	1
+One or more	 A	Wheat		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1100	Unfermented Whisky	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+One or more	 A	Rye		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1101	Unfermented Vodka	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+One or more	 A	Potato		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1102	Undistilled Apple Brandy	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Green Apple		0	1
+One of	 1	Red Wine	WU-1418	0	1
+One of	 1	White Wine	WU-1417	0	1
+One of	 1	Rice Wine	WU-1419	0	1
+Recipe	WU-1103	Undistilled Strawberry Brandy	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Strawberries		0	1
+One of	 1	Red Wine	WU-1418	0	1
+One of	 1	White Wine	WU-1417	0	1
+One of	 1	Rice Wine	WU-1419	0	1
+Recipe	WU-1104	Undistilled Brandy	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+One of	 1	Red Wine	WU-1418	0	1
+One of	 1	White Wine	WU-1417	0	1
+One of	 1	Rice Wine	WU-1419	0	1
+Recipe	WU-1105	Unfermented Apple Gin	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+Mandatory		Raw Green Apple		0	1
+One or more	 A	Wheat		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1106	Unfermented Strawberry Gin	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+Mandatory		Raw Strawberries		0	1
+One or more	 A	Wheat		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1107	Unfermented Gin	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+One or more	 A	Wheat		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1108	Unfermented Moonshine	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+One or more	 A	Any Veg		0	1
+One or more	 A	Any Cereal		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1109	Wort With Sassafras	Beverages
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+Mandatory		Sassafras		0	1
+One or more	 A	Barley		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1110	Wort With Ginger	Beverages
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+Mandatory		Ginger		0	1
+One or more	 A	Barley		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1111	Wort	Beverages
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+Mandatory		Any Herb		0	1
+One or more	 A	Barley		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1112	Wort With Hops	Beverages
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+Mandatory		Hops		0	1
+One or more	 A	Barley		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1113	Wort With Lots Of Hops	Beverages
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+Mandatory		Hops		0	3
+One or more	 A	Barley		0	1
+One or more	 B	Wheat		0	1
+One or more	 C	Sugar		0	1
+Recipe	WU-1114	Unfermented Orange Gin	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+Mandatory		Raw Orange		0	1
+One or more	 A	Wheat		0	1
+One or more	 B	Sugar		0	1
+Recipe	WU-1116	Peppermint Tea	Beverages
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Water		800	1
+Mandatory		Chopped Mint		0	1
+Mandatory		Chopped Sage		0	1
+Recipe	WU-1117	Spearmint Tea	Beverages
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Water		800	1
+Mandatory		Chopped Mint		0	1
+Recipe	WU-1118	Tea	Beverages
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Water		800	1
+Mandatory		Chopped Camellia	WU-0512	0	1
+Zero or one	 A	Sugar		0	1
+Zero or one	 A	Maple Syrup	WU-0705	0	1
+Zero or one	 A	Honey		0	1
+Zero or one	 B	Fruit Juice		10	1
+Zero or one	 B	Any Milk		0	1
+Recipe	WU-1119	Herb Tea	Beverages
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Water		800	1
+Mandatory		Any Chopped Herb		0	1
+Zero or one	 A	Sugar		0	1
+Zero or one	 A	Maple Syrup	WU-0705	0	1
+Zero or one	 A	Honey		0	1
+Zero or one	 B	Fruit Juice		10	1
+Zero or one	 B	Any Milk		0	1
+Recipe	WU-1121	Mint Hot Chocolate	Beverages
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Water		800	1
+Mandatory		Cocoa	WU-0545	0	1
+Mandatory		Chopped Mint		0	1
+Recipe	WU-1122	Hot Chocolate	Beverages
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Water		800	1
+Mandatory		Cocoa	WU-0545	0	1
+Recipe	WU-1124	Candied Fruit	Cooking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Any Raw Fruit		0	1
+Mandatory		Sugar		0	1
+Recipe	WU-1125	Candied Berry	Cooking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Any Raw Berry		0	1
+Mandatory		Sugar		0	1
+Recipe	WU-1126	Marshmallow	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Gelatine	WU-0727	100	1
+Mandatory		Sugar		0	1
+Optional		Honey		10	1
+Optional		Any Raw Nut		0	1
+Recipe	WU-1127	Nougat	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Gelatine	WU-0727	100	1
+Mandatory		Sugar		0	1
+Mandatory		Honey		25	1
+Mandatory		Any Raw Nut		0	1
+Mandatory		Any Raw Fruit		0	1
+Recipe	WU-1129	Mint Humbugs	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Sugar		0	1
+Mandatory		Water		50	1
+Mandatory		Chopped Mint		0	1
+Recipe	WU-1130	Fruit Drops	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Sugar		0	1
+Mandatory		Fruit Juice		50	1
+Recipe	WU-1131	Mint Toffee	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Sugar		0	1
+Mandatory		Cow Milk		50	1
+Mandatory		Butter		0	1
+Mandatory		Chopped Mint		0	1
+Recipe	WU-1132	Ginger Toffee	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Sugar		0	1
+Mandatory		Cow Milk		50	1
+Mandatory		Butter		0	1
+Mandatory		Ground Ginger		0	1
+Recipe	WU-1133	Chocolate Toffee	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Sugar		0	1
+Mandatory		Cow Milk		50	1
+Mandatory		Butter		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	WU-1134	Plain Toffee	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Sugar		0	1
+Mandatory		Cow Milk		50	1
+Mandatory		Butter		0	1
+Recipe	WU-1136	Cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Butter		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Sugar		0	1
+Recipe	WU-1137	Chocolate Chip Cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Butter		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Sugar		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	WU-1138	Chocolate Cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Butter		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Sugar		0	1
+Mandatory		Cocoa	WU-0545	0	1
+Recipe	WU-1139	Ginger Cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Butter		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Maple Syrup	WU-0705	50	1
+Mandatory		Ground Ginger		0	1
+Recipe	WU-1140	Spiced Cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Butter		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Sugar		0	1
+Mandatory		Any Ground Spice		0	1
+Recipe	WU-1141	Nutty Cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Butter		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Sugar		0	1
+Mandatory		Any Raw Nut		0	1
+Recipe	WU-1142	Fruity Cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Butter		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Sugar		0	1
+Mandatory		Any Fruit		0	1
+Recipe	WU-1143	Undistilled Cherry Brandy	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Cherries		0	1
+One of	 1	Red Wine	WU-1418	0	1
+One of	 1	White Wine	WU-1417	0	1
+One of	 1	Rice Wine	WU-1419	0	1
+Recipe	WU-1144	Undistilled Lemon Brandy	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Lemon		0	1
+One of	 1	Red Wine	WU-1418	0	1
+One of	 1	White Wine	WU-1417	0	1
+One of	 1	Rice Wine	WU-1419	0	1
+Recipe	WU-1145	Undistilled Orange Brandy	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Orange		0	1
+One of	 1	Red Wine	WU-1418	0	1
+One of	 1	White Wine	WU-1417	0	1
+One of	 1	Rice Wine	WU-1419	0	1
+Recipe	WU-1146	Undistilled Lingonberry Brandy	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Lingonberry		0	1
+One of	 1	Red Wine	WU-1418	0	1
+One of	 1	White Wine	WU-1417	0	1
+One of	 1	Rice Wine	WU-1419	0	1
+Recipe	WU-1147	Undistilled Blueberry Brandy	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Blueberry		0	1
+One of	 1	Red Wine	WU-1418	0	1
+One of	 1	White Wine	WU-1417	0	1
+One of	 1	Rice Wine	WU-1419	0	1
+Recipe	WU-1148	Undistilled Raspberry Brandy	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Raspberry		0	1
+One of	 1	Red Wine	WU-1418	0	1
+One of	 1	White Wine	WU-1417	0	1
+One of	 1	Rice Wine	WU-1419	0	1
+Recipe	WU-1150	Meat Burger	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Any Minced Meat		0	1
+Mandatory		Raw Slice of Bread		0	2
+Optional		Chopped Onion		0	1
+Optional		Any Cheese		0	1
+Optional		Chopped Tomato		0	1
+Optional		Chopped Lettuce		0	1
+Optional		Any Diced(?) Mushroom		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-1152	Chocolate Coated Berry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Berry		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	WU-1154	Chocolate Coated Nut	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Raw Nut		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	WU-1156	Corn Dog	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Batter	WU-0611	0	1
+Mandatory		Sausage		0	1
+Optional		Any Herb		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Salt	WU-0575	0	1
+Optional		Mayonnaise	WU-0677	20	1
+Recipe	WU-1158	Oatmeal	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Open Helm		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Oat		0	2
+Optional		Any Raw Berry		0	1
+Optional		Tomato Ketchup	WU-0623	0	1
+Optional		Any Milk		100	1
+Optional		Sugar		0	1
+Optional		Applesauce	WU-1160	20	1
+Recipe	WU-1160	Applesauce	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Green Apple		0	2
+Mandatory		Water		100	1
+Mandatory		Sugar		0	1
+Mandatory		Ground Nutmeg		0	1
+Mandatory		Ground Ginger		0	1
+Recipe	WU-1162	Spiced Apple	Baking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Raw Green Apple		0	1
+Mandatory		Butter		0	1
+Mandatory		Sugar		0	1
+Mandatory		Ground Nutmeg		0	1
+Mandatory		Ground Ginger		0	1
+Recipe	WU-1163	Green Meat Curry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Coconut	WU-0533	0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Chopped Belladonna		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Sugar		0	1
+Mandatory		Chopped Basil		0	1
+Mandatory		Rice		0	1
+Recipe	WU-1164	Green Fish Curry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Coconut	WU-0533	0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Chopped Belladonna		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Sugar		0	1
+Mandatory		Chopped Basil		0	1
+Mandatory		Rice		0	1
+Recipe	WU-1165	Green Veg Curry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Coconut	WU-0533	0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Chopped Belladonna		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Sugar		0	1
+Mandatory		Chopped Basil		0	1
+Mandatory		Rice		0	1
+One or more	 1	Chopped Corn		0	1
+One or more	 1	Chopped Potato		0	1
+One or more	 1	Chopped Pumpkin		0	1
+One or more	 1	Chopped Cabbage		0	1
+One or more	 1	Chopped Carrot		0	1
+One or more	 1	Chopped Lettuce		0	1
+One or more	 1	Chopped Pea		0	1
+One or more	 1	Chopped Pea Pod		0	1
+One or more	 1	Chopped Tomato		0	1
+One or more	 1	Chopped Cucumber		0	1
+Recipe	WU-1166	Tich'S Game Jalfrezi	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Diced Game Meat		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Passata	WU-0624	25	1
+Mandatory		Walnut Oil	WU-0555	25	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Turmeric		0	1
+Mandatory		Ground Paprika		0	1
+Mandatory		Cider Vinegar	WU-1403	10	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Rice		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1167	Butter Meat Curry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Lemon Juice	WU-0548	10	1
+Mandatory		Ground Paprika		0	1
+Mandatory		Ground Turmeric		0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Whipped Cream		25	1
+Mandatory		Butter		0	1
+Mandatory		Rice		0	1
+Recipe	WU-1168	Meat Pasanda	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Any Raw Nut		0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Cream		25	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Passata	WU-0624	25	1
+Mandatory		Rice		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1169	Fish Passanda	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Any Raw Nut		0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Cream		25	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Passata	WU-0624	25	1
+Mandatory		Rice		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1170	Veg Passanda	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Any Raw Nut		0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Cream		25	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Passata	WU-0624	25	1
+Mandatory		Rice		0	1
+One or more	 1	Chopped Corn		0	1
+One or more	 1	Chopped Potato		0	1
+One or more	 1	Chopped Pumpkin		0	1
+One or more	 1	Chopped Cabbage		0	1
+One or more	 1	Chopped Carrot		0	1
+One or more	 1	Chopped Lettuce		0	1
+One or more	 1	Chopped Pea		0	1
+One or more	 1	Chopped Pea Pod		0	1
+One or more	 1	Chopped Tomato		0	1
+One or more	 1	Chopped Cucumber		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1171	Meat Korma	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Parsley		0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Cream		25	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Rice		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1172	Fish Korma	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Parsley		0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Cream		25	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Rice		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1173	Veg Korma	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Parsley		0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Cream		25	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Rice		0	1
+One or more	 1	Chopped Corn		0	1
+One or more	 1	Chopped Potato		0	1
+One or more	 1	Chopped Pumpkin		0	1
+One or more	 1	Chopped Cabbage		0	1
+One or more	 1	Chopped Carrot		0	1
+One or more	 1	Chopped Lettuce		0	1
+One or more	 1	Chopped Pea		0	1
+One or more	 1	Chopped Pea Pod		0	1
+One or more	 1	Chopped Tomato		0	1
+One or more	 1	Chopped Cucumber		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1174	Meat Madras	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Chopped Fennel		0	1
+Mandatory		Lemon Juice	WU-0548	10	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Passata	WU-0624	25	1
+Mandatory		Rice		0	1
+One or more	 1	Any Ground Spice		0	1
+Recipe	WU-1175	Fish Madras	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Chopped Fennel		0	1
+Mandatory		Lemon Juice	WU-0548	10	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Passata	WU-0624	25	1
+Mandatory		Rice		0	1
+One or more	 1	Any Ground Spice		0	1
+Recipe	WU-1176	Veg Madras	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Chopped Fennel		0	1
+Mandatory		Lemon Juice	WU-0548	10	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Passata	WU-0624	25	1
+Mandatory		Rice		0	1
+One or more	 A	Any Ground Spice		0	1
+One or more	 B	Chopped Corn		0	1
+One or more	 B	Chopped Potato		0	1
+One or more	 B	Chopped Pumpkin		0	1
+One or more	 B	Chopped Cabbage		0	1
+One or more	 B	Chopped Carrot		0	1
+One or more	 B	Chopped Lettuce		0	1
+One or more	 B	Chopped Pea		0	1
+One or more	 B	Chopped Pea Pod		0	1
+One or more	 B	Chopped Tomato		0	1
+One or more	 B	Chopped Cucumber		0	1
+Recipe	WU-1177	Meat Jalfrezi	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Passata	WU-0624	25	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Vinegar		10	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Rice		0	1
+One or more	 1	Any Ground Spice		0	1
+Recipe	WU-1178	Fish Jalfrezi	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Passata	WU-0624	25	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Vinegar		10	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Rice		0	1
+One or more	 1	Any Ground Spice		0	1
+Recipe	WU-1179	Veg Jalfrezi	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Passata	WU-0624	25	1
+Mandatory		{Cooking Oil}		25	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Vinegar		10	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Rice		0	1
+One or more	 A	Any Ground Spice		0	1
+One or more	 B	Chopped Corn		0	1
+One or more	 B	Chopped Potato		0	1
+One or more	 B	Chopped Pumpkin		0	1
+One or more	 B	Chopped Cabbage		0	1
+One or more	 B	Chopped Carrot		0	1
+One or more	 B	Chopped Lettuce		0	1
+One or more	 B	Chopped Pea		0	1
+One or more	 B	Chopped Pea Pod		0	1
+One or more	 B	Chopped Tomato		0	1
+One or more	 B	Chopped Cucumber		0	1
+Recipe	WU-1180	Red Meat Curry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Coconut	WU-0533	0	1
+Mandatory		Any Oil		25	1
+Mandatory		Red Mushroom		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Ground Cumin		0	1
+Mandatory		Ground Tumeric		0	1
+Mandatory		Rice		0	1
+Recipe	WU-1181	Red Fish Curry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Coconut	WU-0533	0	1
+Mandatory		Any Oil		25	1
+Mandatory		Red Mushroom		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Ground Cumin		0	1
+Mandatory		Ground Tumeric		0	1
+Mandatory		Rice		0	1
+Recipe	WU-1182	Red Veg Curry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Coconut	WU-0533	0	1
+Mandatory		Any Oil		25	1
+Mandatory		Red Mushroom		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Ground Cumin		0	1
+Mandatory		Ground Tumeric		0	1
+Mandatory		Rice		0	1
+One or more	 1	Chopped Corn		0	1
+One or more	 1	Chopped Potato		0	1
+One or more	 1	Chopped Pumpkin		0	1
+One or more	 1	Chopped Cabbage		0	1
+One or more	 1	Chopped Carrot		0	1
+One or more	 1	Chopped Lettuce		0	1
+One or more	 1	Chopped Pea		0	1
+One or more	 1	Chopped Pea Pod		0	1
+One or more	 1	Chopped Tomato		0	1
+One or more	 1	Chopped Cucumber		0	1
+Recipe	WU-1185	Meat Curry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Rice		0	1
+Mandatory		Any Oil		25	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Lemon		0	1
+Optional		Cream		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1186	Fish Curry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Fish Fillet		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Rice		0	1
+Mandatory		Any Oil		25	1
+Optional		Any Chopped Veg		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Lemon		0	1
+Optional		Cream		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1187	Veg Curry	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Chopped Veg		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Rice		0	1
+Mandatory		Any Oil		25	1
+Optional		Any Chopped Herb		0	1
+Optional		Lemon		0	1
+Optional		Cream		25	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1188	Baked Chocolate Cheesecake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Mandatory		Sugar		0	1
+Mandatory		Butter		0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Mandatory		Cocoa	WU-0545	0	1
+Optional		Any Chopped Herb		0	1
+Recipe	WU-1189	Baked Lemon Cheesecake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Mandatory		Sugar		0	1
+Mandatory		Butter		0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Lemon		0	1
+Optional		Any Chopped Herb		0	1
+Recipe	WU-1190	Baked Fruit Cheesecake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Gelatine	WU-0727	25	1
+Mandatory		Any Raw Fruit		0	1
+Optional		Any Chopped Herb		0	1
+Recipe	WU-1191	Baked Berry Cheesecake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Gelatine	WU-0727	25	1
+Mandatory		Any Raw Berry		0	1
+Optional		Any Chopped Herb		0	1
+Recipe	WU-1192	Baked Cheesecake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Biscuit Mix	WU-0609	0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Gelatine	WU-0727	25	1
+Optional		Any Chopped Herb		0	1
+Recipe	WU-1200	Fermenting Sassafras Beer	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Wort With Sassafras	WU-1109	0	1
+Recipe	WU-1201	Fermenting Ginger Beer	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Wort With Ginger	WU-1110	0	1
+Recipe	WU-1202	Fermenting Hops Beer	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Wort With Hops	WU-1112	0	1
+Recipe	WU-1203	Fermenting Multi-Hops Beer	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Wort With lots of Hops	WU-1113	0	1
+Recipe	WU-1205	Fruit Sorbet	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Fruit Juice		100	1
+Recipe	WU-1209	Double Chocolate Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Cocoa	WU-0545	0	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	WU-1210	Chocolate Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Cocoa	WU-0545	0	1
+Recipe	WU-1212	Mint Choc Chip Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Chopped Mint		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	WU-1213	Maple Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Maple Syrup	WU-0705	20	1
+Optional		Any Raw Nut		0	1
+Recipe	WU-1214	Lingonberry Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Lingonberry Juice	WU-0560	20	1
+Recipe	WU-1215	Blueberry Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Blueberry Juice	WU-0562	20	1
+Recipe	WU-1216	Strawberry Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Strawberry Juice	WU-0559	20	1
+Recipe	WU-1217	Raspberry Ripple	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Raspberry Juice	WU-0563	20	1
+Recipe	WU-1218	Vanilla Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Recipe	WU-1221	Flake Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Ice Cream		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	WU-1222	Saucy Double Chocolate Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Cocoa	WU-0545	0	1
+Mandatory		Chocolate	WU-1041	0	1
+Mandatory		Fudge Sauce	WU-1042	100	1
+Recipe	WU-1223	Saucy Chocolate Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Cocoa	WU-0545	0	1
+Mandatory		Fudge Sauce	WU-1042	100	1
+Recipe	WU-1224	Saucy Mint Choc Chip Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Chopped Mint		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Mandatory		Fudge Sauce	WU-1042	100	1
+Recipe	WU-1225	Saucy Lingonberry Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Lingonberry Juice	WU-0560	100	1
+Mandatory		Fudge Sauce	WU-1042	100	1
+Recipe	WU-1226	Saucy Blueberry Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Blueberry Juice	WU-0562	100	1
+Mandatory		Fudge Sauce	WU-1042	100	1
+Recipe	WU-1227	Saucy Strawberry Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Strawberry Juice	WU-0559	100	1
+Mandatory		Fudge Sauce	WU-1042	100	1
+Recipe	WU-1228	Saucy Raspberry Ripple	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Raspberry Juice	WU-0563	100	1
+Mandatory		Fudge Sauce	WU-1042	100	1
+Recipe	WU-1229	Saucy Vanilla Ice Cream	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		100	1
+Mandatory		Fudge Sauce	WU-1042	100	1
+Recipe	WU-1235	Fermenting Whisky	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Whiskey		0	1
+Recipe	WU-1236	Fermenting Vodka	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Vodka	WU-1101	0	1
+Recipe	WU-1237	Fermenting Gin	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Gin	WU-1107	0	1
+Recipe	WU-1238	Fermenting Strawberry Flavoured Gin	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Strawberry Flavoured Gin		0	1
+Recipe	WU-1239	Fermenting Moonshine	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Moonshine	WU-1108	0	1
+Recipe	WU-1240	Fermenting Rum	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Rum	WU-1250	0	1
+Recipe	WU-1241	Fermenting Apple Flavoured Gin	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Apple Flavoured Gin		0	1
+Recipe	WU-1242	Fermenting Lingonberry Flavoured Gin	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Lingonberry Flavoured Gin		0	1
+Recipe	WU-1243	Fermenting Blueberry Flavoured Gin	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Blueberry Flavoured Gin		0	1
+Recipe	WU-1244	Fermenting Raspberry Flavoured Gin	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Raspberry Flavoured Gin		0	1
+Recipe	WU-1245	Fermenting Cherry Flavoured Gin	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Cherry Flavoured Gin		0	1
+Recipe	WU-1246	Fermenting Lemon Flavoured Gin	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Lemon Flavoured Gin		0	1
+Recipe	WU-1247	Fermenting Orange Flavoured Gin	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Orange Flavoured Gin		0	1
+Recipe	WU-1250	Unfermented Rum	Beverages
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Mandatory		Water		200	1
+One or more	 A	Coconut	WU-0533	0	1
+One or more	 B	Sugar		0	1
+One or more	 C	Fennel Seed		0	1
+Recipe	WU-1251	Goblin Liver And Onion	Hot Food Cooking
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Mandatory		Gland		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Cooking Oil		25	1
+Recipe	WU-1252	Billy Sheep Gruff Stew	Hot Food Cooking
+Cooker		Campfire		0	1
+Container		Open Helm		0	1
+Mandatory		Raw Lamb Meat		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		Moonshine	WU-1426	25	1
+Mandatory		Chopped Belladonna		0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		Chopped Potato		0	1
+Recipe	WU-1253	Foot And Mouth Stew	Hot Food Cooking
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Game Meat		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		Moonshine	WU-1426	25	1
+Mandatory		Chopped Belladonna		0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Potato		0	1
+Mandatory		Goblin Skull		0	1
+Mandatory		Hoof		0	1
+Recipe	WU-1255	Fishyfingers	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Raw Fish Fillet		0	1
+Mandatory		Fat		0	1
+Mandatory		Breadcrumbs	WU-0574	0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Tomato Ketchup	WU-0623	0	1
+Mandatory		Vinegar		10	1
+Recipe	WU-1256	Eyeball Stew	Hot Food Cooking
+Cooker		Campfire		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Eye		0	1
+Mandatory		Heart		0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Water		50	1
+Mandatory		Any Chopped Veg		0	1
+Recipe	WU-1257	Tall Tail Sausage	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sausage Skin		0	1
+Mandatory		Any Chopped Veg		0	1
+Mandatory		Fat		0	1
+Mandatory		Tail		0	1
+Mandatory		Chopped Nettles		0	1
+Mandatory		Breadcrumbs	WU-0574	0	1
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Raw Lemon		0	1
+Recipe	WU-1258	Horseburger And Chips	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Raw Horse Meat		0	1
+Mandatory		Raw Fries	WU-0519	0	1
+Mandatory		Fat		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		Bread	WU-0764	0	1
+Mandatory		Tomato Ketchup	WU-0623	0	1
+Recipe	WU-1260	Jackal Onion Soup	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Container		Cauldron		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Stock	WU-0728	50	1
+Mandatory		Slice of Bread		0	1
+Mandatory		Cow Cheese		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Butter		0	1
+Recipe	WU-1261	Pork Belly Rillons	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Pork Meat		0	1
+Mandatory		Fat		0	1
+Mandatory		Cohpped Rosemary		0	1
+Mandatory		Raw Garlic		0	1
+Mandatory		Red Wine	WU-1418	50	1
+Mandatory		Mashed Potato		0	1
+Recipe	WU-1262	Pain Au Chocolat	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Butter		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Milk		50	1
+Mandatory		Sugar		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	WU-1263	Cheese Fondue	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Cauldron		0	1
+Mandatory		Cow Cheese		0	1
+Mandatory		Feta Cheese	WU-0567	0	1
+Mandatory		Buffalo Cheese	WU-0568	0	1
+Mandatory		White Wine	WU-1417	25	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Bread	WU-0764	0	1
+Optional		Chopped Corn		0	1
+Optional		Chopped Onion		0	1
+Optional		Chopped Potato		0	1
+Optional		Chopped Pumpkin		0	1
+Optional		Chopped Cabbage		0	1
+Optional		Chopped Carrot		0	1
+Optional		Chopped Lettuce		0	1
+Optional		Chopped Pea		0	1
+Optional		Chopped Pea Pod		0	1
+Optional		Chopped Tomato		0	1
+Optional		Chopped Cucumber		0	1
+Recipe	WU-1270	Wurm Mince Pie	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Butter		0	1
+Mandatory		Sugar		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Any Minced Meat		0	1
+Mandatory		Raw Green Apple		0	1
+Mandatory		Orange		0	1
+One of	 1	Raw Blue Grapes		0	1
+One of	 1	Raw Green Grapes		0	1
+Optional		Ground Nutmeg		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1355	Meal (Meat)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Meat		0	1
+One or more	 1	Any Veg		0	1
+Any		Any Herb		0	1
+Any		Any Raw Nut		0	1
+Any		And Spice		0	1
+Any		Any Cheese		0	1
+Any		Bread	WU-0764	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1356	Meal (Fish)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Fish		0	1
+One or more	 1	Any Veg		0	1
+Any		Any Herb		0	1
+Any		Any Raw Nut		0	1
+Any		And Spice		0	1
+Any		Any Cheese		0	1
+Any		Bread	WU-0764	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1357	Meal (Fish Fillet)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Fish Fillet		0	1
+One or more	 1	Any Veg		0	1
+Any		Any Herb		0	1
+Any		Any Raw Nut		0	1
+Any		And Spice		0	1
+Any		Any Cheese		0	1
+Any		Bread	WU-0764	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1365	Casserole (Meat)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Meat		0	1
+One or more	 1	Any Raw Fruit		0	1
+One or more	 1	Any Cereal		0	1
+One or more	 1	Any Veg		0	1
+One or more	 1	Any Raw Berry		0	1
+One or more	 1	Any Raw Nut		0	1
+One or more	 1	Any Mushroom		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1366	Casserole (Fish)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Fish		0	1
+One or more	 1	Any Raw Fruit		0	1
+One or more	 1	Any Cereal		0	1
+One or more	 1	Any Veg		0	1
+One or more	 1	Any Raw Berry		0	1
+One or more	 1	Any Raw Nut		0	1
+One or more	 1	Any Mushroom		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1367	Casserole (Herb)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Pottery Bowl		0	1
+One or more	 A	Any Herb		0	1
+One or more	 B	Any Raw Fruit		0	1
+One or more	 B	Any Cereal		0	1
+One or more	 B	Any Veg		0	1
+One or more	 B	Any Raw Berry		0	1
+One or more	 B	Any Raw Nut		0	1
+One or more	 B	Any Mushroom		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1368	Casserole (Bread)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Bread	WU-0764	0	1
+One or more	 1	Any Raw Fruit		0	1
+One or more	 1	Any Cereal		0	1
+One or more	 1	Any Veg		0	1
+One or more	 1	Any Raw Berry		0	1
+One or more	 1	Any Raw Nut		0	1
+One or more	 1	Any Mushroom		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1369	Casserole (Cheese)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Cheese		0	1
+One or more	 1	Any Raw Fruit		0	1
+One or more	 1	Any Cereal		0	1
+One or more	 1	Any Veg		0	1
+One or more	 1	Any Raw Berry		0	1
+One or more	 1	Any Raw Nut		0	1
+One or more	 1	Any Mushroom		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1370	Casserole (Fish Fillet)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Fish Fillet		0	1
+One or more	 1	Any Raw Fruit		0	1
+One or more	 1	Any Cereal		0	1
+One or more	 1	Any Veg		0	1
+One or more	 1	Any Raw Berry		0	1
+One or more	 1	Any Raw Nut		0	1
+One or more	 1	Any Mushroom		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1380	Stew (Veg)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+One or more	 A	Any Veg		0	1
+One or more	 B	Any Raw Berry		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1381	Stew (Meat)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Meat		0	1
+One or more	 1	Any Veg		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1382	Stew (Fish)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Fish		0	1
+One or more	 1	Any Veg		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1383	Stew (Veg) With Dumplings	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Dough	WU-0507	0	1
+One or more	 A	Any Veg		0	1
+One or more	 B	Any Raw Berry		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1384	Stew (Meat) With Dumplings	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Meat		0	1
+Mandatory		Dough	WU-0507	0	1
+One or more	 1	Any Veg		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1385	Stew (Fish) With Dumplings	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Fish		0	1
+Mandatory		Dough	WU-0507	0	1
+One or more	 1	Any Veg		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1386	Stew (Fish Fillet)	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Fish Fillet		0	1
+One or more	 1	Any Veg		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1387	Stew (Fish Fillet) With Dumplings	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Fish Fillet		0	1
+Mandatory		Dough	WU-0507	0	1
+One or more	 1	Any Veg		0	1
+Any		Any Herb		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	WU-1402	Honey Vinegar	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Mead	WU-0693	0	1
+One of	 1	Applewood Scrap		0	1
+One of	 1	Cherrywood Scrap		0	1
+One of	 1	Lemonwood Scrap		0	1
+One of	 1	Olivewood Scrap		0	1
+One of	 1	Orangewood Scrap		0	1
+Recipe	WU-1403	Cider Vinegar	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Cider	WU-0694	0	1
+One of	 1	Applewood Scrap		0	1
+One of	 1	Cherrywood Scrap		0	1
+One of	 1	Lemonwood Scrap		0	1
+One of	 1	Olivewood Scrap		0	1
+One of	 1	Orangewood Scrap		0	1
+Recipe	WU-1404	Malt Vinegar	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Beer	WU-0695	0	1
+One of	 1	Applewood Scrap		0	1
+One of	 1	Cherrywood Scrap		0	1
+One of	 1	Lemonwood Scrap		0	1
+One of	 1	Olivewood Scrap		0	1
+One of	 1	Orangewood Scrap		0	1
+Recipe	WU-1407	White Wine Vinegar	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting White Wine	WU-0696	0	1
+One of	 1	Applewood Scrap		0	1
+One of	 1	Cherrywood Scrap		0	1
+One of	 1	Lemonwood Scrap		0	1
+One of	 1	Olivewood Scrap		0	1
+One of	 1	Orangewood Scrap		0	1
+Recipe	WU-1408	Red Wine Vinegar	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Red Wine	WU-0697	0	1
+One of	 1	Applewood Scrap		0	1
+One of	 1	Cherrywood Scrap		0	1
+One of	 1	Lemonwood Scrap		0	1
+One of	 1	Olivewood Scrap		0	1
+One of	 1	Orangewood Scrap		0	1
+Recipe	WU-1409	Rice Wine Vinegar	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Rice Wine	WU-0698	0	1
+One of	 1	Applewood Scrap		0	1
+One of	 1	Cherrywood Scrap		0	1
+One of	 1	Lemonwood Scrap		0	1
+One of	 1	Olivewood Scrap		0	1
+One of	 1	Orangewood Scrap		0	1
+Recipe	WU-1412	Mead	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Mead	WU-0693	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1413	Cider	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Cider	WU-0694	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1416	Berry Flavoured Gin	Beverages
+Cooker		Still		0	1
+Mandatory		Undistilled {Berry} Gin		0	1
+Recipe	WU-1417	White Wine	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting White Wine	WU-0696	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1418	Red Wine	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Red Wine	WU-0697	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1419	Rice Wine	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Rice Wine	WU-0698	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1420	Brandy	Beverages
+Cooker		Still		0	1
+Mandatory		Undistilled Brandy	WU-1104	0	1
+Recipe	WU-1421	Gin	Beverages
+Cooker		Still		0	1
+Mandatory		Undistilled Gin	WU-1446	0	1
+Recipe	WU-1422	Whisky	Beverages
+Cooker		Still		0	1
+Mandatory		Undistilled Whiskey		0	1
+Recipe	WU-1423	Vodka	Beverages
+Cooker		Still		0	1
+Mandatory		Undistilled Vodka	WU-1445	0	1
+Recipe	WU-1424	Fruit Brandy	Beverages
+Cooker		Still		0	1
+Mandatory		Undistilled {Fruit} Brandy		0	1
+Recipe	WU-1425	Fruit Gin	Beverages
+Cooker		Still		0	1
+Mandatory		Undistilled {Fruit} Gin		0	1
+Recipe	WU-1426	Moonshine	Beverages
+Cooker		Still		0	1
+Mandatory		Undistilled Moonshine	WU-1448	0	1
+Recipe	WU-1427	Rum	Beverages
+Cooker		Still		0	1
+Mandatory		Undistilled Rum	WU-1449	0	1
+Recipe	WU-1428	Berry Brandy	Beverages
+Cooker		Still		0	1
+Mandatory		Undistilled {Berry} Brandy		0	1
+Recipe	WU-1429	Stout	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Beer	WU-0695	0	1
+One of	 1	Oakenwood Scrap		0	1
+One of	 1	Willow Scrap		0	1
+Recipe	WU-1430	Pilsner	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Beer	WU-0695	0	1
+One of	 1	Birchwood Scrap		0	1
+One of	 1	Walnut Scrap		0	1
+Recipe	WU-1431	Bitter	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Beer	WU-0695	0	1
+One of	 1	Pinewood Scrap		0	1
+One of	 1	Firwood Scrap		0	1
+Recipe	WU-1432	Porter	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Beer	WU-0695	0	1
+One of	 1	Maplewood Scrap		0	1
+One of	 1	Lindenwood Scrap		0	1
+Recipe	WU-1433	Beer	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Beer	WU-0695	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1434	Nicrolis' Gingerbeer	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Ginger Beer	WU-1201	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1435	Cerber'S Triple Hops	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Multi-Hops Beer	WU-1203	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1436	Root Beer	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Sassafras Beer	WU-1200	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1437	Jackal Special Brew	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Rift Beer	WU-0699	0	1
+Mandatory		Rift Wood		0	1
+Recipe	WU-1438	Pale Ale	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Beer	WU-0695	0	1
+One of	 1	Maplewood Scrap		0	1
+One of	 1	Birchwood Scrap		0	1
+Recipe	WU-1439	Brown Ale	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Beer	WU-0695	0	1
+One of	 1	Chestnut Scrap		0	1
+One of	 1	Lindenwood Scrap		0	1
+Recipe	WU-1440	Ale	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Beer	WU-0695	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1442	Undistilled Lingonberry Gin	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Lingonberry Gin		0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1443	Undistilled Strawberry Gin	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Strawberry Gin		0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1444	Undistilled Whisky	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Whiskey		0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1445	Undistilled Vodka	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Vodka	WU-1236	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1446	Undistilled Gin	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Gin	WU-1237	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1447	Undistilled Apple Gin	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Apple Gin		0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1448	Undistilled Moonshine	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Moonshine	WU-1239	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1449	Undistilled Rum	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Rum	WU-1240	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1450	Undistilled Blueberry Gin	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Blueberry Gin		0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1451	Undistilled Raspberry Gin	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Raspberry Gin		0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1452	Undistilled Cherry Gin	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Cherry Gin		0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1453	Undistilled Lemon Gin	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Lemon Gin		0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1454	Undistilled Orange Gin	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Orange Gin		0	1
+Mandatory		Wood Scrap		0	1
+Recipe	WU-1455	Lemon Herb Battered Chicken	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Mandatory		Raw Fowl Meat		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Lemon		0	1
+Mandatory		Chopped Oregano		0	1
+Mandatory		Chopped Parsley		0	1
+Mandatory		Chopped Sage		0	1
+Mandatory		Chopped Thyme		0	1
+Mandatory		Ground Paprika		0	1
+Recipe	WU-1456	Chocolate Milk	Dairy Food Making
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Milk		200	1
+Mandatory		Sugar		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	WU-1457	Belrindor'S Maple Bacon Pancakes	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Mandatory		Bacon	WU-0518	0	1
+Mandatory		Maple Syrup	WU-0705	25	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Raw Egg		0	1
+Recipe	WU-1458	Thor'S Austrian Dream Schnitzel	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Raw Pork Fillet		0	1
+Mandatory		Maple Syrup	WU-0705	25	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Raw Lingonberry		0	1
+Mandatory		Lemon		0	1
+Mandatory		Any Oil		10	1
+Mandatory		Fries	WU-0926	0	1
+Recipe	WU-1459	Chicken Parmigiana	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Mandatory		Raw Fowl Fillet		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Breadcrumbs	WU-0574	0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Any Chopped Herb		0	1
+Recipe	WU-1460	Robbycrusoe'S Poutine	Hot Food Cooking
+Container		Plate		0	1
+Mandatory		Fries	WU-0926	0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Gravy	WU-0826	50	1
+Recipe	WU-1461	Fish 'N Chips	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Mandatory		Fries	WU-0926	0	1
+Mandatory		Any Raw Fish Fillet		0	1
+Mandatory		Lemon		0	1
+Mandatory		Cooking Oil		100	1
+Recipe	WU-1462	Mountain Gulasch	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Any Diced Meat		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Carrot		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Fat		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Fresh Pasta	WU-0616	0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Chopped Potato		0	1
+Mandatory		Chopped Pea Pod		0	1
+Mandatory		Chopped Cucumber		0	1
+Mandatory		Chopped Corn		0	1
+Mandatory		Sage		0	1
+Recipe	WU-1463	Cherries Jubilee	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Snowball		0	1
+Mandatory		Cream		50	1
+Mandatory		Cherries		0	1
+Mandatory		Lemon		0	1
+Mandatory		Lemon Juice	WU-0548	10	1
+Mandatory		Rum	WU-1427	10	1
+Mandatory		Sugar		0	1
+Recipe	WU-1464	Takeout	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Mandatory		Fried Canine Meat		0	1
+Mandatory		Ginger		0	1
+Mandatory		Corn		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Raw Raspberry		0	1
+Recipe	WU-1465	Hot Cross Bun	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Any Milk		10	1
+Mandatory		Lingonberry		0	1
+Mandatory		Sugar		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Ground Nutmeg		0	1
+One of	 1	Raw Blue Grapes		0	1
+One of	 1	Raw Green Grapes		0	1
+Recipe	SK-0002	Chocolate Custard Eclair	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Pastry	WU-0605	0	1
+Mandatory		Custard	WU-0626	30	1
+Mandatory		Any Icing		0	1
+Mandatory		Cocoa	WU-0545	0	1
+Optional		Whipped Cream		10	1
+Recipe	SK-0003	Pumpkin Bread	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Mashed Pumpkin		0	1
+Mandatory		Ground Nutmeg		0	1
+Optional		Sugar		0	1
+Recipe	SK-0004	Pumpkin Pie	Baking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		Ground Nutmeg		0	1
+Mandatory		Pastry	WU-0605	0	1
+Mandatory		Mashed Pumpkin		0	1
+Optional		Custard	WU-0626	50	1
+Optional		Sugar		0	1
+Optional		Whipped Cream		100	1
+Recipe	SK-0005	Specialty Wort	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+Mandatory		Raw Corn		0	1
+One or more	 A	Barley		0	1
+One or more	 B	Hops		0	1
+One or more	 C	Sugar		0	1
+Recipe	SK-0006	Berry Twist	Beverages
+Container		Pottery Bowl		0	1
+Tool		Fork		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Water		0	1
+One or more	 1	Raw Fruit		0	1
+One or more	 1	Any Mashed Veg		0	1
+One of	 1	Raw Egg		0	1
+Optional		Snowball		0	1
+Optional		Mint		0	1
+Optional		Ginger		0	1
+Optional		Oleander		0	1
+Recipe	SK-0007	Unfermented Pineapple Gin	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		0	1
+Mandatory		Raw Pineapple		0	1
+One or more	 A	Wheat		0	1
+One or more	 B	Sugar		0	1
+Recipe	SK-0008	Fermenting Pineapple Gin	Beverages
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Pineapple Gin	SK-0007	0	1
+Recipe	SK-0009	Undistilled Pineapple Gin	Beverages
+Container		Wine Barrel		0	1
+Mandatory		Unfermented Pineapple Gin	SK-0007	0	1
+Mandatory		Wood Scrap		0	1
+Recipe	SK-0010	Pineapple Gin	Beverages
+Cooker		Still		0	1
+Mandatory		Undistilled Pineapple Gin	SK-0009	0	1
+Recipe	SK-0011	Undistilled Pineapple Brandy	Beverages
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Raw Pineapple		0	1
+One of	 1	Red Wine	WU-1418	0	1
+One of	 1	White Wine	WU-1417	0	1
+One of	 1	Rice Wine	WU-1419	0	1
+Recipe	SK-0012	Pineapple Brandy	Beverages
+Cooker		Still		0	1
+Mandatory		Undistilled Pineapple Brandy	SK-0011	0	1
+Recipe	SK-0013	Spiced Meat	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Raw Meat		0	1
+Mandatory		Any Ground Spice		0	1
+Mandatory		Olive Oil	WU-0551	10	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0014	Cinnamon	Cooking
+Tool		Knife		0	1
+Target		Firwood Scrap		0	1
+Recipe	SK-0015	Grilled Cheese Sandwich	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Slice of Bread		0	2
+Mandatory		Butter		0	1
+Mandatory		Any Cheese		0	1
+Optional		Any Ground Spice		0	1
+Recipe	SK-0016	Baked Beans	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Baked Peas		0	3
+Mandatory		Tomato Ketchup	WU-0623	0	1
+Optional		Salt	WU-0575	0	1
+Optional		Red Wine Vinegar	WU-1408	0	1
+Recipe	SK-0017	Grilled Meat	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Frying Pan		0	1
+Mandatory		Any Raw Meat		0	1
+Mandatory		Olive Oil	WU-0551	0	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0018	Chocolate Coated Fruit	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Raw Fruit		0	1
+Mandatory		Chocolate	WU-1041	0	1
+Recipe	SK-0019	Baked Veg	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Any Raw Veg		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0020	Steamed Veg	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Raw Veg		0	1
+Mandatory		Water		200	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0021	Boiled Veg	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Mandatory		Any Raw Veg		0	1
+Mandatory		Water		100	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0022	White Pizza	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Feta Cheese	WU-0567	0	1
+Mandatory		Cow Cheese		0	1
+Mandatory		Chopped Basil		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		Chopped Garlic		0	1
+Mandatory		Olive Oil	WU-0551	3	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0023	Jackal Jambalaya	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Chopepd Parsley		0	1
+Mandatory		Ground Paprika		0	1
+Mandatory		Chopped Oregano		0	1
+Mandatory		Chopped Thyme		0	1
+Mandatory		Any Oil		5	1
+Mandatory		Any Broth		200	1
+One or more	 A	Any Diced Meat		0	1
+One or more	 B	Rice		0	1
+One or more	 C	Sausage		0	1
+One or more	 D	Chopped Onion		0	1
+One or more	 E	Chopped Tomato		0	1
+One or more	 F	Chopped Garlic		0	1
+Recipe	SK-0024	Mythshire Enchanting Madness	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Open Helm		0	1
+Container		Cauldron		0	1
+Mandatory		Garlic Bread	WU-1023	0	1
+Mandatory		Moonshine	WU-1426	50	1
+One or more	 A	Minced Horse Meat		0	1
+One or more	 B	Chopped Garlic		0	1
+One or more	 C	Mashed Garlic		0	1
+One or more	 D	Steamed Garlic		0	1
+One or more	 E	Baked Garlic		0	1
+One or more	 F	Fried Garlic		0	1
+One or more	 G	Roasted Garlic		0	1
+One or more	 H	Boiled Garlic		0	1
+One or more	 I	Salt	WU-0575	0	1
+Recipe	SK-0025	shark fin soup	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Water		300	1
+Mandatory		Stock	WU-0728	100	1
+Mandatory		Ground Ginger		0	1
+Mandatory		Salt	WU-0575	0	1
+One or more	 A	Diced Seafood Meat		0	1
+One or more	 B	Chopped Garlic		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Any Ground Spice		0	1
+Optional		Croutons	WU-0537	0	1
+Recipe	SK-0026	chili	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Ground Cumin		0	1
+Mandatory		Ground Paprika		0	1
+Mandatory		Any Oil		5	1
+Mandatory		Stock	WU-0728	100	1
+One or more	 A	Minced Beef Meat		0	1
+One or more	 B	Chopped Onion		0	1
+One or more	 C	Chopped Tomato		0	1
+One or more	 D	Chopped Garlic		0	1
+Recipe	SK-0027	Fruity Meat	Cooking
+Container		Pottery Bowl		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Any Raw Meat		0	1
+Mandatory		Any Raw Fruit		0	1
+Mandatory		Olive Oil	WU-0551	10	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0028	candied nuts	Cooking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Sugar		0	1
+Mandatory		Any Raw Nut		0	1
+Recipe	SK-0029	pigs in a blanket	Cooking
+Container		Plate		0	1
+Container		Plate		0	1
+Mandatory		Bacon	WU-0518	0	1
+Mandatory		Sausage		0	1
+Recipe	SK-0030	tea and biscuits	Cooking
+Container		Plate		0	1
+Container		Plate		0	1
+Mandatory		Tea	WU-1118	0	1
+One of	 1	Biscuit		0	2
+Recipe	SK-0031	Chicken Marsala	Hot Food Cooking
+Cooker		Campfire		0	1
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Container		Sauce Pan		0	1
+Container		Frying Pan		0	1
+Mandatory		Flour	WU-0504	0	1
+Mandatory		Butter		0	2
+Mandatory		Salt	WU-0575	0	1
+Mandatory		Any Chopped Mushroom		0	1
+Mandatory		Olive Oil	WU-0551	2	1
+Mandatory		Red Wine	WU-1418	12	1
+Mandatory		Rosemary		0	1
+Mandatory		Parsley		0	1
+Mandatory		Raw Fowl Meat		0	2
+Recipe	SK-0032	rift tea	Beverages
+Container		Cauldron		0	1
+Active		Rift Wood		0	1
+Container		Cauldron		0	1
+Mandatory		Tea	WU-1118	0	1
+Mandatory		Rift Wood		0	1
+Recipe	SK-0033	wort with wheat	Beverages
+Cooker		Campfire		0	1
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+Mandatory		Hops		0	1
+One or more	 1	Wheat		0	1
+One or more	 1	Barley		0	1
+One or more	 1	Sugar		0	1
+Recipe	SK-0034	wort with wheat and apple	Beverages
+Cooker		Campfire		0	1
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+Mandatory		Hops		0	1
+Mandatory		Raw Green Apple		0	1
+One or more	 1	Wheat		0	1
+One or more	 1	Barley		0	1
+One or more	 1	Sugar		0	1
+Recipe	SK-0035	wort with rye	Beverages
+Cooker		Campfire		0	1
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+One or more	 1	Rye		0	1
+One or more	 1	Barley		0	1
+One or more	 1	Hops		0	1
+One or more	 1	Sugar		0	1
+Recipe	SK-0036	fermenting wheat beer	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Wort with wheat	SK-0033	0	1
+Recipe	SK-0037	fermenting wheat beer with apple	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Wort with wheat and apple	SK-0034	0	1
+Recipe	SK-0038	fermenting rye beer	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Wort with rye	SK-0035	0	1
+Recipe	SK-0039	fermenting specialty beer	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Specialty Wort	SK-0005	0	1
+Recipe	SK-0040	dunkleweizen	Beverages
+Container		Wine Barrel		0	1
+Active		Oakenwood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Wheat Beer	SK-0036	0	1
+Recipe	SK-0041	Wreck's hefeweizen	Beverages
+Container		Wine Barrel		0	1
+Active		Pinewood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Wheat Beer	SK-0036	0	1
+Recipe	SK-0042	witbier	Beverages
+Container		Wine Barrel		0	1
+Active		Birchwood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Wheat Beer	SK-0036	0	1
+Recipe	SK-0043	Ivan's strangebrau	Beverages
+Container		Wine Barrel		0	1
+Active		Willowwood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Rye Beer	SK-0038	0	1
+Recipe	SK-0044	amber ale	Beverages
+Container		Wine Barrel		0	1
+Active		Maplewood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Specialty Beer	SK-0039	0	1
+Recipe	SK-0045	scotch ale	Beverages
+Container		Wine Barrel		0	1
+Active		Chestnut wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Specialty Beer	SK-0039	0	1
+Recipe	SK-0046	cream ale	Beverages
+Container		Wine Barrel		0	1
+Active		Pinewood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Specialty Beer	SK-0039	0	1
+Recipe	SK-0047	irish red	Beverages
+Container		Wine Barrel		0	1
+Active		Cedarwood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Specialty Beer	SK-0039	0	1
+Recipe	SK-0048	oktoberfest	Beverages
+Container		Wine Barrel		0	1
+Active		Willowwood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Specialty Beer	SK-0039	0	1
+Recipe	SK-0049	schwartzbier	Beverages
+Container		Wine Barrel		0	1
+Active		Oakenwood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Specialty Beer	SK-0039	0	1
+Recipe	SK-0050	kolsch	Beverages
+Container		Wine Barrel		0	1
+Active		Walnut wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Specialty Beer	SK-0039	0	1
+Recipe	SK-0051	bock	Beverages
+Container		Wine Barrel		0	1
+Active		Firwood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Specialty Beer	SK-0039	0	1
+Recipe	SK-0052	Elfin's blonde ale	Beverages
+Container		Wine Barrel		0	1
+Active		Birchwood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Specialty Beer	SK-0039	0	1
+Recipe	SK-0053	wort with oat	Beverages
+Cooker		Campfire		0	1
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+One or more	 1	Oat		0	1
+One or more	 1	Barley		0	1
+One or more	 1	Hops		0	1
+One or more	 1	Sugar		0	1
+Recipe	SK-0054	fermenting oat beer	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Wort with oat	SK-0053	0	1
+Recipe	SK-0055	imperial stout	Beverages
+Container		Wine Barrel		0	1
+Active		Willowwood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Oat Beer	SK-0054	0	1
+Recipe	SK-0056	coffee stout	Beverages
+Container		Wine Barrel		0	1
+Active		Maplewood wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Oat Beer	SK-0054	0	1
+Recipe	SK-0057	roggenbier	Beverages
+Container		Wine Barrel		0	1
+Active		Wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Rye Beer	SK-0038	0	1
+Recipe	SK-0058	weisse	Beverages
+Container		Wine Barrel		0	1
+Active		Wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Wheat Beer	SK-0036	0	1
+Recipe	SK-0059	Karth's apple wheat	Beverages
+Container		Wine Barrel		0	1
+Active		Wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Wheat Beer with Apples		0	1
+Recipe	SK-0060	saison	Beverages
+Container		Wine Barrel		0	1
+Active		Wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Specialty Beer	SK-0039	0	1
+Recipe	SK-0061	oatmeal stout	Beverages
+Container		Wine Barrel		0	1
+Active		Wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Oat Beer	SK-0054	0	1
+Recipe	SK-0062	honey water with orange	Beverages
+Active		Raw Orange		0	1
+Target		Honey water	WU-0595	0	1
+Recipe	SK-0063	blue moon cocktail	Beverages
+Container		Pottery Jar		0	1
+Container		Pottery Bowl		0	1
+Tool		Spoon		0	1
+Container		Pottery Jar		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Blueberry Gin		60	1
+Mandatory		Vodka	WU-1423	15	1
+Mandatory		Lemon Juice	WU-0548	15	1
+Mandatory		Lavendar Flower		0	1
+One or more	 A	Raw Egg		0	1
+One or more	 B	Raw Blueberry		0	1
+Recipe	SK-0064	Excel’s disgusting glop	Hot Food Cooking
+Cooker		Campfire		0	1
+Cooker		Oven		0	1
+Container		Pottery Bowl		0	1
+Container		Cauldron		0	1
+Mandatory		Gelatine	WU-0727	30	1
+One or more	 A	Raw Egg		0	1
+One or more	 B	Fat		0	1
+One or more	 C	Eye		0	1
+One or more	 D	Gland		0	1
+One or more	 E	Any Cereal		0	1
+One or more	 F	Any Cheese		0	1
+One or more	 G	Any Mashed Veg		0	1
+One or more	 H	Minced Insect Meat		0	1
+One or more	 I	Chopped Mint		0	1
+Recipe	SK-0065	mushroom risotto	Hot Food Cooking
+Cooker		Campfire		0	1
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Water		75	1
+Mandatory		Cream		10	1
+One or more	 A	Chopped Mushroom	WU-0511	0	1
+One or more	 B	Chopped Onion		0	1
+One or more	 C	Chopped Garlic		0	1
+One or more	 D	Any Cereal		0	1
+One or more	 D	Rice		0	1
+One or more	 E	Any Cheese		0	1
+One of	 A	Butter		0	1
+One of	 B	Salt	WU-0575	0	1
+Optional		Any chopped herb		0	1
+Optional		Any ground spice		0	1
+Recipe	SK-0066	hero's roast	Hot Food Cooking
+Cooker		Campfire		0	1
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Dragon meat fillet		0	1
+Mandatory		Brandy	WU-1420	25	1
+Mandatory		Rift Beer		25	1
+Mandatory		Chopped Onion		0	1
+Optional		Any chopped herb		0	1
+Recipe	SK-0067	Kharlotta's honey beer braised short ribs	Hot Food Cooking
+Cooker		Campfire		0	1
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Container		Cauldron		0	1
+Mandatory		Stout	WU-1429	25	1
+Mandatory		Honey		25	1
+One or more	 1	Beef Meat		0	1
+One or more	 1	Chopped Garlic		0	1
+One or more	 1	Chopped Carrot		0	1
+One of	 1	Chopped Thyme		0	1
+One of	 1	Chopped Parsley		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0068	bundt cake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Sugar		0	1
+Mandatory		Raw Egg		0	1
+Mandatory		Icing	WU-0680	0	1
+Optional		Any Fruit		0	1
+Optional		Any Berry		0	1
+Optional		Any Nut		0	1
+Recipe	SK-0069	wort with pumpkin	Beverages
+Cooker		Campfire		0	1
+Cooker		Oven		0	1
+Container		Cauldron		0	1
+Mandatory		Water		400	1
+Mandatory		Hops		0	1
+Mandatory		Mashed Pumpkin		0	1
+Mandatory		Ground Nutmeg		0	1
+One or more	 1	Barley		0	1
+One or more	 1	Sugar		0	1
+Recipe	SK-0070	fermenting pumpkin beer	Beverages
+Container		Wine Barrel		0	1
+Active		Wood Scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Wort with pumpkin	SK-0069	0	1
+Recipe	SK-0071	pumpkin ale	Beverages
+Container		Wine Barrel		0	1
+Active		Wood scrap		0	1
+Container		Wine Barrel		0	1
+Mandatory		Fermenting Pumpkin Beer	SK-0070	0	1
+Recipe	SK-0072	taco meat	Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Mandatory		Ground Cumin		0	1
+Mandatory		Ground Paprika		0	1
+Mandatory		Water		10	1
+Mandatory		Any minced meat		0	1
+Optional		Chopped Oregano		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Chopped Garlic		0	1
+Optional		Chopped Onion		0	1
+Recipe	SK-0073	pumpkin bread	Baking
+Cooker		Campfire		0	1
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Dough	WU-0507	0	1
+Mandatory		Mashed Pumpkin		0	1
+Mandatory		Ground Nutmeg		0	1
+Optional		Sugar		0	1
+Recipe	SK-0074	spiked party punch	Beverages
+Container		Cauldron		0	1
+Mandatory		Moonshine	WU-1426	25	1
+One or more	 A	Any fruit		0	1
+One or more	 A	Any berry		0	1
+One or more	 B	Fruit Juice		400	1
+Optional		Pineapple	WU-0532	0	1
+Optional		Ground Ginger		0	1
+Optional		Chopped Mint		0	1
+Optional		Mint		0	1
+Optional		Snowball		0	1
+Optional		Brandy	WU-1420	25	1
+Optional		Gin	WU-1421	25	1
+Optional		Red Wine	WU-1418	25	1
+Optional		Rice Wine	WU-1419	25	1
+Optional		Rum	WU-1427	25	1
+Optional		Vodka	WU-1423	25	1
+Optional		Whisky	WU-1422	25	1
+Optional		White Wine	WU-1417	25	1
+Optional		Sugar		0	1
+Recipe	SK-0075	paprika chicken	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Mandatory		Ground Paprika		0	1
+One or more	 A	Raw Fawl Meat		0	1
+One or more	 B	Curry		0	1
+Optional		Sugar		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Chopped Garlic		0	1
+Recipe	SK-0076	cotton candy	Cooking
+Tool		Fork		0	1
+Container		Cauldron		0	1
+One or more	 A	Cotton Oil		20	1
+One or more	 B	Sugar		0	1
+Recipe	SK-0077	Mrzpzycko's tasty tuna casserole	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Roasting dish		0	1
+Mandatory		Cream		50	1
+Mandatory		Pasta		0	1
+One or more	 A	Any Chopped Mushroom		0	1
+One or more	 B	Any Raw Cheese		0	1
+One or more	 C	Raw Chopped Garlic		0	1
+One or more	 D	Raw Chopped Onion		0	1
+One or more	 E	Raw Fish Fillet		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0078	sour ceam	Dairy Food Making
+Tool		Spoon		0	1
+Container		Pottery Bowl		0	1
+Mandatory		Cream		900	1
+Mandatory		Lemon Juice	WU-0548	100	1
+Mandatory		Sugar		0	1
+Recipe	SK-0079	tortilla	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		Cornflour	WU-0505	0	1
+Mandatory		Salt	WU-0575	0	1
+Recipe	SK-0080	salsa	Cooking
+Container		Pottery Bowl		0	1
+Mandatory		Chopped Tomato		0	1
+Mandatory		Chopped Onion		0	1
+Mandatory		Chopped Parsley		0	1
+Mandatory		Ground Paprika		0	1
+Recipe	SK-0081	taco	Cooking
+Container		Plate		0	1
+Mandatory		Cornflour bread		0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Chopped Lettuce		0	1
+One or more	 1	Baked Veg	SK-0019	0	1
+One or more	 1	Taco Meat	SK-0072	0	1
+Optional		Chopped Tomato		0	1
+Optional		Chopped Onion		0	1
+Optional		Sour Cream		0	1
+Optional		Salsa	SK-0080	0	1
+Recipe	SK-0082	burrito	Cooking
+Container		Plate		0	1
+Mandatory		Cornflour bread		0	1
+Mandatory		Any Cheese		0	1
+Mandatory		Chopped Lettuce		0	1
+Mandatory		Cooked Rice	WU-0773	0	1
+Mandatory		Baked Beans	SK-0016	0	1
+One or more	 A	Baked Veg	SK-0019	0	1
+One or more	 B	Taco Meat	SK-0072	0	1
+Optional		Chopped Tomato		0	1
+Optional		Chopped Onion		0	1
+Optional		Sour Cream		0	1
+Optional		Salsa	SK-0080	0	1
+Recipe	SK-0083	loaded baked potato	Cooking
+Container		Plate		0	1
+Mandatory		Baked Potato		0	1
+Mandatory		Sour Cream		30	1
+Mandatory		Any Cheese		0	1
+Mandatory		Cooked Bacon	WU-0720	0	1
+One or more	 1	Chopped Onion		0	1
+Optional		Ground Paprika		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0084	Vindale's spiced chocolate rum cake	Baking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Container		Cake Tin		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Mayonnaise	WU-0677	10	1
+Mandatory		Rum	WU-1427	0	1
+Mandatory		Chocolate	WU-1041	0	1
+Mandatory		Red Wine	WU-1418	10	1
+Mandatory		Cherry Juice	WU-0561	10	1
+One or more	 A	Ground Cumin		0	1
+One or more	 B	Ground Paprika		0	1
+One or more	 C	Coconut	WU-0533	0	1
+One or more	 D	Strawberries		0	1
+Optional		Walnut		0	1
+Optional		Candied Nut		0	1
+Optional		Sugar		0	1
+Optional		Cinnamon	SK-0014	0	1
+Optional		Chopped Garlic		0	1
+Recipe	SK-0085	drunken haggis	Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Container		Cake Tin		0	1
+Mandatory		Raw Haggis		0	1
+Mandatory		Cake Mix	WU-0610	0	1
+Mandatory		Chocolate nut spread	WU-0538	0	1
+Mandatory		Gelatine	WU-0727	25	1
+One or more	 A	Moonshine	WU-1426	25	1
+One or more	 B	Whisky	WU-1422	25	1
+One or more	 C	Vodka	WU-1423	25	1
+One or more	 D	Brandy	WU-1420	25	1
+One or more	 E	Gin	WU-1421	25	1
+One or more	 F	Rum	WU-1427	25	1
+One of	 1	Any Scone		0	1
+Optional		Any Fruit		0	1
+Optional		Any Chopped Herb		0	1
+Recipe	SK-0086	Naeah's dragon scones	Baking
+Container		Plate		0	1
+Mandatory		Minced Dragon Meat		0	1
+Mandatory		Honey		25	1
+Mandatory		Chocolate nut spread	WU-0538	0	1
+One of	 1	plain scone	WU-0819	0	1
+One of	 1	english tea Scone	WU-0814	0	1
+One of	 1	jam and cream Scone	WU-0815	0	1
+One of	 1	cheese scone	WU-0816	0	1
+One of	 1	fruit scone	WU-0817	0	1
+One of	 1	jam scone	WU-0818	0	1
+Recipe	SK-0087	tropical salmon	Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Roasting Dish		0	1
+Mandatory		Any Milk		20	1
+Mandatory		Coconut	WU-0533	0	1
+Mandatory		Pineapple	WU-0532	0	1
+One or more	 A	Salmon fish fillet		0	1
+One or more	 B	Rose Flower		0	1
+One or more	 C	Rice		0	1
+Any		Raw any fruit		0	1
+Any		Raw any berry		0	1
+Optional		Any Ground Spice		0	1
+Optional		Any Chopped Herb		0	1
+Optional		Oleander		0	1
+Optional		Camellia		0	1
+Optional		Lavender Flower		0	1
+Recipe	SK-0088	cthulhu surprise	Cooking
+Cooker		Oven		0	1
+Cooker		Forge		0	1
+Mandatory		wurmfish		0	1
+Mandatory		raw bacon		0	1
+Mandatory		any cheese		0	1
+Mandatory		any sausage		0	1
+One or more	 1	octopus		0	1
+Any		any chopped herb		0	1
+Any		any ground spice		0	1
+Optional		salt	WU-0575	0	1
+Optional		any mushroom		0	1
+Recipe	SK-0089	Bluebunny's mountain man breakfast	Hot Food Cooking
+Cooker		Oven		0	1
+Cooker		Campfire		0	1
+Container		Baking Stone		0	1
+Mandatory		batter	WU-0611	0	1
+Mandatory		butter		0	1
+Mandatory		any fruit		0	1
+One or more	 A	Any Chopped Veg		0	1
+One or more	 B	Any Chopped Herb		0	1
+One or more	 C	Diced Port		0	1
+One or more	 C	Diced Fowl		0	1
+One or more	 C	Diced Beef		0	1
+One or more	 D	Raw Egg		0	1
+Optional		Maple Syrup	WU-0705	20	1
+Optional		Jam		0	1
+Optional		Any Nut		0	1
+Optional		Any Berry		0	1
+Optional		Slice of Bread		0	1
+Optional		Any Mushroom		0	1
+Optional		Any Cheese		0	1
+Optional		Any Ground Spice		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0090	sweet and sour pheasant with fried rice	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Frying Pan		0	1
+Mandatory		Fowl meat fillet		0	1
+Mandatory		Pineapple	WU-0532	0	1
+Mandatory		Sugar		0	1
+Mandatory		Rice		0	1
+Mandatory		Olive Oil	WU-0551	10	1
+One or more	 A	Chopped Onion		0	1
+One or more	 B	Chopped Tomato		0	1
+One or more	 C	Coconut	WU-0533	0	1
+One or more	 D	Ground Paprika		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0091	pineapple cake	Baking
+Cooker		Oven		0	1
+Container		Cake Tin		0	1
+Mandatory		butter		0	1
+Mandatory		pineapple	WU-0532	0	1
+Mandatory		sugar		0	1
+Mandatory		flour	WU-0504	0	1
+Mandatory		olive oil	WU-0551	10	1
+Mandatory		any milk		10	1
+Mandatory		honey		10	1
+One or more	 1	Ground Nutmeg		0	1
+One or more	 1	Raw Egg		0	1
+One or more	 1	Any Fruit		0	1
+One or more	 1	Any Nut		0	1
+Optional		Salt	WU-0575	0	1
+Recipe	SK-0092	apple donut with brandy	Baking
+Cooker		Oven		0	1
+Container		Sauce Pan		0	1
+Mandatory		biscuit mix	WU-0609	0	1
+Mandatory		cinnamon	SK-0014	0	1
+Mandatory		brandy	WU-1420	10	1
+Mandatory		any oil		20	1
+One or more	 1	Raw Green Apple		0	1
+Recipe	SK-0093	henny penny	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Pottery Bowl		0	1
+Mandatory		diced Fowl		0	1
+Mandatory		cheese		0	1
+Mandatory		breadcrumbs	WU-0574	0	1
+Mandatory		clotted cream		33	1
+One or more	 A	Pea		0	1
+One or more	 B	Chopped Corn		0	1
+One or more	 C	Chopped Carrot		0	1
+Optional		Salt	WU-0575	0	1
+Optional		Chopped Garlic		0	1
+Optional		Chopped Parsley		0	1
+Optional		Chopped Onion		0	1
+Optional		Chopped Pumpkin		0	1
+Optional		Chopped Potato		0	1
+Recipe	SK-0094	brunch stack	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Roasting Dish		0	1
+Mandatory		biscuit		0	1
+Mandatory		raw egg		0	1
+Mandatory		fried potato		0	1
+Mandatory		gravy	WU-0826	10	1
+One or more	 1	raw any meat		0	1
+One or more	 1	sausage		0	1
+One or more	 1	chopped any veg		0	1
+Optional		toast	WU-0772	0	1
+Optional		salt	WU-0575	0	1
+Optional		ground any spice		0	1
+Recipe	SK-0095	Takah's iced shake up	Beverages
+Tool		Spoon		0	1
+Container		Cauldron		0	1
+Mandatory		snowball		0	1
+Mandatory		fruit juice		50	1
+Mandatory		sugar		0	1
+Mandatory		water		50	1
+Mandatory		salt	WU-0575	0	1
+One or more	 1	any fruit		0	1
+One or more	 1	any berry		0	1
+Optional		ground any spice		0	1
+Optional		chopped any herb		0	1
+Optional		cinnamon	SK-0014	0	1
+Recipe	SK-0096	Pandacoffee's brownie cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Mandatory		cocoa	WU-0545	0	1
+Mandatory		raw egg		0	1
+Mandatory		flour	WU-0504	0	1
+Mandatory		cornflour	WU-0505	0	1
+Mandatory		butter		0	1
+Mandatory		sugar		0	1
+Mandatory		chocolate icing	WU-0682	0	1
+Recipe	SK-0097	DoR's harvest cider	Beverages
+Recipe	SK-0098	fermenting DoR's harvest cider	Beverages
+Recipe	SK-0099	berry cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Recipe	SK-0100	pineapple cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Recipe	SK-0101	coconut cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Recipe	SK-0102	pumpkin spice cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Recipe	SK-0103	festival apple pie	Baking
+Recipe	SK-0104	sweet bread	Baking
+Recipe	SK-0105	double chocolate s'mores cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Recipe	SK-0106	maple walnut cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Recipe	SK-0107	Lolabelle's oatmeal raisin cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Recipe	SK-0108	chocomint cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Recipe	SK-0109	danish rum cookie	Baking
+Cooker		Oven		0	1
+Container		Baking Stone		0	1
+Recipe	SK-0110	Juliuscaesar's ribeye steak	Hot Food Cooking
+Recipe	SK-0111	tipsy meat pie	Hot Food Cooking
+Cooker		Oven		0	1
+Container		Pie Dish		0	1
+Mandatory		pastry	WU-0605	0	1
+Mandatory		any meat, raw, diced		0	1
+Mandatory		any nut, raw		0	1
+Mandatory		chopped potato		0	1
+Mandatory		chopped onion		0	1
+Mandatory		chopped pea (not peas)		0	1
+Mandatory		chopped basil		0	1
+Mandatory		chopped oregano		0	1
+Mandatory		chopped fennel seed		0	1
+One of	 A	beer	WU-1433	25	1
+One of	 B	brandy	WU-1420	25	1
+One of	 C	cider	WU-1413	25	1
+One of	 D	gin	WU-1421	25	1
+One of	 E	mead	WU-1412	25	1
+One of	 F	moonshine	WU-1426	25	1
+One of	 G	red wine	WU-1418	25	1
+One of	 H	rice wine	WU-1419	25	1
+One of	 I	whisky	WU-1422	25	1
+One of	 J	white wine	WU-1417	25	1
+One of	 K	vodka	WU-1423	25	1
+Recipe	SK-0112	unfermented bourbon	Beverages
+Recipe	SK-0113	fementing bourbon	Beverages
+Recipe	SK-0114	undistilled bourbon	Beverages
+Recipe	SK-0115	bourbon	Beverages
+Recipe	SK-0116	fire whisky	Beverages

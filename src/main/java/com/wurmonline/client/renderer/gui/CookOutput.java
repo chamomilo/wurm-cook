@@ -1,10 +1,12 @@
 package com.wurmonline.client.renderer.gui;
 
 import com.wurmonline.client.game.inventory.InventoryMetaItem;
+import com.wurmonline.client.game.inventory.InventoryMetaListener;
+import com.wurmonline.client.game.inventory.InventoryMetaWindowView;
 import java.util.*;
 
-/** One routing decision per actual item, with at most one retry to the player. */
-final class CookOutput {
+/** One routing decision per actual item. Failed deliveries never resend the result. */
+final class CookOutput implements InventoryMetaListener {
     interface Transport { void move(long destination, long id); }
     static final long TIMEOUT=5000;
     private final Transport wire;
@@ -13,6 +15,7 @@ final class CookOutput {
     String status="";
     boolean armed;
     private final Map<Long,Pending> pending=new LinkedHashMap<>();
+    private final Map<Long,FullOutput> fullOutputs=new HashMap<>();
     private final Map<Long,Sample> previous=new HashMap<>();
     private final Map<Long,Long> consumed=new HashMap<>();
     private final Map<Long,Sample> candidates=new HashMap<>();
@@ -26,49 +29,103 @@ final class CookOutput {
         status="";
     }
     CookPair pair;
+    private final List<InventoryMetaWindowView> watched=new ArrayList<>();
+    boolean changed;
+    // Acknowledge inventory changes on the next HUD frame, never send a new
+    // action inside the client's callback while its tree is still changing.
+    @Override public void addInventoryItem(InventoryMetaItem item) {changed=true;}
+    @Override public void removeInventoryItem(InventoryMetaItem item) {changed=true;}
+    @Override public void updateInventoryItem(InventoryMetaItem item) {changed=true;}
+    @Override public void addFakeInventoryItem(long id) {}
+    @Override public void removeFakeInventoryItem(long id) {}
+    private void finishPair() {
+        for (InventoryMetaWindowView view:watched) view.removeItemListener(this);
+        watched.clear();
+        pair=null;
+        changed=false;
+    }
     private long deliveredUntil;
     private long deliveredTo;
     private short deliveredRecipe;
+    private String lastError="";
+    private short failedRecipe;
+    private long errorUntil;
+    String failure(Recipe recipe) {
+        return recipe!=null && failedRecipe==recipe.getRecipeId() && CookPanel.now()<errorUntil?lastError:"";
+    }
     boolean delivered(Recipe recipe) {
         return recipe!=null && deliveredRecipe==recipe.getRecipeId() && deliveredTo==destination && CookPanel.now()<deliveredUntil;
     }
     boolean busy() { return pair!=null || !pending.isEmpty(); }
+    boolean full(long owner) { return fullOutputs.containsKey(owner); }
 
-    void startPair(CookTargets t,CookRecipes recipes,CookContents live,long active,boolean distribute,long now,
+    // The client has no reliable free-volume value for bulk storage. Keep the
+    // refusal with this destination until its contents shrink or a late move lands.
+    private static final class FullOutput {
+        final long target,result;
+        int slots;
+        long grams,units;
+        FullOutput(CookTargets t,long target,long result) {
+            this.target=target;
+            this.result=result;
+            update(t);
+        }
+        boolean update(CookTargets t) {
+            CookTargets.Node node=t.nodes.get(target);
+            if (node==null || node.closed || node.playerInventory && !t.mainAvailable) return false;
+            if (Objects.equals(t.parents.get(result),target)) return true;
+            int count=t.inventory(target).size();
+            long weight=0,amount=0;
+            for (InventoryMetaItem item:t.inventory(target)) {
+                weight+=CookJug.grams(item);
+                if (node.bin!=CookRules.Bin.OTHER) amount+=Math.max(1,CookBulk.count(item));
+            }
+            boolean freed=weight<grams || amount<units || node.bin==CookRules.Bin.OTHER && count<slots;
+            boolean arrived=node.bin!=CookRules.Bin.OTHER && (amount>units || weight>grams)
+                    && t.mainAvailable && !t.items.containsKey(result);
+            slots=count;
+            grams=weight;
+            units=amount;
+            return freed || arrived;
+        }
+    }
+
+    void startPair(CookTargets t,CookRecipes recipes,CookContents live,long active,CookDistribution distribution,long now,
                    java.util.function.BiConsumer<Long,Long> cook) {
-        if (busy()) return;
+        if (busy() || full(live.vessel)) return;
         arm(false,t);
         deliveredUntil=0;
-        pair=new CookPair(t,recipes,live,active,distribute,cook);
+        errorUntil=0;
+        pair=new CookPair(t,recipes,live,active,distribution,cook);
+        watched.addAll(t.liveViews);
+        for (InventoryMetaWindowView view:watched) view.addItemListener(this);
         observePair(t,now);
     }
 
     void observePair(CookTargets t,long now) {
-        if (pair!=null && pair.advance(t,wire,now)) {
+        changed=false;
+        fullOutputs.values().removeIf(block->block.update(t));
+        if (pair==null) return;
+        if (pair.advance(t,wire,now)) {
             deliveredRecipe=pair.recipe.getRecipeId();
             deliveredTo=pair.destination();
             deliveredUntil=now+4000;
-            pair=null;
-        }
-    }
-
-    void resolvePair(CookPair expected,CookTargets t,long owner,boolean distribute,long now) {
-        if (expected!=pair || pair==null || !pair.failed()) return;
-        long result=pair.result;
-        observePair(t,now);
-        if (pair!=expected || !pair.failed() || result!=pair.result) return;
-        if (pair.result!=0 && t.items.containsKey(pair.result)) {
-            pair.retry(t,wire,owner,distribute,now);
-            observePair(t,now);
-        } else {
+            finishPair();
+        } else if (pair.failed()) {
+            if (pair.result!=0 && "Output full".equals(pair.error)) {
+                fullOutputs.put(pair.destination(),new FullOutput(t,pair.deliveryTarget(),pair.result));
+            } else {
+                lastError=pair.error;
+                failedRecipe=pair.recipe.getRecipeId();
+                errorUntil=now+4000;
+            }
             pair.keepWithdrawals(t);
-            pair=null;
+            finishPair();
         }
     }
 
     static final class Pending {
-        final long source,inventory;
-        long to, deadline;
+        final long source,inventory,to,deadline;
         Pending(long source,long to,long inventory,long now) {
             this.source=source;
             this.to=to;
@@ -102,6 +159,7 @@ final class CookOutput {
     }
 
     void route(CookTargets targets,long id,long now) {
+        if (full(destination)) { status="Output full";return; }
         InventoryMetaItem item=targets.items.get(id);
         if (item==null || id<=0 || id==destination || targets.nodes.containsKey(id)) {
             status="Drop a finished item";
@@ -122,35 +180,24 @@ final class CookOutput {
         pending.put(id,new Pending(source,to,inventory,now));
     }
 
-    void check(Map<Long,Long> parents,long now) {
+    void check(CookTargets t,long now) {
         Iterator<Map.Entry<Long,Pending>> it=pending.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<Long,Pending> entry=it.next();
             long id=entry.getKey();
             Pending p=entry.getValue();
-            Long at=parents.get(id);
-            if (at!=null && at==p.to) {
-                it.remove();
-            } else if (at!=null && at!=p.source) {
-                // A manual move or another server action supersedes the request.
+            Long at=t.parents.get(id);
+            if (at!=null && at!=p.source || at==null && t.nodes.containsKey(p.source) && t.mainAvailable) {
                 it.remove();
             } else if (now>=p.deadline) {
-                if (at==null) {
-                    // Items can disappear from the visible tree when accepted by a closed bin.
-                    status="Check destination";
-                    it.remove();
-                } else if (p.to==p.inventory) {
-                    status="Inventory refused";
-                    it.remove();
-                } else {
-                    status="Fallback → Inventory";
-                    if (p.source==p.inventory) it.remove();
-                    else {
-                        p.to=p.inventory;
-                        p.deadline=now+TIMEOUT;
-                        wire.move(p.inventory,id);
-                    }
+                if (at==null) status="Check destination";
+                else if (p.to==p.inventory) status="Inventory refused";
+                else if (!t.nodes.containsKey(p.to)) status="Out of reach";
+                else {
+                    status="Output full";
+                    fullOutputs.put(p.to,new FullOutput(t,p.to,id));
                 }
+                it.remove();
             }
         }
     }
@@ -185,9 +232,9 @@ final class CookOutput {
         }
         Set<Short> ingredients=new HashSet<>(), vessels=new HashSet<>();
         List<CookIngredientFilter> filters=new ArrayList<>();
-        List<CookMeat> meats=new ArrayList<>();
+        List<CookCut> cuts=new ArrayList<>();
         for (CookRecipes.Line line : recipes.currentLines) {
-            if (line.meat!=null) meats.add(line.meat);
+            if (line.cut!=null) cuts.add(line.cut);
             else if (line.filter!=null) filters.add(line.filter);
             else if (line.zone==CookRecipes.Zone.INGREDIENT) ingredients.add(line.icon);
             if (line.zone==CookRecipes.Zone.CONTAINER) vessels.add(line.icon);
@@ -196,7 +243,7 @@ final class CookOutput {
         for (Map.Entry<Long,Sample> before : previous.entrySet()) {
             Sample s=before.getValue();
             if (!ingredients.contains(s.icon) && filters.stream().noneMatch(f->f.matches(s.name)) &&
-                    meats.stream().noneMatch(m->m.matches(s.icon,s.name,s.material,s.aux))) continue;
+                    cuts.stream().noneMatch(m->m.matches(s.icon,s.name,s.material,s.aux))) continue;
             InventoryMetaItem item=t.items.get(before.getKey());
             if (item==null || item.getWeight()<s.weight || item.getType()!=s.icon || !s.name.equals(item.getBaseName()))
                 consumed.put(s.parent,now+2000);

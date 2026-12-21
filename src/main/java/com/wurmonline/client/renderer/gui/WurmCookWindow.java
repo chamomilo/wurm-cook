@@ -107,8 +107,8 @@ public final class WurmCookWindow extends FlexComponent {
     public static void pending(HeadsUpDisplay owner) {
         RecipeListWindow book=owner.getRecipeListWindow();
         if (book==null || !(book.getComponent() instanceof WurmCookWindow)) return;
-        CookPanel panel=((WurmCookWindow)book.getComponent()).panel;
-        if (panel.output.busy()) panel.poll(false);
+        WurmCookWindow body=(WurmCookWindow)book.getComponent();
+        body.panel.tick(owner.isComponentEnabled(book),body.remastered,CookPanel.now());
     }
 
     @Override public void pick(PickData data,int px,int py) { panel.pick(data,px,py); }

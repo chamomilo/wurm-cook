@@ -5,10 +5,35 @@ import java.awt.image.BufferedImage;
 import java.io.*;
 import java.util.*;
 import javax.imageio.ImageIO;
+import com.wurmonline.client.resources.textures.ImageTexture;
+import com.wurmonline.client.resources.textures.Texture;
 import org.chamomilo.wurm.ui.v1.*;
 
 /** Offline rasterization of the production layout and assets; never a separate mockup. */
-final class CookSnapshotPaint extends CookPaint implements UiCanvas {
+public final class CookSnapshotPaint extends CookPaint implements UiCanvas {
+    private static final Map<Texture,BufferedImage> uploaded=new IdentityHashMap<>();
+    public static ImageTexture upload(BufferedImage image) {
+        ImageTexture texture=new ImageTexture(uploaded.size()+1,null);
+        texture.setNeedReinit(true); // deferred upload, just like the off-GL client path
+        uploaded.put(texture,image);
+        return texture;
+    }
+    final Map<Integer,Texture> recipeIcons=new HashMap<>();
+    @Override void recipeIcon(Recipe recipe,int x,int y,int side) {
+        if(CookArt.paint(this,recipe.getName(),x,y,side))return;
+        Texture icon=((CookHighResPaint)body.painter).recipeTexture(recipe,side);
+        recipeIcons.put(side,icon);
+        drawUploaded(icon,x,y,side);
+    }
+    @Override void icon(short id,String name,int x,int y,int side) {
+        if(!CookArt.paint(this,name,x,y,side))
+            drawUploaded(((CookHighResPaint)body.painter).catalogTexture((short)-1,id,name,side),x,y,side);
+    }
+    private void drawUploaded(Texture texture,int x,int y,int side) {
+        BufferedImage image=uploaded.get(texture);
+        if(image!=null)g.drawImage(image,x,y,side,side,null);
+        else icon((short)0,x,y,side);
+    }
     final BufferedImage output;
     private final Graphics2D g;
     private final Map<String,BufferedImage> images=new HashMap<>();

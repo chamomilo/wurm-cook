@@ -9,7 +9,16 @@ public final class WindowProbe {
     public static void main(String[] args) throws Throwable {
         ClassPool pool = new ClassPool(true);
         String gui = "com.wurmonline.client.renderer.gui.";
+        try (java.io.InputStream in=java.nio.file.Files.newInputStream(java.nio.file.Paths.get("inventory.class"))) {
+            pool.makeClass(in);
+        }
+        try (java.io.InputStream in=java.nio.file.Files.newInputStream(java.nio.file.Paths.get("connection.class"))) {
+            pool.makeClass(in);
+        }
         CtClass fonts = pool.get(gui + "text.TextFont");
+        // Keep Remastered's real catalogue and raster selection. Replace only the GL upload.
+        pool.get("com.wurmonline.client.resources.textures.ImageTextureLoader").getDeclaredMethod("loadNowrapNearestTexture")
+                .setBody("{return "+gui+"CookSnapshotPaint.upload($1);}");
         fonts.getClassInitializer().setBody("{}");
         for (CtMethod m : fonts.getDeclaredMethods()) {
             if (Modifier.isAbstract(m.getModifiers())) {
@@ -64,7 +73,32 @@ public final class WindowProbe {
         if (world.getClassInitializer()!=null) world.getClassInitializer().setBody("{}");
         world.getDeclaredConstructors()[0].setBody("{this.inventoryManager=new com.wurmonline.client.game.inventory.InventoryMetaWindowManager();}");
         CtClass connection=pool.get("com.wurmonline.client.comm.SimpleServerConnectionClass");
-        connection.getDeclaredConstructors()[0].setBody("{}");
+        connection.getDeclaredConstructors()[0].setBody("{this.serverConnectionListener=$1;}");
+        connection.getDeclaredMethod("isLoggedIn").setBody("{return this.serverConnectionListener!=null;}");
+        // Keep both the loader's manual-open hooks and Wurm's actual action
+        // encoding. Replace only the socket, so an invalid source fails the test.
+        for (String name:new String[]{"sendAction","sendSingleAction"})
+            connection.getDeclaredMethod(name).instrument(new javassist.expr.ExprEditor() {
+                @Override public void edit(javassist.expr.MethodCall call) throws javassist.CannotCompileException {
+                    if (call.getMethodName().equals("getBuffer")) call.replace("{$_="+gui+"CookScanProbe.wire;}");
+                    else if (call.getMethodName().equals("reallySend")) call.replace("{"+gui+"CookScanProbe.sent();}");
+                }
+            });
+        connection.getDeclaredMethod("sendInventoryWindowClosed").setBody("{"+gui+"CookScanProbe.closed.add(Long.valueOf($1));}");
+        connection.getDeclaredMethod("sendOpenInventory").setBody("{"+gui+"CookScan.expanding(this,$1,$2);"
+                +gui+"CookScanProbe.expanded($1,$2);}");
+        hud.getDeclaredMethod("addInventoryWindow").setBody("{if(!"+gui+"CookScan.opened(this,$1))"
+                +gui+"CookScanProbe.shown.add(Long.valueOf($1.getWindowId()));}");
+        hud.getDeclaredMethod("removeInventoryWindow").setBody("{}");
+        world.getDeclaredMethod("getPlayerPosX").setBody("{return "+gui+"CookScanProbe.x;}");
+        world.getDeclaredMethod("getPlayerPosY").setBody("{return 0f;}");
+        world.getDeclaredMethod("getPlayerPosH").setBody("{return 0f;}");
+        world.getDeclaredMethod("getPlayerLayer").setBody("{return "+gui+"CookScanProbe.layer;}");
+        String cell="com.wurmonline.client.renderer.cell.";
+        pool.get(cell+"CellRenderable").getDeclaredConstructors()[0].setBody("{}");
+        pool.get(cell+"StaticModelRenderable").getDeclaredConstructors()[0].setBody("{super();this.x=$2;this.y=$4;}");
+        pool.get(cell+"GroundItemCellRenderable").getDeclaredConstructors()[0].setBody(
+                "{super($1.getModelName(),$1.getX(),$1.getH(),$1.getY(),0f,$1.getLayer(),1f);this.item=$1;}");
         connection.getDeclaredMethod("sendBmlResponse").setBody("{"+gui+"CookLayoutProbe.captureAnswer($1,$2);}");
         world.getDeclaredMethod("getServerConnection").setBody("{return "+gui+"CookLayoutProbe.server;}");
         hud.getDeclaredConstructors()[0].setBody("{this.width=1920;this.height=1080;this.xmlParser=new com.wurmonline.client.bml.XMLParser();this.components=new java.util.ArrayList();this.dropdownPopups=new java.util.ArrayList();this.world=new com.wurmonline.client.game.World(null);}");
@@ -79,6 +113,14 @@ public final class WindowProbe {
                 +"for(java.util.Iterator it=this.recipeItemList.iterator();it.hasNext();){com.wurmonline.client.renderer.gui.RecipeListItem row=(com.wurmonline.client.renderer.gui.RecipeListItem)it.next();if(row.getRecipeId()==$1)row.setIsFavourite($2);}}" );
         pool.get(gui+"CookTargets").getDeclaredMethod("refresh").insertAfter(
                 "{"+gui+"CookFeatureProbe.addOven(this);}");
-        new Loader(pool).run(gui+"CookLayoutProbe", args);
+        // Rendering can now dispatch as well as ticking. Use the same simulated
+        // time in a frame and the corresponding tick, independent of CPU speed.
+        pool.get(gui+"CookPanel").getDeclaredMethod("now").insertBefore(
+                "{if("+gui+"CookScanProbe.clock>0)return "+gui+"CookScanProbe.clock;}");
+        pool.get(gui+"CookPanel").getDeclaredMethod("tick").insertBefore(
+                "{if("+gui+"CookScanProbe.clock>0)"+gui+"CookScanProbe.clock=$3;}");
+        Loader loader=new Loader(pool);
+        loader.run(gui+"CookLayoutProbe", args);
+        loader.run(gui+"CookScanProbe", args);
     }
 }

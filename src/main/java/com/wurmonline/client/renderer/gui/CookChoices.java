@@ -56,7 +56,8 @@ final class CookChoices {
 
     static String sourceName(CookTargets.Node source) {
         if (source.playerInventory) return "";
-        if (source.bin!=CookRules.Bin.FSB && source.bin!=CookRules.Bin.BSB) return source.name;
+        if (source.bin!=CookRules.Bin.FSB && source.bin!=CookRules.Bin.BSB)
+            return CookTargets.blank(source.alias)?source.name:source.alias;
         String title=source.name.replaceFirst("(?i)^(?:food|bulk) storage (?:bin|shelf)\\s*[-:·]?\\s*","")
                 .replaceFirst("(?i)\\s*[-:·]?\\s*(?:food|bulk) storage (?:bin|shelf)$","").trim();
         return title.isEmpty()?source.bin.name():"\""+title+"\" "+source.bin.name();
@@ -85,18 +86,26 @@ final class CookChoices {
 
     // A direct selection never authorizes switching to a different ingredient.
     private static final class Supply {
-        final long parent;
+        final long parent,manualId;
         final boolean automatic;
         Option chosen;
-        Supply(long parent,boolean automatic,Option chosen) {
+        Supply(long parent,Option chosen) {
             this.parent=parent;
-            this.automatic=automatic;
+            automatic=chosen==null;
+            manualId=automatic?0:chosen.id;
             this.chosen=chosen;
         }
     }
     private final Map<String,Supply> supplies=new HashMap<>();
     void chooseSupply(String slot,long parent,Option item) {
-        supplies.put(slot,new Supply(parent,item==null,item));
+        supplies.put(slot,new Supply(parent,item));
+    }
+    boolean hasAutoPick(String slot) {
+        Supply choice=supplies.get(slot);
+        return choice!=null && choice.automatic;
+    }
+    void repick() {
+        for (Supply choice:supplies.values()) if (choice.automatic) choice.chosen=null;
     }
     boolean automatic(String slot,long parent) {
         Supply choice=supplies.get(slot);
@@ -121,16 +130,18 @@ final class CookChoices {
     Option ingredient(String slot,List<Option> rows,CookTargets targets) {
         Supply source=supplies.get(slot);
         if (source==null) return rows.isEmpty()?null:rows.get(0);
-        if (!source.automatic && source.chosen==null) return null;
         Option previous=source.chosen,best=null;
         for (Option o:rows) {
             if (!Objects.equals(targets.parents.get(o.id),source.parent)) continue;
-            if (previous!=null && o.id==previous.id && (!source.automatic || o.weight>=previous.weight))
+            if (!source.automatic) {
+                if (o.id==source.manualId) return source.chosen=o;
+                continue;
+            }
+            if (previous!=null && o.id==previous.id && o.weight>=previous.weight)
                 return source.chosen=o;
-            if (source.automatic && (best==null || o.quality>best.quality)) best=o;
+            if (best==null || o.quality>best.quality) best=o;
         }
-        // Keep a cleared selection distinct from a slot the player has never touched.
-        if (best==null) supplies.put(slot,new Supply(0,false,null));
+        // A temporarily unloaded source can return. Only its exact manual ID may be restored.
         return source.chosen=best;
     }
 
@@ -158,8 +169,9 @@ final class CookChoices {
                         source!=null && source.bin==CookRules.Bin.OTHER && !t.nodes.containsKey(item.getId());
                 if (source!=null) rows.add(new Option(item,sourceName(source),wear));
             }
-            rows.sort(Comparator.comparingInt((Option o)->(l.zone==CookRecipes.Zone.CONTAINER && !t.carried(o.id)) ||
-                    (l.zone==CookRecipes.Zone.TOOL && CookPreparations.menuKnife(t.items.get(o.id)))?1:0)
+            rows.sort(Comparator.comparingInt((Option o)->l.zone==CookRecipes.Zone.TOOL && l.icon==755 &&
+                    CookPreparations.butcheringKnife(t.items.get(o.id))?-1:
+                    l.zone==CookRecipes.Zone.CONTAINER && !t.carried(o.id)?1:0)
                     .thenComparingDouble(o->-o.quality).thenComparingLong(o->o.id));
             return rows;
         });
@@ -175,26 +187,31 @@ final class CookChoices {
     static void open(HeadsUpDisplay hud,String key,List<Option> rows,Option active,String main,
                      int x,int y,int w,int h,int fontSize,LongConsumer onPick) {
         if (rows.isEmpty()) return;
-        int pixels=fontSize<15?14:fontSize>16?18:16;
         String[] labels=new String[rows.size()];
-        int width=w,initial=0;
+        int initial=0;
         for (int i=0;i<rows.size();i++) {
             labels[i]=rows.get(i).label(main);
-            for (boolean bold:new boolean[]{false,true})
-                width=Math.max(width,ChamomiloUiV1Fonts.caption(pixels,bold,UiDensity.LOW).getWidth(labels[i])+54);
             if (rows.get(i)==active) initial=i;
         }
+        openLabels(hud,key,labels,initial,x,y,w,h,fontSize,i->onPick.accept(rows.get(i).id));
+    }
+
+    static void openLabels(HeadsUpDisplay hud,String key,String[] labels,int initial,
+                           int x,int y,int w,int h,int fontSize,java.util.function.IntConsumer onPick) {
+        int pixels=fontSize<15?14:fontSize>16?18:16;
+        int width=w;
+        for(String label:labels)for(boolean bold:new boolean[]{false,true})
+            width=Math.max(width,ChamomiloUiV1Fonts.caption(pixels,bold,UiDensity.LOW).getWidth(label)+54);
         width=Math.min(hud.getWidth(),width);
         int left=Math.max(0,Math.min(x+w-width,hud.getWidth()-width));
         ChamomiloUiV1DropDown field=new ChamomiloUiV1DropDown(key,width,labels,i->{
-            Option picked=rows.get(i);
-            if (picked!=active) onPick.accept(picked.id);
+            if (i!=initial) onPick.accept(i);
         });
         int height=pixels+14;
         field.resize(width,height);
         field.setCaptionTypography(pixels,UiDensity.LOW,CookTypography.baseline(height,pixels,false),UiScale.BASE);
         field.selectIndex(initial);
-        int top=y+h+Math.min(8,rows.size())*height+6>hud.getHeight()?y:y+h-height;
+        int top=y+h+Math.min(8,labels.length)*height+6>hud.getHeight()?y:y+h-height;
         field.setLocation(left,top,width,height);
         field.leftPressed(left+4,top+4,1);
     }

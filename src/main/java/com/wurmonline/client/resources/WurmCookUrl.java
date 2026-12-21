@@ -12,13 +12,15 @@ import java.util.Map;
 
 /** JAR-local PNG, independent of the client's installed resource packs. */
 public final class WurmCookUrl extends ResourceUrl {
-    private static final String PATH = "org/chamomilo/wurmcook/kitchen.png";
+    private static final String PATH = "org/chamomilo/wurmcook/art/book-pie-dish.png";
     private static final Path JAR = Paths.get("mods", "wurm-cook", "wurm-cook.jar");
+    private final String path;
 
-    public WurmCookUrl() { super(PATH); }
+    public WurmCookUrl() { this(PATH); }
+    public WurmCookUrl(String path) { super(path); this.path=path; }
 
     @Override public InputStream openStream() throws IOException {
-        return asset(PATH);
+        return asset(path);
     }
     public static InputStream outputRules() throws IOException {
         return asset("org/chamomilo/wurmcook/output.tsv");
@@ -36,16 +38,16 @@ public final class WurmCookUrl extends ResourceUrl {
         return connection.getInputStream();
     }
     @Override public boolean exists() {
-        if (WurmCookUrl.class.getResource("/" + PATH) != null) return true;
+        if (WurmCookUrl.class.getResource("/" + path) != null) return true;
         try (ZipFile zip = new ZipFile(JAR.toFile())) {
-            return zip.getEntry(PATH) != null;
+            return zip.getEntry(path) != null;
         } catch (IOException missing) { return false; }
     }
-    @Override public String getFilePath() { return PATH; }
+    @Override public String getFilePath() { return path; }
     @Override public ResourceUrl derive(String relative) { return this; }
     @Override public ResourceUrl changeFilePath(String path) { return this; }
     @Override public Map<String, String> getOverrides() { return Collections.emptyMap(); }
     @Override long getSize() { return 0; }
-    @Override public boolean equals(Object other) { return other instanceof WurmCookUrl; }
-    @Override public String toString() { return "wurm-cook:" + PATH; }
+    @Override public boolean equals(Object other) { return other instanceof WurmCookUrl && path.equals(((WurmCookUrl)other).path); }
+    @Override public String toString() { return "wurm-cook:" + path; }
 }

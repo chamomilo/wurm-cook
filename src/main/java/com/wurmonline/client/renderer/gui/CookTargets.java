@@ -14,6 +14,7 @@ import java.util.*;
 /** One snapshot of reachable roots and the inventory data the server has actually sent. */
 final class CookTargets {
     static final long MAIN = -1L;
+    static final long EQUIPMENT = -2L;
     private static final Field WINDOWS = CookRecipes.field(InventoryMetaWindowManager.class,"inventoryWindows");
     private static final Field GROUND = CookRecipes.field(ServerConnectionListenerClass.class,"groundItems");
     private static final Field DATA = CookRecipes.field(GroundItemCellRenderable.class,"item");
@@ -22,15 +23,20 @@ final class CookTargets {
         final short icon;
         final String name, base;
         final CookRules.Bin bin;
+        final boolean playerInventory;
         final List<Node> children = new ArrayList<>();
         boolean closed;
         Boolean lit;
         float distance, quality, damage;
         Node(long id, int icon, String name, String base) {
+            this(id,icon,name,base,false);
+        }
+        private Node(long id, int icon, String name, String base,boolean playerInventory) {
             this.id=id;
             this.icon=(short)icon;
             this.name=name;
             this.base=base;
+            this.playerInventory=playerInventory;
             bin=CookRules.bin(icon,base);
         }
         String label() {
@@ -46,7 +52,8 @@ final class CookTargets {
         Entry(Node node, int depth) { this.node=node; this.depth=depth; }
     }
 
-    final Node main = new Node(MAIN,20,"Main Inventory","inventory");
+    Node main;
+    private final Node equipment = new Node(EQUIPMENT,0,"Equipment","equipment");
     final Map<Long,Node> nodes = new LinkedHashMap<>();
     final List<Node> roots = new ArrayList<>();
     final Map<Long,InventoryMetaItem> items = new HashMap<>();
@@ -54,12 +61,46 @@ final class CookTargets {
     long revision;
     final Map<Long,List<InventoryMetaItem>> inventories=new HashMap<>();
     List<InventoryMetaItem> inventory(long id) { return inventories.getOrDefault(id,Collections.emptyList()); }
+    private int freeSlots=-1;
+    int mainSlots() {
+        if (freeSlots<0) freeSlots=Math.max(0,100-occupied(main.id));
+        return freeSlots;
+    }
+    // Server Item.getNumItemsNotCoins counts virtual groups recursively. A
+    // physical bag occupies one slot regardless of how many items it holds.
+    private int occupied(long owner) {
+        int count=0;
+        for (InventoryMetaItem item:inventory(owner)) {
+            if (ItemTypeUtilites.isInventoryGroup(item.getTypeBits())) {
+                count+=occupied(item.getId());
+                continue;
+            }
+            int icon=item.getType();
+            if (icon>=570 && icon<=573 && item.getBaseName().toLowerCase(Locale.ROOT).endsWith("coin") ||
+                    icon==641 && "sleep powder".equalsIgnoreCase(item.getBaseName())) continue;
+            count++;
+        }
+        return count;
+    }
     boolean inside(long item,long owner) {
         Long parent=parents.get(item);
         for (int i=0;parent!=null && i<=parents.size();i++) {
             if (parent==owner) return true;
             parent=parents.get(parent);
         }
+        return false;
+    }
+    boolean carried(long item) { return inside(item,main.id) || inside(item,EQUIPMENT); }
+    boolean bulk(long item) {
+        Node owner=nodes.get(parents.get(item));
+        return owner!=null && owner.bin!=CookRules.Bin.OTHER;
+    }
+    boolean live(HeadsUpDisplay hud,InventoryMetaItem item) {
+        InventoryMetaWindowManager manager=hud.getWorld().getInventoryManager();
+        if (manager==null) return false;
+        if (manager.getPlayerInventory().getItem(item.getId())==item) return true;
+        Map<Long,InventoryMetaWindowView> views=CookRecipes.read(WINDOWS,manager);
+        for (InventoryMetaWindowView view:views.values()) if (view.getItem(item.getId())==item) return true;
         return false;
     }
     final Map<Long,CookJug.ReturnPath> jugSources = new HashMap<>();
@@ -69,13 +110,16 @@ final class CookTargets {
     private final Map<String,Boolean> worldTypes = new HashMap<>();
     private static final Comparator<Node> ORDER = Comparator.comparing((Node n)->n.name,String.CASE_INSENSITIVE_ORDER)
             .thenComparingLong(n->n.id);
-    CookTargets() { clear(); }
+    CookTargets() { clear(null); }
 
-    private void clear() {
+    private void clear(InventoryMetaItem inventory) {
         revision++;
-        main.children.clear();
+        freeSlots=-1;
+        main=new Node(inventory==null?MAIN:inventory.getId(),inventory==null?20:inventory.getType(),
+                "Inventory","inventory",true);
+        equipment.children.clear();
         nodes.clear();
-        nodes.put(MAIN,main);
+        nodes.put(main.id,main);
         roots.clear();
         roots.add(main);
         parents.clear();
@@ -93,16 +137,31 @@ final class CookTargets {
         jugSources.entrySet().removeIf(e->!e.getValue().observe(items.get(e.getKey())));
     }
 
+    // The client window (-1) can contain both the actual inventory and worn
+    // items. Only the native inventory header, never a renamed bag, replaces it.
+    private static InventoryMetaItem inventoryHeader(InventoryMetaItem root) {
+        if (root==null) return null;
+        for (InventoryMetaItem item:root.getChildren()) {
+            if (item.getId()>0 && "inventory".equalsIgnoreCase(item.getBaseName()) &&
+                    ItemTypeUtilites.isContainer(item.getTypeBits())) return item;
+        }
+        return null;
+    }
+
     private void readInventories(HeadsUpDisplay hud, boolean remastered) {
-        clear();
         World w=hud.getWorld();
-        if (w==null || w.getInventoryManager()==null) return;
-        InventoryMetaWindowManager manager=w.getInventoryManager();
-        InventoryMetaWindowView inv=manager.getPlayerInventory();
-        if (inv!=null) contents(inv.getRootItem(),main);
-        InventoryMetaWindowView equipment=manager.getPlayerEquipment();
-        if (equipment!=null) contents(equipment.getRootItem(),main);
-        roots.sort(Comparator.comparingInt((Node n)->n.id==MAIN?0:1).thenComparing(ORDER));
+        InventoryMetaWindowManager manager=w==null?null:w.getInventoryManager();
+        InventoryMetaWindowView inv=manager==null?null:manager.getPlayerInventory();
+        InventoryMetaItem root=inv==null?null:inv.getRootItem();
+        InventoryMetaItem inventory=inventoryHeader(root);
+        clear(inventory);
+        if (manager==null) return;
+        contents(inventory==null?root:inventory,main);
+        nodes.put(EQUIPMENT,equipment);
+        if (inventory!=null) contents(root,equipment);
+        InventoryMetaWindowView worn=manager.getPlayerEquipment();
+        if (worn!=null) contents(worn.getRootItem(),equipment);
+        roots.sort(Comparator.comparingInt((Node n)->n==main?0:1).thenComparing(ORDER));
         if (w.getServerConnection()==null) return;
         ServerConnectionListenerClass listener=w.getServerConnection().getServerConnectionListener();
         if (listener==null) return;
@@ -161,8 +220,12 @@ final class CookTargets {
     void contents(InventoryMetaItem parent, Node dest) {
         if (parent==null) return;
         for (InventoryMetaItem item : parent.getChildren()) {
+            if (ItemTypeUtilites.isBodypart(item.getTypeBits())) {
+                contents(item,dest);
+                continue;
+            }
             long id=item.getId();
-            if (id==dest.id || items.putIfAbsent(id,item)!=null) continue;
+            if (id==main.id || id==dest.id || items.putIfAbsent(id,item)!=null) continue;
             parents.put(id,dest.id);
             inventories.computeIfAbsent(dest.id,k->new ArrayList<>()).add(item);
             short bits=item.getTypeBits();
@@ -177,7 +240,7 @@ final class CookTargets {
                 child.quality=item.getQuality();
                 child.damage=item.getDamage();
                 nodes.put(id,child);
-                if (dest==main && (item.getType()==241 || base.equalsIgnoreCase("backpack"))) roots.add(child);
+                if (dest==equipment || dest==main && (item.getType()==241 || base.equalsIgnoreCase("backpack"))) roots.add(child);
                 else dest.children.add(child);
             }
             if (!item.getChildren().isEmpty()) contents(item,child);

@@ -7,18 +7,20 @@ import java.util.*;
 final class CookStation {
     private final CookRecipes recipes;
     private final CookTargets targets;
+    private final java.util.function.LongSupplier receiver;
     int potIndex=-1, heaterIndex=-1, ingredient=-1;
     boolean distribute;
     private String focus;
     private short recipe=-1;
     private long pendingItem,pendingOwner,until;
-    private int pendingGrams;
+    private int pendingGrams,pendingCount;
     private final Map<Long,Long> homes=new HashMap<>();
     private final Map<Short,Integer> savedPots=new HashMap<>(), savedHeaters=new HashMap<>();
 
-    CookStation(CookRecipes recipes,CookTargets targets) {
+    CookStation(CookRecipes recipes,CookTargets targets,java.util.function.LongSupplier receiver) {
         this.recipes=recipes;
         this.targets=targets;
+        this.receiver=receiver;
     }
     void reset() {
         focus=null;
@@ -39,12 +41,12 @@ final class CookStation {
         }
         potIndex=available(CookRecipes.Zone.CONTAINER,potIndex);
         heaterIndex=available(CookRecipes.Zone.COOKER,heaterIndex);
-        if (potIndex<0) clearIngredient();
         if (ingredient>=recipes.currentLines.size() || ingredient>=0 && !key(ingredient).equals(focus)) clearIngredient();
         if (pendingItem!=0) {
             InventoryMetaItem item=targets.items.get(pendingItem);
             if (item==null || !Objects.equals(targets.parents.get(pendingItem),pendingOwner) ||
-                    CookJug.grams(item)!=pendingGrams || System.nanoTime()>=until) pendingItem=0;
+                    CookJug.grams(item)!=pendingGrams || pendingCount>=0 && CookBulk.count(item)!=pendingCount ||
+                    System.nanoTime()>=until) pendingItem=0;
         }
     }
     private int available(CookRecipes.Zone zone,int preferred) {
@@ -76,21 +78,28 @@ final class CookStation {
         focus=key(index);
     }
     List<CookChoices.Option> sources(CookRecipes.Line line) {
-        long dest=vessel();
+        if (recipes.paired()) return targets.choices.pairOptions(recipes,targets,line);
+        long dest=potIndex<0?receiver.getAsLong():vessel();
         List<CookChoices.Option> rows=new ArrayList<>();
+        List<CookChoices.Option> other=potIndex<0?new ArrayList<>():rows;
         Set<Long> batch=new HashSet<>();
         if (distribute && potIndex>=0) for (CookChoices.Option o:targets.choices.list(targets,line(potIndex))) batch.add(o.id);
         for (CookChoices.Option o:targets.choices.list(targets,line)) {
             if (batch.contains(targets.parents.get(o.id))) continue;
-            if (o.id==dest || targets.inside(o.id,dest)) continue;
+            if (o.id==dest || potIndex>=0 && targets.inside(o.id,dest) || targets.inside(dest,o.id)) continue;
             InventoryMetaItem parent=targets.items.get(targets.parents.get(o.id));
             if (parent!=null && CookJug.isJug(parent.getBaseName())) continue;
-            rows.add(o);
+            // Before an explicit selection, preview the same portion that Cook
+            // will use, even if a different bag has a higher-quality supply.
+            if (Objects.equals(targets.parents.get(o.id),dest)) rows.add(o);
+            else other.add(o);
         }
+        if (other!=rows) rows.addAll(other);
         return rows;
     }
     CookChoices.Option item(int index) {
         if (index<0 || index>=recipes.currentLines.size()) return null;
+        if (recipes.paired()) return targets.choices.picked(key(index),sources(line(index)),targets);
         return targets.choices.ingredient(key(index),sources(line(index)),targets);
     }
     List<CookChoices.Option> equipment(CookRecipes.Zone zone) {
@@ -122,12 +131,13 @@ final class CookStation {
         pendingItem=id;
         pendingOwner=targets.parents.getOrDefault(id,0L);
         pendingGrams=CookJug.grams(item);
+        pendingCount=targets.bulk(id)?CookBulk.count(item):-1;
         until=System.nanoTime()+5_000_000_000L;
     }
-    void recordHome(long pot) { homes.put(pot,targets.parents.getOrDefault(pot,CookTargets.MAIN)); }
+    void recordHome(long pot) { homes.put(pot,targets.parents.getOrDefault(pot,targets.main.id)); }
     long home(long pot) {
-        long id=homes.getOrDefault(pot,CookTargets.MAIN);
-        return targets.inside(id,CookTargets.MAIN)?id:CookTargets.MAIN;
+        long id=homes.getOrDefault(pot,targets.main.id);
+        return targets.carried(id)?id:targets.main.id;
     }
     int capacity(long dest) { return targets.inventory(dest).size(); }
     int availableCount() {
@@ -138,12 +148,14 @@ final class CookStation {
         return n;
     }
     private boolean eligible(long id) {
-        if (capacity(id)>=100 || ingredient<0 || !targets.inside(id,CookTargets.MAIN)) return false;
+        if (capacity(id)>=100 || ingredient<0 || !targets.carried(id)) return false;
+        if (line(ingredient).choiceHeading!=null && new CookContents(recipes,targets,id).occupied(line(ingredient))) return false;
         for (InventoryMetaItem i:targets.inventory(id))
             if (line(ingredient).matches(i) || recipes.current().getName().equalsIgnoreCase(i.getBaseName())) return false;
         return true;
     }
     long receiving() {
+        if (potIndex<0) return receiver.getAsLong();
         long pot=vessel();
         if (!distribute || ingredient<0 || pinned(potIndex)) return pot;
         if (pot<=0 || eligible(pot)) return pot;
@@ -154,9 +166,18 @@ final class CookStation {
     String blocker(long source,long dest) {
         if (pending()) return "Waiting for inventory";
         if (source<=0 || !targets.items.containsKey(source)) return "Select a source";
-        if (dest<=0) return distribute?"Distribution complete":"Choose a reachable container";
-        if (source==dest || targets.inside(source,dest) || targets.inside(dest,source)) return "Check destination";
-        if (capacity(dest)>=100) return "Container full";
+        CookTargets.Node node=targets.nodes.get(dest);
+        if (node==null) return distribute?"Distribution complete":"Choose a reachable container";
+        if (Objects.equals(targets.parents.get(source),dest)) return "Already added";
+        if (source==dest || potIndex>=0 && targets.inside(source,dest) || targets.inside(dest,source)) return "Check destination";
+        InventoryMetaItem item=targets.items.get(source);
+        String rejection=CookRules.rejection(item.getType(),item.getBaseName(),item.getRarity(),item.getAuxData(),node);
+        if (!rejection.isEmpty()) return rejection;
+        if (node.closed) return "Open inventory";
+        if (node.bin==CookRules.Bin.OTHER && capacity(dest)>=100) return "Container full";
+        if(potIndex>=0 && ingredient>=0 && !line(ingredient).repeatable() && !CookJug.liquid(recipes.current(),line(ingredient))) {
+            if (new CookContents(recipes,targets,dest).occupied(line(ingredient))) return "Already added";
+        }
         return "";
     }
 }

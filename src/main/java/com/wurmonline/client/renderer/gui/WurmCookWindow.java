@@ -2,26 +2,30 @@ package com.wurmonline.client.renderer.gui;
 
 import com.wurmonline.client.renderer.backend.Queue;
 import com.wurmonline.client.renderer.PickData;
-import com.wurmonline.client.resources.WurmCookUrl;
-import com.wurmonline.client.resources.textures.ResourceTexture;
-import com.wurmonline.client.resources.textures.ResourceTextureLoader;
-import com.wurmonline.client.resources.textures.TextureLoader;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.*;
+import java.util.function.Consumer;
 
 /** Native Cookbook body. It has no class dependency on the optional UI provider. */
 public final class WurmCookWindow extends FlexComponent {
     private static final Logger LOG = Logger.getLogger("wurm-cook");
-    private ResourceTexture texture;
     private boolean remastered;
-    private boolean failed;
     final CookPanel panel;
-    private CookPaint painter;
+    CookPaint painter;
+    final ChamomiloUiV1TextField nameSearch,ingredientSearch;
+    private boolean searchVisible;
+    private final Map<String,ChamomiloUiV1TextField> tableSearch=new HashMap<>();
+    private final Set<String> visibleTableSearch=new HashSet<>();
 
     private WurmCookWindow(RecipeListWindow book) {
         super("wurm-cook.kitchen", 0, 0, 1, 1);
         panel=new CookPanel(book);
         painter=new CookPaint(this);
+        nameSearch=new ChamomiloUiV1TextField("cook.search.name",300,100,panel::searchName,s->panel.searchName(s));
+        ingredientSearch=new ChamomiloUiV1TextField("cook.search.ingredient",300,100,panel::searchIngredient,s->panel.searchIngredient(s));
+        nameSearch.parent=this;
+        ingredientSearch.parent=this;
     }
 
     public static void prepare(RecipeListWindow book) {
@@ -30,14 +34,14 @@ public final class WurmCookWindow extends FlexComponent {
         if (owner == null || owner.getWidth() < 240 || owner.getHeight() < 120) return;
         WurmCookWindow body = new WurmCookWindow(book);
         book.setComponent(body);
-        book.setTitle("Cookbook");
+        book.setTitle("Cooking");
         book.resizable = true;
         if (!book.minimized) {
             int screenW = owner.getWidth(), screenH = owner.getHeight();
-            int imageW = Math.min(1100, Math.min(screenW * 9 / 10 - 10,
-                    Math.round((screenH * 9 / 10 - 33) * 1100f/619)));
+            int imageW = Math.min(1280, Math.min(screenW * 9 / 10 - 10,
+                    Math.round((screenH * 9 / 10 - 33) * 1280f/716)));
             int w = Math.max(230, imageW + 10);
-            int h = Math.max(90, Math.round(imageW * 619f / 1100) + 33);
+            int h = Math.max(90, Math.round(imageW * 716f / 1280) + 33);
             book.setLocation(Math.max(0, (screenW - w) / 2), Math.max(0, (screenH - h) / 2), w, h);
         }
         try {
@@ -65,26 +69,39 @@ public final class WurmCookWindow extends FlexComponent {
         WurmCookSkin.paint(book, queue);
         return true;
     }
+    public static void openContents(RecipeListWindow book) {
+        if(book==null)return;
+        prepare(book);
+        if(book.getComponent() instanceof WurmCookWindow) {
+            WurmCookWindow body=(WurmCookWindow)book.getComponent();body.panel.contents();body.clearSearch();
+        }
+    }
+    public static boolean openFromBuild(HeadsUpDisplay owner,WWindow build) {
+        RecipeListWindow book=owner.getRecipeListWindow();
+        if(book==null)return false;
+        if(book.minimized)book.toggleSize();
+        owner.openRecipeListWindowVisible();
+        openContents(book);
+        if(build!=null)owner.hideComponent(build);
+        return true;
+    }
 
     @Override protected void renderComponent(Queue queue, float ignoredAlpha) {
-        if (width <= 0 || height <= 0 || failed) return;
-        if (texture == null) {
-            try {
-                texture = ResourceTextureLoader.getInternalTexture(new WurmCookUrl(),
-                        TextureLoader.Filter.LINEAR, false, false, false);
-            } catch (RuntimeException e) {
-                failed = true;
-                LOG.log(Level.SEVERE, "Could not load the kitchen background", e);
-                return;
-            }
-        }
-        int w = Math.min(width, Math.round(height * 1100f / 619));
-        int h = Math.min(height, Math.round(width * 619f / 1100));
-        int left=x+(width-w)/2, top=y+(height-h)/2;
-        Renderer.texturedQuadAlphaBlend(queue, texture, 1f, 1f, 1f, 1f,
-                left, top, w, h, 0f, 0f, 1f, 1f);
+        if (width <= 0 || height <= 0) return;
         painter.begin(queue);
-        panel.draw(painter,remastered,left,top,w,h);
+        drawPanel(painter);
+        nameSearch.setAvailable(searchVisible);ingredientSearch.setAvailable(searchVisible);
+        for(Map.Entry<String,ChamomiloUiV1TextField> entry:tableSearch.entrySet())entry.getValue().setAvailable(visibleTableSearch.contains(entry.getKey()));
+        if (searchVisible) { nameSearch.render(queue,1f); ingredientSearch.render(queue,1f); }
+        for(String key:visibleTableSearch)tableSearch.get(key).render(queue,1f);
+    }
+    void drawPanel(CookPaint paint) {
+        int w=Math.min(width,Math.round(height*1280f/716)),h=Math.min(height,Math.round(width*716f/1280));
+        panel.draw(paint,remastered,x+(width-w)/2,y+(height-h)/2,w,h);
+    }
+    @Override public void gameTick() {
+        if(searchVisible){nameSearch.gameTick();ingredientSearch.gameTick();}
+        for(String key:visibleTableSearch)tableSearch.get(key).gameTick();
     }
 
     public static void pending(HeadsUpDisplay owner) {
@@ -95,12 +112,48 @@ public final class WurmCookWindow extends FlexComponent {
     }
 
     @Override public void pick(PickData data,int px,int py) { panel.pick(data,px,py); }
-    @Override public void leftPressed(int px,int py,int count) { panel.down(px,py); }
+    @Override public void leftPressed(int px,int py,int count) { panel.down(px,py);if(count>=2)panel.doubleClick(px,py); }
     @Override public void leftReleased(int px,int py) { panel.up(px,py); }
     @Override public void mouseMoved(int px,int py) { panel.move(px,py); }
     @Override public void mouseDraggedOver(int px,int py) { panel.move(px,py); }
     @Override public void mouseDragged(int px,int py) { panel.drag(px,py); }
-    @Override public void mouseWheeled(int px,int py,int delta) { panel.wheel(px,py,delta); }
+    // HUD hit-tests with real coordinates, then calls mouseWheeled(0,0,delta).
+    @Override public FlexComponent getComponentAt(int px,int py) {
+        if (!contains(px,py)) return null;
+        panel.move(px,py);
+        if (searchVisible) {
+            FlexComponent input=nameSearch.getComponentAt(px,py);
+            if (input!=null) return input;
+            input=ingredientSearch.getComponentAt(px,py);
+            if (input!=null) return input;
+        }
+        for(String key:visibleTableSearch) {
+            FlexComponent input=tableSearch.get(key).getComponentAt(px,py);
+            if(input!=null)return input;
+        }
+        return this;
+    }
+    void hideSearch() { searchVisible=false;visibleTableSearch.clear(); }
+    void tableSearch(String key,int x,int y,int w,Consumer<String> changed) {
+        ChamomiloUiV1TextField field=tableSearch.get(key);
+        if(field==null) {
+            field=new ChamomiloUiV1TextField("cook.table."+key,w,100,changed,changed);
+            field.parent=this;field.setPlaceholder("Filter");tableSearch.put(key,field);
+        }
+        if(field.width!=w||field.height!=24)field.resize(w,24);
+        if(!visibleTableSearch.contains(key)) {field.setLocation(x,y,w,24);field.layout();}
+        visibleTableSearch.add(key);
+    }
+    void showSearch(int x,int y,int w,int secondX) {
+        searchVisible=true;
+        nameSearch.setLocation(x,y,w,32); nameSearch.layout();
+        ingredientSearch.setLocation(secondX,y,w,32); ingredientSearch.layout();
+    }
+    void clearSearch() {
+        nameSearch.setText(""); ingredientSearch.setText("");
+        panel.searchName(""); panel.searchIngredient("");
+    }
+    @Override public void mouseWheeled(int px,int py,int delta) { panel.wheel(delta); }
     @Override public void mouseExited() { panel.move(-1,-1); panel.pressed=null; }
     @Override public void itemDropped(int px,int py,DraggableComponent item) { panel.drop(px,py,item); }
 }

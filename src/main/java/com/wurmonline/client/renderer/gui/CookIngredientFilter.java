@@ -20,11 +20,15 @@ final class CookIngredientFilter {
     static CookIngredientFilter forName(String name) {
         if (CookTargets.blank(name)) return null;
         String base=name.toLowerCase(Locale.ROOT);
+        // A linked vegetable preparation specifies the state, even when its
+        // parent label is just "any veg". Whole raw vegetables are distinct.
+        if (base.equals("chopped veg") || base.endsWith(" / chopped veg")) base="raw chopped any veg";
+        if (base.equals("mashed veg") || base.endsWith(" / mashed veg")) base="raw mashed any veg";
         if (!base.contains("any ")) return null;
         // The native book can join preparation states with + and append a portion count.
         base=base.split(" / ",2)[0].trim().replaceFirst("\\s*\\(x\\d+\\+?\\)$","").replace('+',' ');
         List<String> words=new ArrayList<>(Arrays.asList(base.replace(',',' ').split("\\s+")));
-        if (!words.remove("any") || words.contains("meat")) return null;
+        if (!words.removeAll(Collections.singleton("any")) || words.contains("meat")) return null;
         boolean raw=words.remove("raw"),fillet=words.remove("fillet");
         if (words.isEmpty()) return null;
         String group=words.remove(words.size()-1);
@@ -71,8 +75,30 @@ final class CookIngredientFilter {
     private static final java.util.regex.Pattern PILE=java.util.regex.Pattern.compile(
             "(?i)(?<!\\S)pile\\s+of\\s+(?=\\S)");
     static boolean pile(String name) { return name!=null && PILE.matcher(name).find(); }
+    // Some inventory views expose "salt (5x)" as a base name. Others send
+    // "salt" and keep the count in customName. Never match a custom label.
+    private static final java.util.regex.Pattern COUNT=java.util.regex.Pattern.compile("(?i)\\s+\\(\\d+x\\)$");
+    static String uncounted(String name) {
+        return name!=null && name.endsWith(")")?COUNT.matcher(name).replaceFirst(""):name;
+    }
     static String product(String name) {
-        return name==null?"":PILE.matcher(name).replaceFirst("").trim();
+        String value=name==null?"":uncounted(PILE.matcher(name).replaceFirst("").trim());
+        return value.replaceFirst("(?i)^flour\\s*,\\s*(barley|wheat|rye|oat)$","$1 flour");
+    }
+
+    static String materialName(com.wurmonline.client.game.inventory.InventoryMetaItem item) {
+        String base=item.getBaseName();
+        if (!com.wurmonline.shared.util.MaterialUtilities.isGrain(item.getMaterialId())) return base;
+        StringBuilder text=new StringBuilder();
+        com.wurmonline.shared.util.MaterialUtilities.appendNameWithMaterial(text,base,item.getMaterialId());
+        return text.toString();
+    }
+    static boolean sameProduct(String requirement,com.wurmonline.client.game.inventory.InventoryMetaItem item) {
+        String name=product(requirement);
+        // The cow milk recipe produces plain butter. Other varieties keep their prefix.
+        if ("butter (cow)".equalsIgnoreCase(name) && ("butter".equalsIgnoreCase(item.getBaseName()) ||
+                "cow butter".equalsIgnoreCase(item.getBaseName()))) return true;
+        return name.equalsIgnoreCase(product(item.getBaseName())) || name.equalsIgnoreCase(product(materialName(item)));
     }
 
     boolean matches(String name) {

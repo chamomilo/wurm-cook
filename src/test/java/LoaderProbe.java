@@ -29,13 +29,21 @@ public final class LoaderProbe {
             throw new AssertionError("Remastered must load first");
         String gui = "com.wurmonline.client.renderer.gui.";
         ClassPool pool = hooks.getClassPool();
+        if (pool.get(gui+"HeadsUpDisplay").getDeclaredMethod("addDynamicComponent")
+                .getAttribute("WurmCookBulkV1")==null) throw new AssertionError("Bulk form hook missing");
         if (pool.get(gui + "RecipeListWindow").getDeclaredMethod("renderComponent")
                 .getAttribute("WurmCookWindowV1") == null) throw new AssertionError("Hook missing");
+        if (pool.get(gui+"PlayerStateButtons").getDeclaredMethod("leftReleased")
+                .getAttribute("WurmCookQuickBarV1")==null) throw new AssertionError("Quick Bar release hook missing");
+        // Run the real transformed input methods in the disposable GUI test JVM.
+        if (highRes) Files.write(Paths.get("quickbar.class"),pool.get(gui+"PlayerStateButtons").toBytecode());
         for (String name : new String[]{"HeadsUpDisplay", "RecipeListWindow", "WurmCookWindow",
-                "CookPanel", "CookRules", "CookTargets", "CookRecipes", "CookOutput"}) {
+                "CookPanel", "CookRules", "CookTargets", "CookRecipes", "CookOutput","PlayerStateButtons"}) {
             loader.loadClass(gui + name).getDeclaredMethods();
         }
         if (highRes) {
+            if(pool.get(gui+"HighResBuildWindow").getDeclaredMethod("selectCooking")
+                    .getAttribute("WurmCookRoutingV1")==null)throw new AssertionError("Remastered Cooking button hook missing");
             Class<?> skin = loader.loadClass(gui + "WurmCookSkin");
             skin.getDeclaredMethods();
             if (skin.getSuperclass() != loader.loadClass(gui + "HighResNativeWindow"))
@@ -51,7 +59,7 @@ public final class LoaderProbe {
         if (!Boolean.TRUE.equals(url.getMethod("exists").invoke(asset))) throw new AssertionError("PNG missing");
         try (InputStream stream = (InputStream) url.getMethod("openStream").invoke(asset)) {
             BufferedImage image = ImageIO.read(stream);
-            if (image.getWidth() != 1100 || image.getHeight() != 619) {
+            if (image.getWidth() != 427 || image.getHeight() != 716) {
                 throw new AssertionError("Wrong artwork");
             }
         }

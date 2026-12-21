@@ -2,7 +2,6 @@ package com.wurmonline.client.renderer.gui;
 
 import com.wurmonline.client.game.inventory.InventoryMetaItem;
 import com.wurmonline.client.renderer.gui.text.ChamomiloUiV1Fonts;
-import com.wurmonline.shared.util.MaterialUtilities;
 import org.chamomilo.wurm.ui.v1.UiDensity;
 import org.chamomilo.wurm.ui.v1.UiScale;
 import java.util.*;
@@ -24,7 +23,7 @@ final class CookChoices {
             external=false;
             lit=null;
             this.origin=origin;
-            name=itemName(item);
+            name=item.getDisplayName();
             quality=item.getQuality();
             weight=item.getWeight();
             damage=wear?item.getDamage():0;
@@ -47,33 +46,20 @@ final class CookChoices {
                 String state=lit==null?"":", "+strings.get(lit?"Lit":"Not Lit",locale);
                 return strings.get("Distance",locale)+" "+origin+state+(stats.isEmpty()?"":", "+stats);
             }
-            String source=origin.isEmpty()?strings.get("Main Inventory",locale):origin;
+            String source=origin.isEmpty()?strings.get("Inventory",locale):origin;
             return strings.get("From",locale)+" "+source+". "+stats;
         }
         String label(String main) {
-            return (origin.isEmpty()?main:origin)+" - "+name+(stats.isEmpty()?"":" "+stats);
+            return name+" · "+(origin.isEmpty()?main:origin)+(stats.isEmpty()?"":" · "+stats);
         }
     }
 
     static String sourceName(CookTargets.Node source) {
-        if (source.id==CookTargets.MAIN) return "";
+        if (source.playerInventory) return "";
         if (source.bin!=CookRules.Bin.FSB && source.bin!=CookRules.Bin.BSB) return source.name;
         String title=source.name.replaceFirst("(?i)^(?:food|bulk) storage (?:bin|shelf)\\s*[-:·]?\\s*","")
                 .replaceFirst("(?i)\\s*[-:·]?\\s*(?:food|bulk) storage (?:bin|shelf)$","").trim();
         return title.isEmpty()?source.bin.name():"\""+title+"\" "+source.bin.name();
-    }
-
-    private static String itemName(InventoryMetaItem item) {
-        String base=item.getBaseName();
-        String name=CookTargets.blank(item.getCustomName())?base:item.getCustomName()+" ("+base+")";
-        String rarity=item.getRarity()==1?"rare":item.getRarity()==2?"supreme":item.getRarity()==3?"fantastic":"";
-        if (!rarity.isEmpty() && !name.toLowerCase(Locale.ROOT).startsWith(rarity+" ")) name=rarity+" "+name;
-        if (item.getMaterialId()>0) {
-            String material=MaterialUtilities.getMaterialString(item.getMaterialId());
-            if (!CookTargets.blank(material) && !name.toLowerCase(Locale.ROOT).contains(material.toLowerCase(Locale.ROOT)))
-                name+=", "+material;
-        }
-        return name;
     }
 
     private final Map<String,Long> selected=new HashMap<>(), pinned=new HashMap<>();
@@ -116,6 +102,22 @@ final class CookChoices {
         Supply choice=supplies.get(slot);
         return choice!=null && choice.parent==parent && choice.automatic && choice.chosen!=null;
     }
+    long preferredItem(String slot) {
+        Supply choice=supplies.get(slot);
+        return choice==null || choice.chosen==null ? 0 : choice.chosen.id;
+    }
+    List<Option> pairOptions(CookRecipes recipes,CookTargets t,CookRecipes.Line line) {
+        int opposite="Active".equals(line.role)?1:0;
+        long used=preferredItem(CookJug.slot(recipes.current(),opposite,recipes.currentLines.get(opposite)));
+        List<Option> rows=list(t,line);
+        if (used==0 || rows.stream().noneMatch(o->o.id==used)) return rows;
+        List<Option> distinct=new ArrayList<>(rows);
+        distinct.removeIf(o->o.id==used);
+        return distinct;
+    }
+    Option picked(String slot,List<Option> rows,CookTargets targets) {
+        return supplies.containsKey(slot)?ingredient(slot,rows,targets):null;
+    }
     Option ingredient(String slot,List<Option> rows,CookTargets targets) {
         Supply source=supplies.get(slot);
         if (source==null) return rows.isEmpty()?null:rows.get(0);
@@ -138,7 +140,7 @@ final class CookChoices {
             if (CookTargets.blank(l.name)) return rows;
             if (l.zone==CookRecipes.Zone.COOKER) {
                 for (CookTargets.Node n:t.roots)
-                    if (n.distance>=0 && n.id>0 && !t.items.containsKey(n.id) &&
+                    if (!n.playerInventory && n.distance>=0 && n.id>0 && !t.items.containsKey(n.id) &&
                             (n.icon==l.icon && l.icon>0 || l.name.equalsIgnoreCase(n.base))) rows.add(new Option(n));
                 return rows;
             }
@@ -147,8 +149,8 @@ final class CookChoices {
                 if (l.zone==CookRecipes.Zone.CONTAINER && CookJug.isJug(item.getBaseName())) continue;
                 if (!l.matches(item)) continue;
                 Long parent=t.parents.get(item.getId()),root=parent;
-                while (root!=null && root!=CookTargets.MAIN && t.parents.containsKey(root)) root=t.parents.get(root);
-                boolean carried=Objects.equals(root,CookTargets.MAIN);
+                while (root!=null && t.parents.containsKey(root)) root=t.parents.get(root);
+                boolean carried=Objects.equals(root,t.main.id) || Objects.equals(root,CookTargets.EQUIPMENT);
                 if (!carried && ((l.zone!=CookRecipes.Zone.INGREDIENT && l.zone!=CookRecipes.Zone.CONTAINER)
                         || !t.nodes.containsKey(root) || t.nodes.get(root).closed)) continue;
                 CookTargets.Node source=t.nodes.get(parent);
@@ -156,8 +158,9 @@ final class CookChoices {
                         source!=null && source.bin==CookRules.Bin.OTHER && !t.nodes.containsKey(item.getId());
                 if (source!=null) rows.add(new Option(item,sourceName(source),wear));
             }
-            rows.sort(Comparator.comparingInt((Option o)->l.zone==CookRecipes.Zone.CONTAINER &&
-                    !t.inside(o.id,CookTargets.MAIN)?1:0).thenComparingDouble(o->-o.quality).thenComparingLong(o->o.id));
+            rows.sort(Comparator.comparingInt((Option o)->(l.zone==CookRecipes.Zone.CONTAINER && !t.carried(o.id)) ||
+                    (l.zone==CookRecipes.Zone.TOOL && CookPreparations.menuKnife(t.items.get(o.id)))?1:0)
+                    .thenComparingDouble(o->-o.quality).thenComparingLong(o->o.id));
             return rows;
         });
     }
@@ -189,7 +192,7 @@ final class CookChoices {
         });
         int height=pixels+14;
         field.resize(width,height);
-        field.setCaptionTypography(pixels,UiDensity.LOW,(height+pixels)/2-2,UiScale.BASE);
+        field.setCaptionTypography(pixels,UiDensity.LOW,CookTypography.baseline(height,pixels,false),UiScale.BASE);
         field.selectIndex(initial);
         int top=y+h+Math.min(8,rows.size())*height+6>hud.getHeight()?y:y+h-height;
         field.setLocation(left,top,width,height);

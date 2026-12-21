@@ -115,7 +115,7 @@ final class CookJug {
     static List<CookChoices.Option> sources(CookTargets t,CookRecipes.Line line,long dest) {
         List<CookChoices.Option> rows=new ArrayList<>();
         for (CookChoices.Option option:t.choices.list(t,line)) {
-            long parent=t.parents.getOrDefault(option.id,CookTargets.MAIN);
+            long parent=t.parents.getOrDefault(option.id,t.main.id);
             InventoryMetaItem owner=t.items.get(parent);
             if (parent!=dest && (owner==null || !isJug(owner.getBaseName()))) rows.add(option);
         }

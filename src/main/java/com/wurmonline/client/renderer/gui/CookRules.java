@@ -69,7 +69,7 @@ final class CookRules {
             // Vanilla moveToItem checks both food state bits together.
             if ((any & STATE)!=0 && (aux & 0x90)==0x90) return "Processed food";
         }
-        if ((flags & LIQUID)!=0 && dest.id!=CookTargets.MAIN &&
+        if ((flags & LIQUID)!=0 && !dest.playerInventory &&
                 possible.containsKey((int)dest.icon) && (possible.get((int)dest.icon) & VESSEL)==0)
             return "Liquid needs a vessel";
         return "";

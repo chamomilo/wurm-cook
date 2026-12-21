@@ -25,9 +25,35 @@ public final class WurmCookMod implements WurmClientMod, PreInitable {
             book.getDeclaredMethod("gameTick").insertBefore(
                     "{ " + GUI + "WurmCookWindow.prepare(this); }");
             render.insertBefore("{ if (" + GUI + "WurmCookWindow.draw(this, $1)) return; }");
+            CtClass connection=pool.get("com.wurmonline.client.comm.SimpleServerConnectionClass");
+            String bulk=GUI+"CookBulk.";
+            connection.getDeclaredMethod("sendMoveSomeItems").insertBefore(bulk+"interrupt(this);");
+            for (String action:new String[]{"sendAction","sendSingleAction"})
+                connection.getDeclaredMethod(action).insertBefore("{if($3!=null && $3.getId()=="
+                        +"com.wurmonline.shared.constants.PlayerAction.TAKE.getId())"+bulk+"interrupt(this);}");
+            CtMethod add=pool.get(GUI+"HeadsUpDisplay").getDeclaredMethod("addDynamicComponent");
+            add.insertBefore("{if("+bulk+"receive(this,(Object)$1)) return;}");
+            add.setAttribute("WurmCookBulkV1",new byte[]{1});
             // A transfer can still be awaiting acknowledgement after Cookbook closes.
             pool.get(GUI + "HeadsUpDisplay").getDeclaredMethod("gameTick").insertAfter(
                     "{ " + GUI + "WurmCookWindow.pending(this); }");
+            pool.get(GUI + "HeadsUpDisplay").getDeclaredMethod("toggleRecipeListWindowVisible").insertAfter(
+                    "{ if ($_ ) " + GUI + "WurmCookWindow.openContents(this.getRecipeListWindow()); }");
+            pool.get(GUI + "HeadsUpDisplay").getDeclaredMethod("openRecipeListWindowVisible").insertAfter(
+                    "{ " + GUI + "WurmCookWindow.openContents(this.getRecipeListWindow()); }");
+            // The HUD reads lastPressedButton on every global mouse-down. End
+            // this gesture after the native release has checked its hit target.
+            CtMethod release=pool.get(GUI+"PlayerStateButtons").getDeclaredMethod("leftReleased");
+            release.insertAfter("{ if (this.lastPressedButton == "+GUI+
+                    "PlayerStateButtons$StateButtonsProperties.COOKING) this.lastPressedButton = null; }");
+            release.setAttribute("WurmCookQuickBarV1",new byte[]{1});
+            try {
+                CtMethod cooking=pool.get(GUI+"HighResBuildWindow").getDeclaredMethod("selectCooking");
+                cooking.insertBefore("{ if ("+GUI+"WurmCookWindow.openFromBuild(this.owner,this.window)) return; }");
+                cooking.setAttribute("WurmCookRoutingV1",new byte[]{1});
+            } catch(javassist.NotFoundException vanilla) {
+                // The optional provider owns this button; vanilla has no such class.
+            }
             render.setAttribute("WurmCookWindowV1", new byte[]{1});
             Logger.getLogger("wurm-cook").info("Cookbook window installed, version " + getVersion());
         } catch (Exception e) {

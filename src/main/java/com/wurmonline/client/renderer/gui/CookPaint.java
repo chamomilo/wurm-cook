@@ -2,21 +2,34 @@ package com.wurmonline.client.renderer.gui;
 
 import com.wurmonline.client.renderer.backend.Queue;
 import com.wurmonline.client.renderer.gui.text.TextFont;
+import com.wurmonline.client.renderer.gui.text.ChamomiloUiV1Fonts;
+import com.wurmonline.client.renderer.gui.text.WurmCookBodyFont;
+import org.chamomilo.wurm.ui.v1.UiDensity;
 import com.wurmonline.client.resources.textures.Texture;
+import com.wurmonline.client.resources.textures.ResourceTexture;
+import com.wurmonline.client.resources.textures.ResourceTextureLoader;
+import com.wurmonline.client.resources.textures.TextureLoader;
+import com.wurmonline.client.resources.WurmCookUrl;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Vanilla renderer. Layout and interaction are shared with the Remastered renderer. */
 class CookPaint {
-    static final int CREAM=0xf5ebd0, GOLD=0xf2cc81, HOVER=0xfff09a, GREEN=0xb6f79c, WARNING=0xffb184;
+    static final int CREAM=0xf5ebd0, GOLD=0xf2cc81, HOVER=0xfff09a, GREEN=0xb6f79c, WARNING=0xffb184, ERROR=0xff9991;
     final WurmCookWindow body;
     Queue q;
+    private final Map<String,ResourceTexture> artwork=new HashMap<>();
     CookPaint(WurmCookWindow body) { this.body=body; }
     void begin(Queue queue) { q=queue; }
-    int size() { return 15; }
+    int size() { return 16; }
     String language() { return "en"; }
-    TextFont font(boolean bold,boolean caption) { return bold || caption ? body.textBold : body.text; }
+    TextFont fontAt(int pixels,boolean bold,boolean caption) {
+        return caption?ChamomiloUiV1Fonts.caption(pixels,bold,UiDensity.HIGH):WurmCookBodyFont.get(pixels,bold);
+    }
+    TextFont font(boolean bold,boolean caption) { return fontAt(caption?16:size(),bold,caption); }
     int captionWidth(String text) { return font(true,true).getWidth(text); }
     int dataWidth(String text,boolean bold) { return font(bold,false).getWidth(text); }
-    void hammer(int x,int y) { icon((short)742,x,y,16); }
+    void hammer(int x,int y) { icon((short)742,"hammer",x,y,16); }
     void pin(int x,int y,boolean checked,boolean hover) {
         fill(x+3,y+3,18,18,hover?HOVER:checked?0x94c780:0xa77b44);
         fill(x+4,y+4,16,16,checked?0x286223:0x211206);
@@ -39,7 +52,28 @@ class CookPaint {
     void arrow(int x,int y,boolean open,int color) {
         for(int i=0;i<5;i++) {
             if (open) fill(x+i,y+3+i,9-2*i,1,color);
-            else fill(x+2+i,y+i,1,9-2*i,color);
+            else fill(x+2+i,y+3+i,1,9-2*i,color);
+        }
+    }
+    void sortArrow(int x,int y,boolean down,int color) {
+        for(int i=0;i<4;i++)fill(x+i,y+(down?i:3-i),7-2*i,1,color);
+    }
+    void star(int x,int y,boolean selected,boolean hover) {
+        int[] px=new int[10],py=new int[10];int color=hover?HOVER:selected?GOLD:0x9a825d;
+        for(int i=0;i<10;i++) {
+            double angle=-Math.PI/2+i*Math.PI/5,r=i%2==0?7.5:3.2;
+            px[i]=x+8+(int)Math.round(Math.cos(angle)*r);py[i]=y+8+(int)Math.round(Math.sin(angle)*r);
+        }
+        if(selected)for(int row=y;row<y+17;row++) {
+            java.util.List<Integer> intersections=new java.util.ArrayList<>();
+            for(int i=0,j=9;i<10;j=i++)if((py[i]>row)!=(py[j]>row))
+                intersections.add(px[i]+(row-py[i])*(px[j]-px[i])/(py[j]-py[i]));
+            java.util.Collections.sort(intersections);
+            for(int i=0;i+1<intersections.size();i+=2)fill(intersections.get(i),row,intersections.get(i+1)-intersections.get(i)+1,1,color);
+        }
+        for(int i=0;i<10;i++) {
+            int j=(i+1)%10,steps=Math.max(Math.abs(px[j]-px[i]),Math.abs(py[j]-py[i]));
+            for(int k=0;k<=steps;k++)fill(px[i]+(px[j]-px[i])*k/Math.max(1,steps),py[i]+(py[j]-py[i])*k/Math.max(1,steps),1,1,color);
         }
     }
     void icon(short id,int x,int y,int side) {
@@ -47,19 +81,53 @@ class CookPaint {
         Texture img=InventoryListComponent.getIcon(id);
         if (img!=null) Renderer.texturedQuadAlphaBlend(q,img,1f,1f,1f,1f,x,y,side,side,0f,0f,1f,1f);
     }
+    void icon(short id,String name,int x,int y,int side) {
+        if(!CookArt.paint(this,name,x,y,side))icon(id,x,y,side);
+    }
+    void art(String key,int x,int y,int w,int h) { art(key,x,y,w,h,0f,0f,1f,1f); }
+    // The Wurm texture matrix takes an offset and scale, not two corners.
+    void cell(String key,int x,int y,int side,int index,int columns) {
+        float scale=1f/columns;
+        art(key,x,y,side,side,(index%columns)*scale,(index/columns)*scale,scale,scale);
+    }
+    void art(String key,int x,int y,int w,int h,float u,float v,float du,float dv) {
+        ResourceTexture texture=artwork.computeIfAbsent(key,k->ResourceTextureLoader.getInternalTexture(
+                new WurmCookUrl("org/chamomilo/wurmcook/art/"+k+".png"),TextureLoader.Filter.LINEAR,false,false,false));
+        Renderer.texturedQuadAlphaBlend(q,texture,1f,1f,1f,1f,x,y,w,h,u,v,du,dv);
+    }
     void label(String s,int x,int y,int w,int h,int rgb,boolean bold,boolean center,boolean caption) {
-        if (w<5 || s==null || s.isEmpty()) return;
-        TextFont f=font(bold,caption);
-        if (f.getWidth(s)>w) {
-            int lo=0, hi=s.length();
-            while (lo<hi) {
+        styledLabel(s,x,y,w,h,rgb,bold,center?CookTypography.CENTER:CookTypography.LEFT,caption,caption?16:size());
+    }
+    void small(String s,int x,int y,int w,int h,int rgb,boolean bold,boolean right) {
+        styledLabel(s,x,y,w,h,rgb,bold,right?CookTypography.RIGHT:CookTypography.LEFT,false,Math.max(12,size()-2));
+    }
+    void emphasis(String s,int x,int y,int w,int h,int rgb,boolean right) {
+        styledLabel(s,x,y,w,h,rgb,true,right?CookTypography.RIGHT:CookTypography.LEFT,false,size()+2);
+    }
+    void heading(String s,int x,int y,int w,int h,int rgb,boolean center) {
+        styledLabel(s,x,y,w,h,rgb,true,center?CookTypography.CENTER:CookTypography.LEFT,true,18);
+    }
+    void number(String s,int x,int y,int w,int h,int rgb) {
+        styledLabel(s,x,y,w,h,rgb,false,CookTypography.RIGHT,false,size());
+    }
+    void captionRight(String s,int x,int y,int w,int h,int rgb) {
+        styledLabel(s,x,y,w,h,rgb,true,CookTypography.RIGHT,true,16);
+    }
+    void styledLabel(String s,int x,int y,int w,int h,int rgb,boolean bold,int alignment,boolean caption,int pixels) {
+        if(w<5||h<1||s==null||s.isEmpty())return;
+        TextFont f=fontAt(pixels,bold,caption);
+        if(f.getWidth(s)>w) {
+            int lo=0,hi=s.length();
+            while(lo<hi) {
                 int mid=(lo+hi+1)/2;
-                if (f.getWidth(s.substring(0,mid)+"…")<=w) lo=mid;
-                else hi=mid-1;
+                if(f.getWidth(s.substring(0,mid)+"\u2026")<=w)lo=mid;else hi=mid-1;
             }
-            s=s.substring(0,lo)+"…";
+            if(lo>0&&Character.isHighSurrogate(s.charAt(lo-1)))lo--;
+            s=s.substring(0,lo)+"\u2026";
+            if(f.getWidth(s)>w)return;
         }
-        f.moveTo(x+(center?(w-f.getWidth(s))/2:0),y+(h-f.getHeight())/2+f.getAscent());
+        f.moveTo(x+CookTypography.textX(s,pixels,bold,caption,w,f.getWidth(s),alignment),
+                y+CookTypography.baseline(h,pixels,caption));
         f.paint(q,s,((rgb>>16)&255)/255f,((rgb>>8)&255)/255f,(rgb&255)/255f,1f);
     }
 }

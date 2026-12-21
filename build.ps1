@@ -42,8 +42,9 @@ try {
     [void](New-Item -ItemType Directory -Path $classes)
     $sources = (Get-ChildItem 'src/main/java' -Recurse -Filter '*.java').FullName
     Invoke-CookTool javac (@('-encoding','UTF-8','-cp',"$cp;$provider;$uiJar",'-d',$classes) + $sources)
-    Copy-Item -LiteralPath 'src/main/resources/org/chamomilo/wurmcook/kitchen.png' -Destination "$classes/org/chamomilo/wurmcook/kitchen.png"
+    [void](New-Item -ItemType Directory -Force -Path "$classes/org/chamomilo/wurmcook")
     Copy-Item -LiteralPath 'src/main/resources/org/chamomilo/wurmcook/ingredients.properties' -Destination "$classes/org/chamomilo/wurmcook/ingredients.properties"
+    Copy-Item -LiteralPath 'src/main/resources/org/chamomilo/wurmcook/art' -Destination "$classes/org/chamomilo/wurmcook/art" -Recurse
     # Reduce templates to item capabilities, type names and container model prefixes. No recipes or UI.
     $catalog = [IO.Compression.ZipFile]::OpenRead($provider)
     try {
@@ -106,9 +107,10 @@ try {
                 $layoutCp = "$work/tests;$cp;$RuntimeLib/*;$JavaFx;$test/mods/wurm-cook/wurm-cook.jar;$test/mods/wurm-hud-remastered/wurm-hud-remastered.jar"
                 Invoke-CookTool javac @('-encoding','UTF-8','-cp',$layoutCp,'-d',"$work/tests",
                     "$PSScriptRoot/src/test/java/WindowProbe.java","$PSScriptRoot/src/test/java/CookLayoutProbe.java",
-                    "$PSScriptRoot/src/test/java/CookFeatureProbe.java")
-                Invoke-CookTool java @('-Xverify:all','-Djava.awt.headless=true',"-Duser.home=$work/home",'-cp',
-                    $layoutCp,'WindowProbe')
+                    "$PSScriptRoot/src/test/java/CookFeatureProbe.java","$PSScriptRoot/src/test/java/CookSnapshotPaint.java",
+                    "$PSScriptRoot/src/test/java/CookInteractionProbe.java")
+                Invoke-CookTool java @('-Xverify:all','-Djava.awt.headless=true',"-Duser.home=$work/home",
+                    "-Dcook.preview.dir=$PSScriptRoot/output",'-cp',$layoutCp,'WindowProbe')
             }
         } finally { Pop-Location }
     }

@@ -1,9 +1,6 @@
 package com.wurmonline.client.renderer.gui;
 
 import com.wurmonline.client.renderer.backend.Queue;
-import com.wurmonline.client.renderer.gui.text.HudTextFonts;
-import com.wurmonline.client.renderer.gui.text.RemasteredUi_c8a90a7abec53cc6_Fonts;
-import com.wurmonline.client.renderer.gui.text.TextFont;
 import org.chamomilo.remastered.ui.kc8a90a7abec53cc6.*;
 import org.highreshud.client.i18n.HudMessages;
 import java.util.HashMap;
@@ -25,19 +22,10 @@ final class CookHighResPaint extends CookPaint {
         canvas.begin(q);
         if (body.panel.pressed==null) down="";
     }
-    @Override int size() { return HighResWindowIntegration.dataFontPixels(book,15); }
+    @Override int size() { return HighResWindowIntegration.dataFontPixels(book,16); }
     @Override String language() { return HudMessages.language(); }
     @Override void hammer(int x,int y) {
-        try {
-            if (HighResCraftRepairButton.paintHammer(q,x,y,16,1f)) return;
-        } catch (LinkageError olderProvider) {
-            // Earlier Remastered builds lack the Build menu helper.
-        }
         super.hammer(x,y);
-    }
-    @Override TextFont font(boolean bold,boolean caption) {
-        return caption ? RemasteredUi_c8a90a7abec53cc6_Fonts.caption(16,bold,UiDensity.HIGH)
-                       : HudTextFonts.body(size(),bold);
     }
     @Override void panel(int x,int y,int w,int h,boolean wood) {
         UiPainter.background(canvas,wood?UiBackground.WALNUT:UiBackground.LEATHER,UiScale.BASE,1f,x,y,w,h);

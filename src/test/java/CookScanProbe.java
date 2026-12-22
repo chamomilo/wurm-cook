@@ -248,5 +248,67 @@ public final class CookScanProbe {
         p.tick(true,true,start+26000);
         check(opens.size()==1 && nested.size()==1,"Already populated root is never expanded twice");
         System.out.println("PASS: native OPEN bytes, late discovery, deferred FSB root and live ingredient selector.");
+        testChopScan(hud,book,ui,manager,server,recipes);
+    }
+
+    private static void testChopScan(HeadsUpDisplay hud,RecipeListWindow book,CookFeatureProbe.Trace ui,
+            InventoryMetaWindowManager manager,SimpleServerConnectionClass server,Map<Short,Recipe> recipes) throws Exception {
+        CookPanel p=ui.body.panel;
+        p.tick(false,true,clock+1000);
+        opens.clear();shown.clear();nested.clear();
+        x=100;
+        for(int i=0;i<39;i++)
+            place(300+i,101+i*.1f,-1,468,"model.container.storagebin.food.","Food");
+        Recipe chop=new Recipe((short)520,"chopped veg",(byte)0,(short)1158,false,false,"","Cooking",
+                new ArrayList<RecipeIngredient>(),new ArrayList<RecipeIngredient>());
+        RecipeIngredientGroup knife=new RecipeIngredientGroup("knife",(short)940);
+        knife.addIngredient("knife",(byte)0,(short)940,(short)-1,false,false,"");
+        RecipeIngredientGroup veg=new RecipeIngredientGroup("raw any veg",(short)1158);
+        veg.addIngredient("raw any veg",(byte)0,(short)1158,(short)-1,false,false,"");
+        chop.setActive(knife);chop.setTarget(veg);
+        recipes.put(chop.getRecipeId(),chop);
+        book.addItemToRecipeList(new RecipeListItem(chop.getRecipeId(),chop.getName(),true,(byte)0,
+                chop.getIcon(),false,false,"",book));
+        WurmCookWindow.openContents(book);
+        p.searchName("chopped veg");ui.draw();ui.click("chopped veg");ui.click("Select recipe");
+        p.tick(true,true,clock+700);
+        check(opens.equals(Arrays.asList(300L)),"Wait for the first bin instead of a burst of OPENs");
+        reply(server,"OpenInventoryWindow",ByteBuffer.allocate(32).putLong(300).put((byte)3).put(new byte[]{'F','S','B'}));
+        reply(server,"MoreItems",ByteBuffer.allocate(16).putLong(300).putLong(300));
+        p.tick(true,true,clock+200);
+        check(nested.equals(Arrays.asList("300/300")) && opens.size()==1,"Load the first FSB before opening another");
+        manager.getWindow(300).addItem(401,300,(short)501,"pumpkin (1167x)","","",(byte)0,
+                75,0,1,0,(short)-1,1,1,1,(short)0,(byte)0,(byte)0,(byte)0);
+        for(int i=0;i<50;i++)p.tick(true,true,clock+200);
+        ui.draw();
+        check(p.station.item(1).id==401 && opens.equals(Arrays.asList(300L)),
+                "A usable pumpkin stops unsolicited OPENs to the other 38 bins");
+        ui.clickHit("select.1.button");
+        p.tick(true,true,clock+500);
+        check(opens.equals(Arrays.asList(300L,301L)),"The picker still searches for more sources");
+        long missed=clock;
+        p.tick(true,true,missed+CookScan.REPLY_WAIT_MS);
+        check(opens.equals(Arrays.asList(300L,301L,302L)),"A slow OPEN cannot block the picker for the entire timeout");
+        manager.addWindow(302,"Food");
+        ui.clickHit("source.300");
+        p.tick(true,true,missed+CookScan.TIMEOUT_MS);
+        check(opens.size()==3,"Choosing a source pauses discovery again");
+        p.tick(false,true,clock+1000);
+        manager.removeWindow(300);manager.removeWindow(302);
+        for(int i=0;i<39;i++)if(i!=1)ground.remove(300L+i);
+        place(500,105.51f,-1,468,"model.container.storagebin.food.","Near the limit");
+        place(501,106f,-1,468,"model.container.storagebin.food.","At the limit");
+        WurmCookWindow.openContents(book);
+        ui.draw();ui.clickHit("cancel");
+        p.tick(true,true,clock+1000);
+        check(opens.size()==3 && p.targets.nodes.containsKey(500L) && p.targets.nodes.containsKey(501L),
+                "No retry from the same spot, and bins at 5.51 and 6 m are manual only");
+        server.sendSingleAction(-1,501,PlayerAction.OPEN);manager.addWindow(501,"At the limit");
+        check(shown.contains(501L),"Manual OPEN at 6 m still reaches the game");
+        x+=.75f;p.tick(true,true,clock+1000);p.tick(true,true,clock+CookScan.STOP_MS);
+        check(Collections.frequency(opens,301L)==2,"Approaching a missed bin allows a new OPEN");
+        server.sendSingleAction(-1,301,PlayerAction.OPEN);manager.addWindow(301,"Food");
+        check(shown.contains(301L),"Manual OPEN still wins");
+        System.out.println("PASS: 39-bin Chop scan stops on pumpkin, resumes in picker, remembers missing replies and permits manual OPEN.");
     }
 }

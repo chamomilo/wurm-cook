@@ -6,7 +6,9 @@ import com.wurmonline.client.renderer.gui.text.ChamomiloUiV1Fonts;
 import com.wurmonline.client.renderer.gui.text.WurmCookBodyFont;
 import org.chamomilo.wurm.ui.v1.UiDensity;
 import org.chamomilo.wurm.ui.v1.UiCanvas;
+import org.chamomilo.wurm.ui.v1.UiButtonMotion;
 import org.chamomilo.wurm.ui.v1.UiButtonSelectionStyle;
+import org.chamomilo.wurm.ui.v1.UiColor;
 import org.chamomilo.wurm.ui.v1.UiPainter;
 import com.wurmonline.client.resources.textures.Texture;
 import com.wurmonline.client.resources.textures.ResourceTexture;
@@ -57,11 +59,14 @@ class CookPaint {
         if (cells==null) cells=new ChamomiloUiV1Canvas(body);
         return cells.begin(q);
     }
-    void queueCell(CookQueueBar bar,int index,int x,int y,boolean lit) {
+    void queueCell(CookQueueBar bar,int index,int x,int y,boolean lit,boolean enabled) {
         UiCanvas canvas=queueCanvas();
-        UiPainter.button(canvas,1f,0f,0f,bar.scale,1f,x,y,bar.cellW,bar.cellH);
+        UiButtonMotion motion=bar.motion[index];
+        UiPainter.button(canvas,motion.brightness(),motion.depth(),motion.hover(),bar.scale,1f,x,y,bar.cellW,bar.cellH);
         UiButtonSelectionStyle.GREEN.paint(canvas,lit,true,bar.scale,1f,x,y,bar.cellW,bar.cellH);
-        styledLabel(bar.numbers[index],x,y,bar.cellW,bar.cellH,lit?0x84e397:0xbca98b,
+        UiColor color=UiButtonSelectionStyle.GREEN.captionColor(lit,enabled || lit,motion.hover());
+        int rgb=(Math.round(color.red*255)<<16) | (Math.round(color.green*255)<<8) | Math.round(color.blue*255);
+        styledLabel(bar.numbers[index],x,y+Math.round(motion.depth()*bar.scale.factor),bar.cellW,bar.cellH,rgb,
                 lit,CookTypography.CENTER,true,bar.pixels);
     }
     void arrow(int x,int y,boolean open,int color) {

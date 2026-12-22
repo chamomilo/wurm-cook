@@ -7,11 +7,14 @@ import java.util.*;
 /** Match the recipe requirement against the real item name, never a custom label. */
 final class CookIngredientFilter {
     private static final Properties GROUPS=new Properties();
+    private static final Map<String,CookIngredientFilter> CHOPPED=new HashMap<>();
     private static final Set<String> COOKED=new HashSet<>(Arrays.asList(
             "cooked","boiled","fried","grilled","roasted","steamed","baked","fire roasted"));
     static {
         try (InputStream in=WurmCookUrl.ingredientGroups()) { GROUPS.load(in); }
         catch (IOException e) { throw new IllegalStateException("Ingredient groups",e); }
+        for (String group:Arrays.asList("veg","herb","mushroom"))
+            CHOPPED.put("chopped "+group,new CookIngredientFilter(GROUPS.getProperty(group).split(","),true,false,"chopped"));
     }
 
     private final Set<String> matches=new HashSet<>();
@@ -19,12 +22,21 @@ final class CookIngredientFilter {
 
     static String[] fishNames() { return GROUPS.getProperty("fish").split(","); }
 
+    // The book names a group, but the result keeps the actual ingredient's
+    // name and icon. For an action, narrow the group to the unit on the knife.
+    static CookIngredientFilter chopped(String recipe,String source) {
+        CookIngredientFilter group=CHOPPED.get(recipe.toLowerCase(Locale.ROOT));
+        if (group==null || source==null) return group;
+        String food=product(source).replace('+',' ').replaceFirst("(?i)^raw ","");
+        return new CookIngredientFilter(new String[]{food},true,false,"chopped");
+    }
+
     static CookIngredientFilter forName(String name) {
         if (CookTargets.blank(name)) return null;
         String base=name.toLowerCase(Locale.ROOT);
         // A linked vegetable preparation specifies the state, even when its
         // parent label is just "any veg". Whole raw vegetables are distinct.
-        if (base.equals("chopped veg") || base.endsWith(" / chopped veg")) base="raw chopped any veg";
+        if (base.equals("chopped veg") || base.endsWith(" / chopped veg")) return CHOPPED.get("chopped veg");
         if (base.equals("mashed veg") || base.endsWith(" / mashed veg")) base="raw mashed any veg";
         if (!base.contains("any ")) return null;
         // The native book can join preparation states with + and append a portion count.

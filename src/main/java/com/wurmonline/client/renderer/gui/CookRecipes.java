@@ -125,6 +125,8 @@ final class CookRecipes {
         if(cutResult!=null)return cutResult.matches(item);
         if(r==CookBread.SLICE)return CookBread.rawSlice(item);
         if(CookSausage.recipe(r))return CookSausage.result(r,item);
+        CookIngredientFilter group=CookIngredientFilter.chopped(r.getName(),null);
+        if(group!=null)return !item.isUnfinished() && group.matches(item.getBaseName());
         return item.getType()==r.getIcon() && CookIngredientFilter.sameProduct(r.getName(),item);
     }
 

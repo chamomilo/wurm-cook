@@ -1,6 +1,7 @@
 package com.wurmonline.client.renderer.gui;
 
 import org.chamomilo.wurm.ui.v1.UiButtonLayout;
+import org.chamomilo.wurm.ui.v1.UiButtonMotion;
 import org.chamomilo.wurm.ui.v1.UiDensity;
 import org.chamomilo.wurm.ui.v1.UiScale;
 
@@ -10,6 +11,7 @@ final class CookQueueBar {
     final int count,width,columns,gap,cellW,cellH,height,pixels;
     final UiScale scale;
     final String[] numbers;
+    final UiButtonMotion[] motion;
 
     CookQueueBar(int count,int width) {
         this.count=count;
@@ -21,9 +23,11 @@ final class CookQueueBar {
         height=((count+columns-1)/columns)*(cellH+gap)-gap;
         scale=cellW==33?UiScale.BASE:new UiScale(cellW/33f);
         numbers=new String[count];
+        motion=new UiButtonMotion[count];
         int size=24;
         for (int i=0;i<count;i++) {
             numbers[i]=Integer.toString(i+1);
+            motion[i]=new UiButtonMotion();
             UiButtonLayout layout=UiButtonLayout.fit(new String[]{numbers[i]},cellW,cellH,UiDensity.HIGH,scale,true);
             size=Math.min(size,layout.fontPixels);
         }

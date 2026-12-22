@@ -38,7 +38,7 @@ final class CookFeatureProbe {
         final Set<Integer> objectCards=new HashSet<>();
         final Set<String> scenes=new HashSet<>();
         final List<Boolean> queueLights=new ArrayList<>();
-        @Override void queueCell(CookQueueBar bar,int index,int x,int y,boolean lit) {
+        @Override void queueCell(CookQueueBar bar,int index,int x,int y,boolean lit,boolean enabled) {
             check(queueLights.size()==index && x>=body.x && y>=body.y && x+bar.cellW<=body.x+body.width &&
                     y+bar.cellH<=body.y+body.height,"Queue cell bounds and order");
             queueLights.add(lit);
@@ -218,9 +218,9 @@ final class CookFeatureProbe {
         testFishFillet(book,ui);
         testCookAction(book,ui);
         testNearbyBin(book,ui,diced);
-        testBulkForm(book.getHud(),body.panel);
         testButter(book,ui);
         testVegetables(book,ui);
+        testBulkForm(book.getHud(),body.panel);
         previewApprovedStates(book,body);
         testCookbooks(book,ui);
         testSausageSteps(book,ui);
@@ -343,6 +343,7 @@ final class CookFeatureProbe {
         ui.click("Slice of Bread");ui.clickHit("preview.select");
         ui.clickHit("receiver.button");ui.clickHit("dest41000");
         check(ui.enabled("cook.tool") && ui.seen.containsKey("Slice up"),"Slicing action ready "+ui.seen.keySet());
+        check(!ui.enabled("cook.queue.0"),"Slice up does not enable Cook batches");
         CookTargets.Node saved=oven;oven=null;t.refresh(hud,true);ui.draw();
         check(p.station.receiving()==41000 && !ui.enabled("cook.tool") && moves.isEmpty() && sent.isEmpty(),
                 "A missing external destination cannot switch to the player inventory");
@@ -456,6 +457,7 @@ final class CookFeatureProbe {
         p.station.equip(CookRecipes.Zone.COOKER,39104);
         ui.draw();
         check(ui.enabled("cook.heat"),"Danky pizza ready for real oven action "+ui.seen.keySet());
+        check(!ui.enabled("cook.queue.0"),"Heat does not enable Cook batches");
         oven=null;
         ui.clickHit("choose");
         check(!recipes.danky && recipes.sorted.size()==before.size() && recipes.current()==pizza,"Reopen at personal book");
@@ -959,6 +961,8 @@ final class CookFeatureProbe {
         Recipe meal=recipe(1355,"meal (meat)","hot food cooking",562);
         Recipe fried=recipe(735,"fried veg","hot food cooking",1158);
         Recipe chopped=recipe(520,"chopped veg","cooking",1158),mashed=recipe(521,"mashed veg","cooking",1158);
+        chopped.setActive(ingredient("knife","knife",-1,false,940));
+        chopped.setTarget(ingredient("raw any veg","raw any veg",-1,false,1158));
         for (Recipe r:Arrays.asList(meal,fried)) {
             r.getContainers().add(new RecipeIngredient("Frying pan",(byte)0,(short)784,(short)-1,false,false,""));
             r.getCookers().add(new RecipeIngredient("Oven",(byte)0,(short)289,(short)-1,false,false,""));
@@ -1019,6 +1023,117 @@ final class CookFeatureProbe {
         check(parent.groupMet.size()==1 && parent.groupExcess.isEmpty(),"The parent meal still accepts several vegetables");
         for(long id:new long[]{24812,24814,24810})inv.removeItem(id);
         System.out.println("PASS: Meal > Fried veg, one-of-two preparation states, duplicates, recovery and one-icon indentation.");
+        testChopQueue(ui,hud,inv,chopped);
+    }
+
+    private static void testChopQueue(Trace ui,HeadsUpDisplay hud,InventoryMetaWindowControl inv,Recipe chopped) {
+        CookPanel p=ui.body.panel;
+        add(inv,42000,-1,20,"inventory","",true,0);
+        add(inv,42001,42000,241,"backpack","",true,0);
+        add(inv,42002,42001,940,"knife","",false,0);
+        add(inv,42003,42000,241,"backpack","pumpkins",true,0);
+        for(int i=0;i<3;i++)add(inv,42004+i,42003,501,"pumpkin","",false,0);
+        add(inv,42007,42000,501,"chopped pumpkin","",false,0);
+        List<String> moves=new ArrayList<>(),sent=new ArrayList<>();
+        CookPanel.RecipeSender sender=p.recipeSender;
+        CookOutput.Transport transfer=p.transfer;
+        p.recipeSender=(a,b,c)->sent.add(c.getId()+"/"+a+"/"+b[0]);
+        p.transfer=(a,b)->moves.add(b+":"+a);
+        queueLimit(hud,8);
+        p.recipes.pin(chopped);p.targets.refresh(hud,true);p.station.sync();ui.draw();
+        ui.clickHit("remember.0.42002");
+        ui.clickHit("select.1.button");ui.clickHit("source.42003");
+        for(int i=0;i<3;i++)ui.clickHit("cook.prepare");
+        lights(ui,3,8);
+        for(int i=0;i<3;i++) {
+            long id=42004+i;
+            check(moves.size()==i+1 && moves.get(i).equals(id+":42000") && sent.size()==i,
+                    "Withdraw one pumpkin at a time "+moves);
+            inv.removeItem(id);add(inv,id,42000,501,"pumpkin","",false,0);
+            observePair(p,hud);
+            check(sent.size()==i+1 && sent.get(i).equals("8520/42002/"+id),"Saved knife on this pumpkin "+sent);
+            if(i==0) {
+                inv.removeItem(id);
+                add(inv,42008,42000,714,"chopped carrot","",false,0);
+                observePair(p,hud);
+                check(moves.size()==1 && p.output.queued()==3,"Neither old pumpkin nor unrelated chop confirms this job");
+                add(inv,42009,42000,501,"chopped pumpkin","",false,0);
+            } else if(i==1) {
+                inv.removeItem(id);add(inv,id,42000,501,"raw chopped pumpkin","",false,0);
+            } else {
+                add(inv,42010,42000,501,"raw+chopped pumpkin","",false,0);
+                observePair(p,hud);
+                check(p.output.queued()==1,"Wait for consumption after early result");
+                inv.removeItem(id);
+            }
+            observePair(p,hud);ui.draw();lights(ui,2-i,8);
+        }
+        check(moves.size()==3 && sent.size()==3 && p.output.delivered(chopped),"Exactly three confirmed chops");
+        check(p.recipes.matchesResult(p.targets.items.get(42009L)) &&
+                CookIngredientFilter.chopped("Chopped herb","oleander").matches("chopped oleander") &&
+                CookIngredientFilter.chopped("Chopped mushroom","black mushroom").matches("chopped black mushroom") &&
+                CookIngredientFilter.chopped("chopped veg","raw pile of garlic").matches("chopped pile of garlic") &&
+                !CookIngredientFilter.chopped("chopped veg","pumpkin").matches("mashed pumpkin"),
+                "Concrete group products preserve preparation and ingredient");
+
+        for (int count:new int[]{1,4,8}) {
+            moves.clear();sent.clear();
+            check(!ui.enabled("cook.prepare") && !ui.enabled("cook.queue.7"),"No batch without green Cook");
+            ui.clickHit("cook.queue.7");lights(ui,0,8);
+            for (int i=0;i<8;i++) add(inv,42100+i,42003,501,"pumpkin","",false,0);
+            observePair(p,hud);ui.draw();
+            String key="cook.queue."+(count-1);
+            check(ui.enabled("cook.prepare") && ui.enabled(key),"Cook and number ready for "+count);
+            ui.clickHit(key);lights(ui,count,8);
+            check(moves.size()==1 && sent.isEmpty(),"A batch starts only its first move");
+            String out=System.getProperty("cook.preview.dir");
+            if (out!=null && count==4) new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-queue-four.png");
+            if (count==8) {
+                check(!ui.enabled("cook.queue.0") && !ui.enabled(key),"Full queue disables numbers");
+                ui.clickHit(key);lights(ui,8,8);
+            }
+            for (int i=0;i<count;i++) {
+                long id=42100+i;
+                check(moves.size()==i+1 && moves.get(i).equals(id+":42000"),"Separate AUTO-PICK reservations "+moves);
+                inv.removeItem(id);add(inv,id,42000,501,"pumpkin","",false,0);
+                observePair(p,hud);
+                check(sent.size()==i+1 && sent.get(i).equals("8520/42002/"+id),"Batch chop "+sent);
+                inv.removeItem(id);add(inv,id+20,42000,501,"chopped pumpkin","",false,0);
+                observePair(p,hud);ui.draw();lights(ui,count-1-i,8);
+            }
+            check(moves.size()==count && sent.size()==count && p.output.delivered(chopped),"Exact batch "+count);
+            for (int i=0;i<8;i++) inv.removeItem(42100+i+(i<count?20:0));
+            observePair(p,hud);ui.draw();
+            System.out.println("PASS: One click on "+count+" queued and completed "+count+" AUTO-PICK chops in sequence.");
+        }
+
+        oven=new CookTargets.Node(42020,468,"food storage bin","food storage bin");
+        ovenInventory=new InventoryMetaWindowManager().getPlayerInventory();
+        InventoryMetaWindowControl fsb=(InventoryMetaWindowControl)ovenInventory;
+        add(fsb,42021,-1,501,"pumpkin (1167x)","",false,0);
+        moves.clear();sent.clear();observePair(p,hud);ui.draw();
+        ui.clickHit("select.1.button");ui.clickHit("item.42021");
+        ui.clickHit("cook.queue.3");lights(ui,4,8);
+        ui.clickHit("cook.queue.0");lights(ui,5,8);
+        ui.clickHit("cook.queue.7");lights(ui,8,8);
+        for(int i=0;i<8;i++) {
+            long piece=42030+i;
+            answerOne(p);
+            fsb.removeItem(42021);add(fsb,42021,-1,501,"pumpkin ("+(1166-i)+"x)","",false,0);
+            add(inv,piece,42000,501,"pumpkin","",false,0);
+            observePair(p,hud);
+            check(sent.size()==i+1 && sent.get(i).equals("8520/42002/"+piece),"Chop the withdrawn unit "+sent);
+            inv.removeItem(piece);add(inv,piece+10,42000,501,"chopped pumpkin","",false,0);
+            observePair(p,hud);ui.draw();lights(ui,7-i,8);
+        }
+        check(moves.equals(Collections.nCopies(8,"42021:42000")) && p.output.delivered(chopped),
+                "One withdrawal per confirmed FSB chop");
+        for(int i=0;i<8;i++) inv.removeItem(42040+i);
+        oven=null;ovenInventory=null;
+        ui.clickHit("remember.0.42002");
+        for(long id:new long[]{42010,42009,42008,42007,42005,42003,42002,42001,42000})inv.removeItem(id);
+        p.recipeSender=sender;p.transfer=transfer;queueLimit(hud,0);p.targets.refresh(hud,true);
+        System.out.println("PASS: Chopped veg queue, 4 + 1 + 8 capped at eight FSB jobs, pinned knife, new and reused IDs, both receipt orders.");
     }
 
     private static void observePair(CookPanel p,HeadsUpDisplay hud) {
@@ -1186,9 +1301,9 @@ final class CookFeatureProbe {
         observePair(p,hud);ui.draw();
         ui.clickHit("select.0.button");ui.clickHit("item.24701");
         ui.clickHit("select.1.button");ui.clickHit("item.24702");
-        ui.clickHit("cook.prepare");ui.clickHit("cook.prepare");
+        ui.clickHit("cook.queue.3");
         lights(ui,2,4);
-        check(!ui.enabled("cook.prepare"),"Two remaining fillets limit a four-slot queue");
+        check(!ui.enabled("cook.prepare") && !ui.enabled("cook.queue.0"),"Two remaining fillets limit a four-slot queue");
         for (int i=0;i<2;i++) {
             long salt=24720+3*i,pork=salt+1,result=pork+1;
             check(moves.size()==3*i+1 && moves.get(3*i).equals("24701:24500"),"Start only the first withdrawal "+moves);

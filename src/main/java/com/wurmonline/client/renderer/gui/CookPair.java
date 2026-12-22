@@ -30,6 +30,7 @@ final class CookPair {
     private final boolean[] manual=new boolean[2];
     private final boolean[] autoPick=new boolean[2];
     private CookCut fillet;
+    private CookIngredientFilter chopped;
     private CookFish withdrawnFish;
     private long deadline;
     private boolean sent,consumed;
@@ -267,11 +268,13 @@ final class CookPair {
         }
         if (CookPreparations.local(recipe) && !CookPreparations.ready(recipe,t,lines[1],ids[1],ids[0]))
             return fail("Ingredient unavailable");
-        fillet=CookCut.result(recipe,t.items.get(ids[1]));
-        if(recipe==CookBread.SLICE)material=t.items.get(ids[1]).getMaterialId();
+        InventoryMetaItem target=t.items.get(ids[1]);
+        fillet=CookCut.result(recipe,target);
+        chopped=CookIngredientFilter.chopped(recipe.getName(),target.getBaseName());
+        if(recipe==CookBread.SLICE)material=target.getMaterialId();
         expected=space.results;
         streamFish=space.streamFish;
-        oldWeight=t.items.get(ids[1]).getWeight();
+        oldWeight=target.getWeight();
         deadline=now+30000;
         sent=true;
         request(()->cook.accept(ids[0],ids[1]));
@@ -324,6 +327,7 @@ final class CookPair {
 
     private boolean matches(InventoryMetaItem item) {
         if(recipe==CookBread.SLICE && material!=0 && item.getMaterialId()!=material)return false;
+        if (chopped!=null) return !item.isUnfinished() && chopped.matches(item.getBaseName());
         return matches(recipe,fillet,item);
     }
 
@@ -332,6 +336,8 @@ final class CookPair {
         if (fillet!=null) return fillet.matches(item);
         if (recipe==CookBread.SLICE) return CookBread.rawSlice(item);
         if (CookSausage.recipe(recipe)) return CookSausage.result(recipe,item);
+        CookIngredientFilter group=CookIngredientFilter.chopped(recipe.getName(),null);
+        if (group!=null) return group.matches(item.getBaseName());
         if (item.getType()!=recipe.getIcon()) return false;
         String name=recipe.getName();
         if (CookIngredientFilter.sameProduct(name,item) || CookIngredientFilter.sameProduct("raw "+name,item)) return true;

@@ -9,14 +9,32 @@ import java.util.logging.Logger;
 
 /** HUD-thread inventory requests. The client manager owns the actual live item trees. */
 public final class CookScan implements InventoryMetaListener {
-    static final long STOP_MS=450, INTERVAL_MS=180, TIMEOUT_MS=8000;
+    static final long STOP_MS=450, INTERVAL_MS=180, REPLY_WAIT_MS=1200, TIMEOUT_MS=8000;
+    // Leave room for differences between the rendered and server positions
+    // on new background requests. Already open views keep their normal reach.
+    private static final float OPEN_RADIUS=5.5f;
     private static final Logger LOG=Logger.getLogger("wurm-cook");
     // HeadsUpDisplay.getSourceItemId() with no active tool. -10 is an
     // owner sentinel, not a valid source for the server's action handler.
     private static final long NO_SOURCE=-1L;
     private SimpleServerConnectionClass connection;
     private InventoryMetaWindowManager manager;
-    private final Map<Long,Long> pending=new HashMap<>();
+    private static final class OpenRequest {
+        final long sentAt;
+        final float distance, height;
+        final String details;
+        OpenRequest(CookTargets.Node node,long now) {
+            sentAt=now;
+            distance=node.distance;
+            height=node.heightDelta;
+            details=String.format(Locale.ROOT,"bin=%s icon=%d distance=%.2fm heightDelta=%.2fm name=%s",
+                    node.bin,node.icon,distance,height,node.base.replace('\n',' ').replace('\r',' '));
+        }
+        boolean closer(CookTargets.Node node) {
+            return node.distance<=distance-.5f || Math.abs(node.heightDelta)<=Math.abs(height)-.5f;
+        }
+    }
+    private final Map<Long,OpenRequest> pending=new HashMap<>(), unanswered=new HashMap<>();
     private final Map<Long,InventoryMetaWindowView> hidden=new HashMap<>(), closing=new HashMap<>();
     private final Set<Long> nearby=new LinkedHashSet<>();
     private final Set<Long> queue=new LinkedHashSet<>();
@@ -85,6 +103,7 @@ public final class CookScan implements InventoryMetaListener {
             if (scan.nearby.contains(id)) scan.attempted.add(id);
             scan.queue.remove(id);
             scan.pending.remove(id);
+            scan.unanswered.remove(id);
             scan.release(id);
         }
     }
@@ -109,13 +128,14 @@ public final class CookScan implements InventoryMetaListener {
             manager=server==null?null:world.getInventoryManager();
             active=rebuild=dirty=false;
             nearby.clear(); queue.clear(); attempted.clear(); bulkRows.clear();
-            pending.clear(); hidden.clear(); closing.clear();
+            pending.clear(); unanswered.clear(); hidden.clear(); closing.clear();
             nextSend=stoppedAt=0;
         }
         if (server==null || manager==null) return false;
         if (!pending.isEmpty()) pending.entrySet().removeIf(e->{
-            if (now<e.getValue()) return false;
-            LOG.info("Cooking scan no OPEN reply for "+e.getKey());
+            if (now-e.getValue().sentAt<TIMEOUT_MS) return false;
+            unanswered.put(e.getKey(),e.getValue());
+            LOG.info("Cooking scan no OPEN reply for "+e.getKey()+" "+e.getValue().details);
             return true;
         });
         if (!closing.isEmpty()) closing.entrySet().removeIf(e->manager.getWindow(e.getKey())!=e.getValue());
@@ -157,6 +177,9 @@ public final class CookScan implements InventoryMetaListener {
         if (requested) return;
         if (rebuild) attempted.clear();
         attempted.retainAll(nearby);
+        // Reopening the book from the same spot cannot fix a rejected OPEN.
+        // A manual open, approaching the object or leaving the area can.
+        unanswered.keySet().retainAll(nearby);
         bulkRows.keySet().retainAll(nearby);
         // The world can deliver new ground objects after the first snapshot,
         // even while the player is stationary. Only request each closed ID once.
@@ -166,6 +189,7 @@ public final class CookScan implements InventoryMetaListener {
         for (boolean bulk:new boolean[]{true,false}) for (CookTargets.Node n:targets.nearby) {
             if (!nearby.contains(n.id) || (n.bin!=CookRules.Bin.OTHER)!=bulk || n.icon==287) continue;
             if (!n.closed && !closing.containsKey(n.id)) {
+                unanswered.remove(n.id);
                 if (!hidden.containsKey(n.id)) attempted.remove(n.id);
                 if (bulk) {
                     int count=targets.inventory(n.id).size();
@@ -174,6 +198,13 @@ public final class CookScan implements InventoryMetaListener {
                 }
             } else {
                 bulkRows.remove(n.id);
+                if (n.distance>OPEN_RADIUS) continue;
+                OpenRequest missed=unanswered.get(n.id);
+                if (missed!=null) {
+                    if (!missed.closer(n)) continue;
+                    unanswered.remove(n.id);
+                    attempted.remove(n.id);
+                }
                 if (pending.containsKey(n.id)) attempted.add(n.id);
                 if (!attempted.contains(n.id)) queue.add(n.id);
             }
@@ -182,44 +213,72 @@ public final class CookScan implements InventoryMetaListener {
         rebuild=false;
     }
 
-    void dispatch(long now) {
+    // A nonzero destination limits new OPENs to the saved receiver. Keep
+    // refreshing inventory rows the server has already offered in either mode.
+    void dispatch(long now,CookTargets targets,long onlyDestination) {
         if (!active || requested || rebuild || now<nextSend) return;
+        // A newly opened FSB may offer its root before sending any ingredients.
+        if (!deferred.isEmpty() && expand(now,true)) return;
+        if (!queue.isEmpty() && (onlyDestination==0 || queue.contains(onlyDestination)) &&
+                !waitingForReply(now) && openNext(now,targets,onlyDestination)) return;
+        if (!deferred.isEmpty()) expand(now,false);
+    }
+
+    // Let a normal reply stop the search. Keep tracking late replies for the
+    // full timeout without blocking all other sources for eight seconds each.
+    private boolean waitingForReply(long now) {
+        for (Map.Entry<Long,OpenRequest> e:pending.entrySet())
+            if (nearby.contains(e.getKey()) && now-e.getValue().sentAt<REPLY_WAIT_MS) return true;
+        return false;
+    }
+
+    private boolean openNext(long now,CookTargets targets,long onlyDestination) {
         Iterator<Long> ids=queue.iterator();
         while (ids.hasNext()) {
             long id=ids.next();
+            if (onlyDestination!=0 && id!=onlyDestination) continue;
             if (closing.containsKey(id) || pending.containsKey(id)) continue;
             ids.remove();
-            if (manager.getWindow(id) instanceof InventoryMetaWindowView) continue;
+            CookTargets.Node node=targets.nodes.get(id);
+            if (node==null || !node.closed || node.distance>OPEN_RADIUS ||
+                    manager.getWindow(id) instanceof InventoryMetaWindowView) continue;
             nextSend=now+INTERVAL_MS;
             attempted.add(id);
-            pending.put(id,now+TIMEOUT_MS);
+            OpenRequest request=new OpenRequest(node,now);
+            pending.put(id,request);
             sending=true;
             try {
                 connection.sendAction(NO_SOURCE,new long[]{id},PlayerAction.OPEN);
-                LOG.info("Cooking scan OPEN "+id);
+                LOG.info("Cooking scan OPEN "+id+" "+request.details);
             }
             finally { sending=false; }
-            return;
+            return true;
         }
-        if (deferred.isEmpty()) return;
+        return false;
+    }
+
+    private boolean expand(long now,boolean rootOnly) {
         Iterator<Map.Entry<InventoryMetaWindowView,Set<Long>>> windows=deferred.entrySet().iterator();
         while (windows.hasNext()) {
             Map.Entry<InventoryMetaWindowView,Set<Long>> entry=windows.next();
             if (entry.getValue().isEmpty()) { windows.remove(); continue; }
             InventoryMetaWindowView view=entry.getKey();
             long window=view.getWindowId();
+            if (rootOnly && !entry.getValue().contains(window)) continue;
             if (view!=manager.getPlayerInventory() && view!=manager.getPlayerEquipment() &&
                     (!nearby.contains(window) || closing.containsKey(window) || manager.getWindow(window)!=view)) continue;
             Iterator<Long> parents=entry.getValue().iterator();
             while (parents.hasNext()) {
                 long parent=parents.next();
+                if (rootOnly && parent!=window) continue;
                 parents.remove();
                 InventoryMetaItem item=view.getItem(parent);
                 if (item==null || !item.getChildren().isEmpty()) continue;
                 nextSend=now+INTERVAL_MS;
                 connection.sendOpenInventory(window,parent);
-                return;
+                return true;
             }
         }
+        return false;
     }
 }

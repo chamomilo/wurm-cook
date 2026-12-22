@@ -7,6 +7,7 @@ import java.util.*;
 
 /** One routing decision per actual item. Failed deliveries never resend the result. */
 final class CookOutput implements InventoryMetaListener {
+    private static final java.util.logging.Logger LOG=java.util.logging.Logger.getLogger("wurm-cook");
     interface Transport { void move(long destination, long id); }
     static final long TIMEOUT=5000;
     private final Transport wire;
@@ -130,14 +131,16 @@ final class CookOutput implements InventoryMetaListener {
         }
     }
 
-    void enqueue(CookTargets t,CookPair job,int limit,long now) {
-        if (!canQueue(limit) || full(job.destination()) || job.conflicts(t,this)) return;
+    boolean enqueue(CookTargets t,CookPair job,int limit,long now) {
+        if (!canQueue(limit) || full(job.destination()) || job.conflicts(t,this)) return false;
         queue.addLast(job);
         if (queue.size()==1) {
             arm(false,t);
             deliveredUntil=errorUntil=0;
             observePair(t,now);
         }
+        // Starting the first job can fail immediately and clear the queue.
+        return queue.peekLast()==job;
     }
 
     void observePair(CookTargets t,long now) {
@@ -156,8 +159,10 @@ final class CookOutput implements InventoryMetaListener {
                 deliveredUntil=now+4000;
                 stopWatching();
                 queue.removeFirst();
+                LOG.info("Cooking queue completed recipe="+pair.recipe.getName()+" remaining="+queue.size());
                 if (!queue.isEmpty() && pair.singleUse()) {
                     lastError="Selected ingredient used. Queue cleared";
+                    LOG.info("Cooking queue cleared remaining="+queue.size()+" reason="+lastError);
                     failedRecipe=deliveredRecipe;
                     errorUntil=now+4000;
                     queue.clear();
@@ -166,6 +171,8 @@ final class CookOutput implements InventoryMetaListener {
                 continue;
             }
             if (!pair.failed()) return;
+            LOG.info("Cooking queue stopped recipe="+pair.recipe.getName()+" stage="+pair.progress()+
+                    " jobs="+queue.size()+" reason="+pair.error);
             if (pair.blocked!=null) {
                 fullOutputs.put(pair.destination(),new FullOutput(t,pair.blocked.to,pair.blocked.id));
             } else {

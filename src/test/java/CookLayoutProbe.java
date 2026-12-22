@@ -3,6 +3,8 @@ package com.wurmonline.client.renderer.gui;
 public final class CookLayoutProbe {
     public static final java.util.Set<String> painted=new java.util.HashSet<>();
     public static int bookToggles;
+    public static HeadsUpDisplay keyHud;
+    public static int stops,menus;
     public static com.wurmonline.client.comm.SimpleServerConnectionClass server;
     static final java.util.List<String> answers=new java.util.ArrayList<>();
     public static void captureAnswer(java.util.Map<String,String> values,String button) {
@@ -45,6 +47,7 @@ public final class CookLayoutProbe {
 
     public static void main(String[] args) {
         HeadsUpDisplay hud = new HeadsUpDisplay(null, null);
+        keyHud=hud;
         WurmComponent.hud = hud;
         WurmComponent.SCREEN_WIDTH = 1920;
         WurmComponent.SCREEN_HEIGHT = 1080;

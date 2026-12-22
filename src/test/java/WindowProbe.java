@@ -15,6 +15,9 @@ public final class WindowProbe {
         try (java.io.InputStream in=java.nio.file.Files.newInputStream(java.nio.file.Paths.get("connection.class"))) {
             pool.makeClass(in);
         }
+        try (java.io.InputStream in=java.nio.file.Files.newInputStream(java.nio.file.Paths.get("player.class"))) {
+            pool.makeClass(in);
+        }
         CtClass fonts = pool.get(gui + "text.TextFont");
         // Keep Remastered's real catalogue and raster selection. Replace only the GL upload.
         pool.get("com.wurmonline.client.resources.textures.ImageTextureLoader").getDeclaredMethod("loadNowrapNearestTexture")
@@ -73,7 +76,11 @@ public final class WindowProbe {
         if (world.getClassInitializer()!=null) world.getClassInitializer().setBody("{}");
         CtClass player=pool.get("com.wurmonline.client.game.PlayerObj");
         if (player.getClassInitializer()!=null) player.getClassInitializer().setBody("{}");
-        player.getDeclaredConstructors()[0].setBody("{}");
+        player.getDeclaredConstructors()[0].setBody("{this.worldused=$1;this.keys=new java.util.HashSet();this.tempKeys=new java.util.HashSet();}");
+        world.getDeclaredMethod("getHud").setBody("{return "+gui+"CookLayoutProbe.keyHud;}");
+        world.getDeclaredMethod("sendLocalAction").setBody("{if($1==com.wurmonline.shared.constants.PlayerAction.STOP) "+
+                gui+"CookLayoutProbe.stops++;}");
+        hud.getDeclaredMethod("toggleMainMenu").setBody("{"+gui+"CookLayoutProbe.menus++;return true;}");
         player.getDeclaredMethod("getPlayerName").setBody("{return \"CookTester\";}");
         world.getDeclaredConstructors()[0].setBody("{this.inventoryManager=new com.wurmonline.client.game.inventory.InventoryMetaWindowManager();"+
                 "this.player=new com.wurmonline.client.game.PlayerObj(this);this.serverName=\"Test world\";}");

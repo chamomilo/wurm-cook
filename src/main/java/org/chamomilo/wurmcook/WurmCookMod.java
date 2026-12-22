@@ -44,6 +44,13 @@ public final class WurmCookMod implements WurmClientMod, PreInitable {
             CtMethod add=pool.get(GUI+"HeadsUpDisplay").getDeclaredMethod("addDynamicComponent");
             add.insertBefore("{if("+bulk+"receive(this,(Object)$1)) return;}");
             add.setAttribute("WurmCookBulkV1",new byte[]{1});
+            // Handle the bound command, after the native input fields and popups
+            // have had their chance to consume Escape. Key-up stays native.
+            CtMethod key=pool.get("com.wurmonline.client.game.PlayerObj").getDeclaredMethod("toggleKey");
+            String command="com.wurmonline.client.console.ActionClass.";
+            key.insertBefore("{ if ($2 && ($1=="+command+"STOP_OR_MAIN_MENU || $1=="+command+"STOP) && "+
+                    GUI+"WurmCookWindow.stopCurrent(this.worldused.getHud())) return; }");
+            key.setAttribute("WurmCookStopV1",new byte[]{1});
             // A transfer can still be awaiting acknowledgement after Cookbook closes.
             pool.get(GUI + "HeadsUpDisplay").getDeclaredMethod("gameTick").insertAfter(
                     "{ " + GUI + "WurmCookWindow.pending(this); }");

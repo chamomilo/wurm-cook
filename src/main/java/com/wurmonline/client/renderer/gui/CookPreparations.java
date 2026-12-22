@@ -43,14 +43,19 @@ final class CookPreparations {
             if(recipes.values().stream().noneMatch(r->r.getName().equalsIgnoreCase(local.getName())))
                 recipes.put(local.getRecipeId(),local);
     }
-    static boolean local(Recipe recipe) { return recipe==MEAT || recipe==FISH; }
+    static boolean local(Recipe recipe) { return recipe==MEAT || recipe==FISH || recipe==CookBread.SLICE; }
     static boolean fish(Recipe recipe) { return recipe==FISH; }
+    static String actionName(Recipe recipe) {
+        return recipe==CookBread.SLICE?"Slice up":local(recipe)?"Fillet":"Cook";
+    }
     static int portions(Recipe recipe,int grams) {
+        if(recipe==CookBread.SLICE)return CookBread.portions(grams);
         // MethodsItems.filetFish consumes a further tenth between successive fillets.
         int extra=fish(recipe)?FILLET_GRAMS/10:0;
         return (grams+extra)/(FILLET_GRAMS+extra);
     }
     static Recipe ingredient(String name,Map<Short,Recipe> recipes) {
+        if(CookBread.requirement(name))return CookBread.SLICE;
         CookCut cut=CookCut.parse(name);
         if(cut==null || !cut.fillet || cut instanceof CookFish && ((CookFish)cut).chopped)return null;
         Recipe local=cut instanceof CookFish?FISH:MEAT;
@@ -75,27 +80,36 @@ final class CookPreparations {
                 item.getType()==1201 && ("carving knife".equalsIgnoreCase(base)||"crude knife".equalsIgnoreCase(base)) ||
                 item.getType()==1379 && "sacrificial knife".equalsIgnoreCase(base);
     }
+    private static boolean slicingKnife(InventoryMetaItem item) {
+        return knife(item) || item.getType()==940 && "knife".equalsIgnoreCase(item.getBaseName());
+    }
+    static List<CookRecipes.Line> sliceLines(Recipe bread) {
+        return Arrays.asList(
+            new CookRecipes.Line("Tool","Knife",CookRecipes.Zone.TOOL,(short)940,null,CookPreparations::slicingKnife),
+            new CookRecipes.Line("Target","Bread",CookRecipes.Zone.INGREDIENT,CookBread.ICON,bread,CookBread::loaf));
+    }
     static List<CookRecipes.Line> describe(Recipe recipe) {
         return Arrays.asList(
             new CookRecipes.Line("Tool","Knife",CookRecipes.Zone.TOOL,(short)755,null,CookPreparations::knife),
             fish(recipe)?new CookRecipes.Line("Target","Any fish",CookRecipes.Zone.INGREDIENT,CookFish.WHOLE,null):
                          new CookRecipes.Line("Target","Meat",CookRecipes.Zone.INGREDIENT,(short)503,null));
     }
-    static String portionIssue(CookTargets targets,InventoryMetaItem item) {
+    static String portionIssue(Recipe recipe,CookTargets targets,InventoryMetaItem item) {
         // For an FSB row getFullWeight(false) carries stored volume, not the
         // weight of one cut. A 3x meat row can therefore report just 0.252.
         if (targets.bulk(item.getId())) {
             int units=CookBulk.count(item);
             return units>0 || units<0 && item.getWeight()>0?"":"Ingredient unavailable";
         }
+        if (recipe==CookBread.SLICE)return CookJug.grams(item)>0?"":"Ingredient unavailable";
         return CookJug.grams(item)>=FILLET_GRAMS?"":item.getType()==CookFish.WHOLE?"Need 300 g of fish":"Need 300 g of meat";
     }
-    static boolean suitable(CookTargets targets,CookRecipes.Line required,long target,long knife) {
+    static boolean suitable(Recipe recipe,CookTargets targets,CookRecipes.Line required,long target,long knife) {
         InventoryMetaItem source=targets.items.get(target),tool=targets.items.get(knife);
-        return source!=null && tool!=null && required.matches(source) && knife(tool) && targets.carried(knife)
-                && portionIssue(targets,source).isEmpty();
+        return source!=null && tool!=null && required.matches(source) && targets.carried(knife)
+                && (recipe==CookBread.SLICE?slicingKnife(tool):knife(tool)) && portionIssue(recipe,targets,source).isEmpty();
     }
-    static boolean ready(CookTargets targets,CookRecipes.Line required,long target,long knife) {
-        return targets.carried(target) && !targets.bulk(target) && suitable(targets,required,target,knife);
+    static boolean ready(Recipe recipe,CookTargets targets,CookRecipes.Line required,long target,long knife) {
+        return Objects.equals(targets.parents.get(target),targets.main.id) && suitable(recipe,targets,required,target,knife);
     }
 }

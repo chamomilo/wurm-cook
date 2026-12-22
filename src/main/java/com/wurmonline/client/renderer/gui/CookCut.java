@@ -31,7 +31,9 @@ abstract class CookCut {
     }
 
     static CookCut result(Recipe recipe,InventoryMetaItem source) {
-        if(source==null)return null;
+        if(source==null || recipe==CookBread.SLICE)return null;
+        if("diced meat".equalsIgnoreCase(recipe.getName()) || "minced meat".equalsIgnoreCase(recipe.getName()))
+            return CookMeat.parse(recipe.getName());
         if(CookPreparations.local(recipe) && !CookPreparations.fish(recipe))return CookMeat.filletOf(source);
         if(CookPreparations.fish(recipe) || "chopped fish fillet".equalsIgnoreCase(recipe.getName())) {
             CookFish fish=CookFish.productOf(source);

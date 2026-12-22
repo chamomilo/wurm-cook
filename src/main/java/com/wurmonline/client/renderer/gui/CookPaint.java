@@ -5,6 +5,9 @@ import com.wurmonline.client.renderer.gui.text.TextFont;
 import com.wurmonline.client.renderer.gui.text.ChamomiloUiV1Fonts;
 import com.wurmonline.client.renderer.gui.text.WurmCookBodyFont;
 import org.chamomilo.wurm.ui.v1.UiDensity;
+import org.chamomilo.wurm.ui.v1.UiCanvas;
+import org.chamomilo.wurm.ui.v1.UiButtonSelectionStyle;
+import org.chamomilo.wurm.ui.v1.UiPainter;
 import com.wurmonline.client.resources.textures.Texture;
 import com.wurmonline.client.resources.textures.ResourceTexture;
 import com.wurmonline.client.resources.textures.ResourceTextureLoader;
@@ -18,6 +21,7 @@ class CookPaint {
     static final int CREAM=0xf5ebd0, GOLD=0xf2cc81, HOVER=0xfff09a, GREEN=0xb6f79c, WARNING=0xffb184, ERROR=0xff9991;
     final WurmCookWindow body;
     Queue q;
+    private ChamomiloUiV1Canvas cells;
     private final Map<String,ResourceTexture> artwork=new HashMap<>();
     CookPaint(WurmCookWindow body) { this.body=body; }
     void begin(Queue queue) { q=queue; }
@@ -48,6 +52,17 @@ class CookPaint {
     void action(String key,int x,int y,int w,int h,boolean hover,boolean pressed) {
         fill(x,y,w,h,hover?HOVER:0xb18951);
         fill(x+2,y+2,w-4,h-4,pressed?0x3a2918:0x654222);
+    }
+    UiCanvas queueCanvas() {
+        if (cells==null) cells=new ChamomiloUiV1Canvas(body);
+        return cells.begin(q);
+    }
+    void queueCell(CookQueueBar bar,int index,int x,int y,boolean lit) {
+        UiCanvas canvas=queueCanvas();
+        UiPainter.button(canvas,1f,0f,0f,bar.scale,1f,x,y,bar.cellW,bar.cellH);
+        UiButtonSelectionStyle.GREEN.paint(canvas,lit,true,bar.scale,1f,x,y,bar.cellW,bar.cellH);
+        styledLabel(bar.numbers[index],x,y,bar.cellW,bar.cellH,lit?0x84e397:0xbca98b,
+                lit,CookTypography.CENTER,true,bar.pixels);
     }
     void arrow(int x,int y,boolean open,int color) {
         for(int i=0;i<5;i++) {

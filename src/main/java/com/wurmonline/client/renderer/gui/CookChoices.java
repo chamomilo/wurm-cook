@@ -102,12 +102,17 @@ final class CookChoices {
         }
     }
     private final Map<String,Supply> supplies=new HashMap<>();
+    java.util.function.LongPredicate reserved=id->false;
     void chooseSupply(String slot,long parent,Option item) {
         supplies.put(slot,new Supply(parent,item));
     }
     boolean hasAutoPick(String slot) {
         Supply choice=supplies.get(slot);
         return choice!=null && choice.automatic;
+    }
+    boolean manual(String slot,long id) {
+        Supply source=supplies.get(slot);
+        return source!=null && !source.automatic && source.manualId==id;
     }
     void repick() {
         for (Supply choice:supplies.values()) if (choice.automatic) choice.chosen=null;
@@ -134,7 +139,10 @@ final class CookChoices {
     }
     Option ingredient(String slot,List<Option> rows,CookTargets targets) {
         Supply source=supplies.get(slot);
-        if (source==null) return rows.isEmpty()?null:rows.get(0);
+        if (source==null) {
+            for (Option o:rows) if (!reserved.test(o.id)) return o;
+            return null;
+        }
         Option previous=source.chosen,best=null;
         for (Option o:rows) {
             if (!Objects.equals(targets.parents.get(o.id),source.parent)) continue;
@@ -142,6 +150,7 @@ final class CookChoices {
                 if (o.id==source.manualId) return source.chosen=o;
                 continue;
             }
+            if (reserved.test(o.id)) continue;
             if (previous!=null && o.id==previous.id && o.weight>=previous.weight)
                 return source.chosen=o;
             if (best==null || o.quality>best.quality) best=o;

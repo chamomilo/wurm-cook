@@ -20,8 +20,8 @@ final class CookDistribution {
     }
 
     static boolean pan(InventoryMetaItem item) {
-        return item.getType()==784 || "frying pan".equalsIgnoreCase(item.getBaseName()) ||
-                "sauce pan".equalsIgnoreCase(item.getBaseName());
+        String base=CookRules.vesselName(item.getType(),item.getBaseName());
+        return item.getType()==784 || "frying pan".equalsIgnoreCase(base) || "sauce pan".equalsIgnoreCase(base);
     }
     private boolean matches(InventoryMetaItem item) {
         return key==null?pan(item):key.equals(parent+":"+CookInventory.groupKey(item));

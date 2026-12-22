@@ -41,6 +41,7 @@ final class CookDanky {
                 }
             }
         } catch(IOException ex) { throw new IllegalStateException("Danky cookbook",ex); }
+        catalog.add(CookBread.SLICE);
     }
 
     Recipe lookup(short id) {
@@ -55,9 +56,15 @@ final class CookDanky {
         Map<String,Integer> groups=new HashMap<>();
         for(String[] row:card.rows) {
             String role=row[0],name=row[2];
+            // WU-0546 creates the skin from a bladder. Only the heat recipes consume it.
+            if(recipe.getRecipeId()==-546 && "Container".equals(role))continue;
             Zone zone="Cooker".equals(role)?Zone.COOKER:"Container".equals(role)?Zone.CONTAINER:
                     "Tool".equals(role)?Zone.TOOL:Zone.INGREDIENT;
             Recipe link=row[3].isEmpty()?null:lookup(key(row[3]));
+            if(link==null && zone==Zone.INGREDIENT) {
+                if(name.matches("(?i)any (raw )?diced meat"))link=lookup((short)-510);
+                if(name.matches("(?i)any (raw )?minced meat"))link=lookup((short)-515);
+            }
             if(reference(link) && cards.get(link.getRecipeId()).rows.isEmpty())link=null;
             if(link==null && zone==Zone.INGREDIENT) {
                 link=CookPreparations.ingredient(name,known);

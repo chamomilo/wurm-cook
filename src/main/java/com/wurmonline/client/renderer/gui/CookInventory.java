@@ -17,7 +17,14 @@ final class CookInventory {
         }
     }
     static String groupKey(InventoryMetaItem item) {
-        return "group:"+item.getType()+":"+item.getDisplayName().toLowerCase(Locale.ROOT);
+        String display=item.getDisplayName().toLowerCase(Locale.ROOT);
+        String base=item.getBaseName().toLowerCase(Locale.ROOT);
+        String plain=CookRules.vesselName(item.getType(),base);
+        if (!plain.equals(base)) {
+            int at=display.indexOf(base);
+            if(at>=0)display=display.substring(0,at)+plain+display.substring(at+base.length());
+        }
+        return "group:"+item.getType()+":"+display;
     }
     String query="";
     int sort=-1;

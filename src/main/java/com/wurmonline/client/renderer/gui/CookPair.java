@@ -12,6 +12,8 @@ final class CookPair {
     private final BiConsumer<Long,Long> cook;
     private final CookRecipes.Line[] lines;
     private final long[] ids,parents;
+    private final Map<Long,CookRecipes.Line> vesselInputs;
+    private final Map<Long,Integer> vesselWeights;
     private final Set<Long> before=new HashSet<>();
     private final Map<Long,Long> candidates=new LinkedHashMap<>();
     private final Deque<Long> remainingResults=new ArrayDeque<>();
@@ -25,6 +27,8 @@ final class CookPair {
     private int oldCount;
     private byte material,rarity;
     private final boolean paired;
+    private final boolean[] manual=new boolean[2];
+    private final boolean[] autoPick=new boolean[2];
     private CookCut fillet;
     private CookFish withdrawnFish;
     private long deadline;
@@ -47,13 +51,84 @@ final class CookPair {
         this.destination=live.vessel;
         this.distribution=distribution;
         this.cook=cook;
-        paired=recipes.paired();
-        ids=new long[]{active,live.targetItem};
+        paired=recipes.paired() || live.receiver && live.byId.containsKey(active);
+        ids=new long[]{active,live.receiver?live.targetItem:live.vessel};
         parents=new long[]{active==0?0L:t.parents.get(active),t.parents.get(ids[1])};
-        lines=new CookRecipes.Line[]{null,live.byId.get(ids[1]).line};
+        lines=new CookRecipes.Line[2];
+        if (live.receiver) {
+            lines[1]=live.byId.get(ids[1]).line;
+            vesselInputs=null;
+            vesselWeights=null;
+        } else {
+            vesselInputs=new HashMap<>();
+            vesselWeights=new HashMap<>();
+            for (Map.Entry<Long,CookContents.Portion> entry:live.byId.entrySet()) {
+                vesselInputs.put(entry.getKey(),entry.getValue().line);
+                vesselWeights.put(entry.getKey(),CookJug.grams(t.items.get(entry.getKey())));
+            }
+        }
         if (paired) lines[0]=live.byId.get(active).line;
-        else for (CookRecipes.Line line:recipes.currentLines)
-            if (line.zone==CookRecipes.Zone.TOOL) {lines[0]=line;break;}
+        else if (active>0) for (CookRecipes.Line line:recipes.currentLines)
+            if ((line.zone==CookRecipes.Zone.TOOL || "Active".equals(line.role)) &&
+                    line.matches(t.items.get(active))) {lines[0]=line;break;}
+        if (live.receiver) for (int i=paired?0:1;i<2;i++) {
+            String slot=CookJug.slot(recipe,recipes.currentLines.indexOf(lines[i]),lines[i]);
+            manual[i]=!t.bulk(ids[i]) && t.choices.manual(slot,ids[i]);
+            autoPick[i]=t.choices.hasAutoPick(slot);
+        }
+    }
+
+    boolean conflicts(CookTargets t,CookOutput output) {
+        if (!manual[1] && output.reserved(t,ids[1]) || paired && !manual[0] && output.reserved(t,ids[0])) return true;
+        if (vesselInputs!=null)
+            for (long id:vesselInputs.keySet()) if (output.reserved(t,id)) return true;
+        return false;
+    }
+
+    // A manually selected physical item authorizes only this item. A selected
+    // bulk row instead authorizes one new unit for each queued action.
+    boolean singleUse() { return manual[0] || manual[1]; }
+
+    // STOP applies to the recipe action only. An inventory move already on
+    // the wire has no undo. Wait for its receipt without advancing this job.
+    boolean needsStop() { return sent && !consumed; }
+    void cancel(CookBulk bulk) {
+        if (withdrawing>=0 && fromBulk) bulk.skipPending(ids[withdrawing],()->withdrawing=-1);
+    }
+    boolean movesSettled(CookTargets t,long now) {
+        if (withdrawing>=0 && !withdraw(t)) return false;
+        return checkDeliveries(t,now) && deliveries.isEmpty();
+    }
+
+    // A queued AUTO-PICK keeps its source even if the player changes cards.
+    // If the reserved unit disappeared, only that source may supply another.
+    void refreshSources(CookTargets t) {
+        for (int i=0;i<2;i++) if (autoPick[i]) {
+            InventoryMetaItem item=t.items.get(ids[i]);
+            if (item!=null && !item.isUnfinished() && lines[i].matches(item)
+                    && Objects.equals(t.parents.get(ids[i]),parents[i])) continue;
+            for (CookChoices.Option option:t.choices.list(t,lines[i])) {
+                if (option.id==ids[1-i] || option.id==destination || t.inside(destination,option.id) ||
+                        !Objects.equals(t.parents.get(option.id),parents[i])) continue;
+                if (CookPreparations.local(recipe) &&
+                        !CookPreparations.portionIssue(recipe,t,t.items.get(option.id)).isEmpty()) continue;
+                ids[i]=option.id;
+                break;
+            }
+        }
+    }
+
+    // ids[] follows each ingredient from the original row to its physical ID.
+    // Once a bulk decrement arrives, the live count already excludes that unit.
+    boolean reserves(CookTargets t,long id) {
+        if (vesselInputs!=null && vesselInputs.containsKey(id)) return true;
+        if (withdrawing>=0 && fromBulk) {
+            InventoryMetaItem item=t.items.get(id);
+            if (id==ids[withdrawing] && item!=null && oldCount>0 && CookBulk.count(item)==oldCount-1) return false;
+            if (!before.contains(id) && item!=null && Objects.equals(t.parents.get(id),t.main.id)
+                    && lines[withdrawing].matches(item)) return true;
+        }
+        return id==ids[1] || paired && id==ids[0];
     }
 
     private static boolean outsideMain(CookTargets t,long id) {
@@ -92,7 +167,7 @@ final class CookPair {
                     (Objects.equals(t.parents.get(target),owner)?1:0);
             outputFree=distribution==null && node!=null && !node.playerInventory && node.bin==CookRules.Bin.OTHER?
                     Math.max(0,100-t.inventory(owner).size()+leaving):Integer.MAX_VALUE;
-            String portionIssue=local && ingredient!=null?CookPreparations.portionIssue(t,ingredient):"";
+            String portionIssue=local && ingredient!=null?CookPreparations.portionIssue(recipe,t,ingredient):"";
             issue=free<needed?"Free inventory slots":!portionIssue.isEmpty()?portionIssue:
                     vessels==0?(distribution.key==null?"No empty pans":"Distribution complete"):
                     vessels<results?"Not enough containers":node==null?"Out of reach":
@@ -146,11 +221,12 @@ final class CookPair {
     void keepWithdrawals(CookTargets t) {
         for (int i=0;i<2;i++) if (staged[i] && Objects.equals(t.parents.get(ids[i]),t.main.id)) {
             for (CookChoices.Option item:t.choices.list(t,lines[i])) if (item.id==ids[i])
-                t.choices.chooseSupply(CookJug.slot(recipe,i,lines[i]),t.main.id,item);
+                t.choices.chooseSupply(CookJug.slot(recipe,lines[0]==null?0:i,lines[i]),t.main.id,item);
         }
     }
 
     boolean advance(CookTargets t,CookOutput.Transport wire,long now) {
+        if (vesselInputs!=null) return advanceVessel(t,now);
         if (!deliveries.isEmpty()) {
             if (!checkDeliveries(t,now)) return false;
             if (!streamFish) return deliveries.isEmpty() && deliverNext(t,wire,now);
@@ -163,9 +239,6 @@ final class CookPair {
             return false;
         }
         if (failed()) return false;
-        Space space=new Space(t,recipe,destination,distribution,paired,ids[0],ids[1]);
-        String issue=space.issue;
-        if (!issue.isEmpty()) return fail(issue.equals("Free inventory slots")?"Not enough slots":issue);
         for (int i=0;i<2;i++) {
             if (i==0 && !paired && ids[0]==0) continue;
             InventoryMetaItem item=t.items.get(ids[i]);
@@ -174,6 +247,9 @@ final class CookPair {
                     !Objects.equals(t.parents.get(ids[i]),parents[i]) || !t.nodes.containsKey(parents[i]))
                 return fail("Ingredient unavailable");
         }
+        Space space=new Space(t,recipe,destination,distribution,paired,ids[0],ids[1]);
+        String issue=space.issue;
+        if (!issue.isEmpty()) return fail(issue.equals("Free inventory slots")?"Not enough slots":issue);
         snapshot(t);
         for (int i=paired?0:1;i<2;i++) {
             if (!outsideMain(t,ids[i])) continue;
@@ -189,15 +265,52 @@ final class CookPair {
             request(()->wire.move(t.main.id,ids[withdrawing]));
             return false;
         }
-        if (CookPreparations.local(recipe) && !CookPreparations.ready(t,lines[1],ids[1],ids[0]))
+        if (CookPreparations.local(recipe) && !CookPreparations.ready(recipe,t,lines[1],ids[1],ids[0]))
             return fail("Ingredient unavailable");
         fillet=CookCut.result(recipe,t.items.get(ids[1]));
+        if(recipe==CookBread.SLICE)material=t.items.get(ids[1]).getMaterialId();
         expected=space.results;
         streamFish=space.streamFish;
         oldWeight=t.items.get(ids[1]).getWeight();
         deadline=now+30000;
         sent=true;
         request(()->cook.accept(ids[0],ids[1]));
+        return false;
+    }
+
+    // A prepared vessel is the action target. Never pull its contents into the
+    // player's inventory. The server may create the result before consuming them.
+    private boolean advanceVessel(CookTargets t,long now) {
+        CookTargets.Node node=t.nodes.get(destination);
+        if (node==null || node.closed) return fail("Out of reach");
+        boolean changed=false;
+        for (Map.Entry<Long,CookRecipes.Line> entry:vesselInputs.entrySet()) {
+            long id=entry.getKey();
+            InventoryMetaItem item=t.items.get(id);
+            if (item==null || !Objects.equals(t.parents.get(id),destination) ||
+                    !entry.getValue().matches(item) || CookJug.grams(item)!=vesselWeights.get(id)) {
+                changed=true;
+                break;
+            }
+        }
+        if (!sent) {
+            if (changed || t.inventory(destination).size()!=vesselInputs.size() ||
+                    !Objects.equals(t.parents.get(destination),parents[1])) return fail("Ingredient unavailable");
+            if (ids[0]>0 && (lines[0]==null || !t.items.containsKey(ids[0]) ||
+                    !lines[0].matches(t.items.get(ids[0])) || !t.carried(ids[0]))) return fail("Ingredient unavailable");
+            snapshot(t);
+            deadline=now+30000;
+            sent=true;
+            request(()->cook.accept(ids[0],destination));
+            return false;
+        }
+        if (changed || vesselInputs.isEmpty()) {
+            for (InventoryMetaItem item:t.inventory(destination))
+                if ((!before.contains(item.getId()) || vesselInputs.containsKey(item.getId())) && matches(item)) return true;
+            for (InventoryMetaItem item:t.inventory(t.main.id))
+                if (!before.contains(item.getId()) && matches(item)) return true;
+        }
+        if (now>=deadline) return fail("Cooking unconfirmed");
         return false;
     }
 
@@ -210,12 +323,15 @@ final class CookPair {
     }
 
     private boolean matches(InventoryMetaItem item) {
+        if(recipe==CookBread.SLICE && material!=0 && item.getMaterialId()!=material)return false;
         return matches(recipe,fillet,item);
     }
 
     static boolean matches(Recipe recipe,CookCut fillet,InventoryMetaItem item) {
         if (item.isUnfinished()) return false;
         if (fillet!=null) return fillet.matches(item);
+        if (recipe==CookBread.SLICE) return CookBread.rawSlice(item);
+        if (CookSausage.recipe(recipe)) return CookSausage.result(recipe,item);
         if (item.getType()!=recipe.getIcon()) return false;
         String name=recipe.getName();
         if (CookIngredientFilter.sameProduct(name,item) || CookIngredientFilter.sameProduct("raw "+name,item)) return true;

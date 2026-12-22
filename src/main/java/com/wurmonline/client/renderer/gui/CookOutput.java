@@ -28,7 +28,26 @@ final class CookOutput implements InventoryMetaListener {
         destinationName=node.name;
         status="";
     }
-    CookPair pair;
+    // The head is the only job allowed to observe receipts or touch the wire.
+    // A job stays here during every withdrawal, action and delivery.
+    private final Deque<CookPair> queue=new ArrayDeque<>();
+    private CookPair cancelled;
+    private long cancelledAt;
+    boolean stopping() { return cancelled!=null; }
+    CookPair current() { return queue.peekFirst(); }
+    int queued() { return queue.size(); }
+    boolean canQueue(int limit) { return pending.isEmpty() && queued()<limit; }
+    boolean reserved(CookTargets t,long id) {
+        if (queue.isEmpty() || id==0) return false;
+        InventoryMetaItem stock=t.items.get(id);
+        int units=stock!=null && t.bulk(id)?Math.max(1,CookBulk.count(stock)):1;
+        for (CookPair job:queue) if (job.reserves(t,id) && --units==0) return true;
+        return false;
+    }
+    CookPair at(int index) {
+        for (CookPair job:queue) if (index--==0) return job;
+        return null;
+    }
     private final List<InventoryMetaWindowView> watched=new ArrayList<>();
     boolean changed;
     // Acknowledge inventory changes on the next HUD frame, never send a new
@@ -38,11 +57,32 @@ final class CookOutput implements InventoryMetaListener {
     @Override public void updateInventoryItem(InventoryMetaItem item) {changed=true;}
     @Override public void addFakeInventoryItem(long id) {}
     @Override public void removeFakeInventoryItem(long id) {}
-    private void finishPair() {
+    private void stopWatching() {
         for (InventoryMetaWindowView view:watched) view.removeItemListener(this);
         watched.clear();
-        pair=null;
         changed=false;
+    }
+    void clearQueue() {
+        stopWatching();
+        cancelled=null;
+        queue.clear();
+    }
+    boolean stopCurrent(CookBulk bulk,long now) {
+        CookPair removed=queue.removeFirst();
+        if (stopping()) return false; // Another press removes the next waiting job only.
+        cancelled=removed;
+        cancelledAt=now;
+        cancelled.cancel(bulk);
+        return cancelled.needsStop();
+    }
+    boolean readyAfterStop(CookTargets t,long now,boolean progressDone) {
+        if (!stopping()) return true;
+        if (cancelled.needsStop() && (!progressDone || now-cancelledAt<250)) return false;
+        if (now-cancelledAt<TIMEOUT && !cancelled.movesSettled(t,now)) return false;
+        stopWatching();
+        cancelled=null;
+        if (current()!=null) current().refreshSources(t);
+        return true;
     }
     private long deliveredUntil;
     private long deliveredTo;
@@ -56,7 +96,7 @@ final class CookOutput implements InventoryMetaListener {
     boolean delivered(Recipe recipe) {
         return recipe!=null && deliveredRecipe==recipe.getRecipeId() && deliveredTo==destination && CookPanel.now()<deliveredUntil;
     }
-    boolean busy() { return pair!=null || !pending.isEmpty(); }
+    boolean busy() { return stopping() || !queue.isEmpty() || !pending.isEmpty(); }
     boolean full(long owner) { return fullOutputs.containsKey(owner); }
 
     // The client has no reliable free-volume value for bulk storage. Keep the
@@ -90,28 +130,42 @@ final class CookOutput implements InventoryMetaListener {
         }
     }
 
-    void startPair(CookTargets t,CookRecipes recipes,CookContents live,long active,CookDistribution distribution,long now,
-                   java.util.function.BiConsumer<Long,Long> cook) {
-        if (busy() || full(live.vessel)) return;
-        arm(false,t);
-        deliveredUntil=0;
-        errorUntil=0;
-        pair=new CookPair(t,recipes,live,active,distribution,cook);
-        watched.addAll(t.liveViews);
-        for (InventoryMetaWindowView view:watched) view.addItemListener(this);
-        observePair(t,now);
+    void enqueue(CookTargets t,CookPair job,int limit,long now) {
+        if (!canQueue(limit) || full(job.destination()) || job.conflicts(t,this)) return;
+        queue.addLast(job);
+        if (queue.size()==1) {
+            arm(false,t);
+            deliveredUntil=errorUntil=0;
+            observePair(t,now);
+        }
     }
 
     void observePair(CookTargets t,long now) {
         changed=false;
         fullOutputs.values().removeIf(block->block.update(t));
-        if (pair==null) return;
-        if (pair.advance(t,wire,now)) {
-            deliveredRecipe=pair.recipe.getRecipeId();
-            deliveredTo=pair.destination();
-            deliveredUntil=now+4000;
-            finishPair();
-        } else if (pair.failed()) {
+        if (stopping()) return;
+        while (!queue.isEmpty()) {
+            CookPair pair=current();
+            if (watched.isEmpty()) {
+                watched.addAll(t.liveViews);
+                for (InventoryMetaWindowView view:watched) view.addItemListener(this);
+            }
+            if (pair.advance(t,wire,now)) {
+                deliveredRecipe=pair.recipe.getRecipeId();
+                deliveredTo=pair.destination();
+                deliveredUntil=now+4000;
+                stopWatching();
+                queue.removeFirst();
+                if (!queue.isEmpty() && pair.singleUse()) {
+                    lastError="Selected ingredient used. Queue cleared";
+                    failedRecipe=deliveredRecipe;
+                    errorUntil=now+4000;
+                    queue.clear();
+                }
+                if (!queue.isEmpty()) current().refreshSources(t);
+                continue;
+            }
+            if (!pair.failed()) return;
             if (pair.blocked!=null) {
                 fullOutputs.put(pair.destination(),new FullOutput(t,pair.blocked.to,pair.blocked.id));
             } else {
@@ -120,7 +174,8 @@ final class CookOutput implements InventoryMetaListener {
                 errorUntil=now+4000;
             }
             pair.keepWithdrawals(t);
-            finishPair();
+            // A late reply cannot be safely attributed to another batch.
+            clearQueue();
         }
     }
 

@@ -23,6 +23,7 @@ final class CookRules {
     private static final Map<Integer,Map<String,Integer>> byName = new HashMap<>();
     private static final Map<String,Integer> models = new HashMap<>();
     private static final Map<String,Short> icons = new HashMap<>();
+    private static final Map<String,String> hotVessels = new HashMap<>();
     static {
         try (BufferedReader in = new BufferedReader(new InputStreamReader(WurmCookUrl.outputRules(),"US-ASCII"))) {
             for (String line; (line=in.readLine())!=null;) {
@@ -39,6 +40,10 @@ final class CookRules {
                 }
             }
         } catch (IOException e) { throw new IllegalStateException("Output flags", e); }
+        // Sklotopolis reports a second, valid base name while the vessel is hot.
+        for (String vessel:Arrays.asList("baking stone","cake tin","cauldron","frying pan","open helm",
+                "pie dish","plate","pottery bowl","pottery jar","roasting dish","sauce pan"))
+            hotVessels.put("glowing "+vessel,vessel);
     }
 
     static short icon(String name) {
@@ -48,6 +53,11 @@ final class CookRules {
         if(fish!=null)return fish.fillet?CookFish.FILLET:CookFish.WHOLE;
         while (!icons.containsKey(base) && base.contains(" ")) base=base.substring(base.indexOf(' ')+1);
         return icons.getOrDefault(base,(short)0);
+    }
+
+    static String vesselName(int icon,String base) {
+        String vessel=hotVessels.get(base.toLowerCase(Locale.ROOT));
+        return vessel!=null && byName.getOrDefault(icon,Collections.emptyMap()).containsKey(vessel)?vessel:base;
     }
 
     /** Ground objects sometimes omit the icon. Prefer the longest matching model prefix. */
@@ -65,13 +75,14 @@ final class CookRules {
     }
 
     static boolean container(int icon,String name) {
+        name=vesselName(icon,name);
         return bin(icon,name)!=Bin.OTHER ||
                 (byName.getOrDefault(icon,Collections.emptyMap()).getOrDefault(
                         name.toLowerCase(Locale.ROOT),0) & HOLLOW)!=0;
     }
 
     static boolean storage(int icon,String base) {
-        String key=base.toLowerCase(Locale.ROOT).trim();
+        String key=vesselName(icon,base).toLowerCase(Locale.ROOT).trim();
         int flags=byName.getOrDefault(icon,Collections.emptyMap()).getOrDefault(key,common.getOrDefault(icon,0));
         return (flags & NO_STORAGE)==0 && !specialized.contains(key);
     }

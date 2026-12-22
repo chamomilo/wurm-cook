@@ -157,7 +157,8 @@ final class CookStation {
     void recordHome(long pot) { homes.put(pot,targets.parents.getOrDefault(pot,targets.main.id)); }
     long home(long pot) {
         long id=homes.getOrDefault(pot,targets.main.id);
-        return targets.carried(id)?id:targets.main.id;
+        CookTargets.Node node=targets.nodes.get(id);
+        return node!=null && node.storage && !node.closed?id:targets.main.id;
     }
     int capacity(long dest) { return targets.inventory(dest).size(); }
     int availableCount() {
@@ -168,10 +169,12 @@ final class CookStation {
         return n;
     }
     private boolean eligible(long id) {
-        if (capacity(id)>=100 || ingredient<0 || !targets.carried(id)) return false;
+        // The equipment list already restricts external vessels to loaded, reachable inventories.
+        CookTargets.Node node=targets.nodes.get(id);
+        if (node==null || node.closed || !node.storage || capacity(id)>=100 || ingredient<0) return false;
         if (line(ingredient).choiceHeading!=null && new CookContents(recipes,targets,id).occupied(line(ingredient))) return false;
         for (InventoryMetaItem i:targets.inventory(id))
-            if (line(ingredient).matches(i) || recipes.current().getName().equalsIgnoreCase(i.getBaseName())) return false;
+            if (line(ingredient).matches(i) || recipes.matchesResult(i)) return false;
         return true;
     }
     long receiving() {

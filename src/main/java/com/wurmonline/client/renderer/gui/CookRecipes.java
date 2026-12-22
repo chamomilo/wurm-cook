@@ -31,13 +31,16 @@ final class CookRecipes {
             this.zone = zone;
             this.icon = icon;
             this.link = link;
-            this.matcher=matcher;
+            if(zone==Zone.INGREDIENT && CookBread.requirement(name))this.matcher=CookBread::rawSlice;
+            else this.matcher=matcher;
             cut=zone==Zone.INGREDIENT?CookCut.parse(name):null;
             filter=zone==Zone.INGREDIENT?CookIngredientFilter.forName(name):null;
         }
         boolean matches(com.wurmonline.client.game.inventory.InventoryMetaItem item) {
             if(matcher!=null)return matcher.test(item);
             if(cut!=null)return cut.matches(item);
+            if(zone==Zone.INGREDIENT && ("sausage".equalsIgnoreCase(name) || "any sausage".equalsIgnoreCase(name))
+                    && CookSausage.ingredient(item))return true;
             if (filter!=null) return filter.matches(item.getBaseName()) || filter.matches(CookIngredientFilter.materialName(item));
             if (item.getType()!=icon || CookTargets.blank(name)) return false;
             if (zone==Zone.INGREDIENT) {
@@ -46,7 +49,7 @@ final class CookRecipes {
                         !CookIngredientFilter.product(requirement).matches("(?i)(?:barley|wheat|rye|oat) flour") &&
                         CookIngredientFilter.sameProduct(link.getName(),item);
             }
-            String base=item.getBaseName();
+            String base=zone==Zone.CONTAINER?CookRules.vesselName(item.getType(),item.getBaseName()):item.getBaseName();
             return name.equalsIgnoreCase(base) || link!=null && link.getName().equalsIgnoreCase(base);
         }
         String tip(String text) {
@@ -74,6 +77,7 @@ final class CookRecipes {
     boolean danky;
     Recipe lookup(Short id) {
         if(id==null)return null;
+        if(id==CookBread.SLICE.getRecipeId())return CookBread.SLICE;
         Recipe r=known.get(id);
         return r==null && reference!=null ? reference.lookup(id) : r;
     }
@@ -119,6 +123,8 @@ final class CookRecipes {
         Recipe r=current();
         if(r==null)return false;
         if(cutResult!=null)return cutResult.matches(item);
+        if(r==CookBread.SLICE)return CookBread.rawSlice(item);
+        if(CookSausage.recipe(r))return CookSausage.result(r,item);
         return item.getType()==r.getIcon() && CookIngredientFilter.sameProduct(r.getName(),item);
     }
 
@@ -159,7 +165,7 @@ final class CookRecipes {
 
     boolean matches(Recipe r,String name,String ingredient) {
         String n=name.trim().toLowerCase(Locale.ROOT),q=ingredient.trim().toLowerCase(Locale.ROOT);
-        if (!r.getName().toLowerCase(Locale.ROOT).contains(n)) return false;
+        if (!r.getName().toLowerCase(Locale.ROOT).contains(n) && !(r==CookBread.SLICE && "sliced bread".contains(n))) return false;
         if (q.isEmpty()) return true;
         for (Line line:describe(r)) if (line.zone==Zone.INGREDIENT &&
                 (line.name.toLowerCase(Locale.ROOT).contains(q) ||
@@ -268,6 +274,11 @@ final class CookRecipes {
                 currentLines.get(1).zone==Zone.INGREDIENT && "Target".equals(currentLines.get(1).role);
     }
 
+    boolean singleTarget() {
+        return toolAndIngredient() || currentLines.size()==1 && currentLines.get(0).zone==Zone.INGREDIENT &&
+                "Target".equals(currentLines.get(0).role);
+    }
+
     // Several learned alternatives in one native group still supply just one action ID slot.
     private static Line input(String role,RecipeIngredientGroup group,List<Line> alternatives) {
         if (alternatives.size()==1) return alternatives.get(0);
@@ -279,6 +290,10 @@ final class CookRecipes {
     List<Line> describe(Recipe r) {
         List<Line> out = new ArrayList<>();
         if (r == null) return out;
+        if (r==CookBread.SLICE) {
+            Recipe bread=reference==null?known.get((short)764):reference.lookup((short)-764);
+            return CookPreparations.sliceLines(bread!=null && "bread".equalsIgnoreCase(bread.getName())?bread:null);
+        }
         if (CookPreparations.local(r)) return CookPreparations.describe(r);
         if (CookDanky.reference(r) && reference!=null) return reference.describe(r,known);
         if (r.getContainers()!=null)
@@ -359,6 +374,7 @@ final class CookRecipes {
             Recipe link=ing.isLinkKnown() ? known.get(ing.getLinkRecipeId()) : null;
             CookCut groupCut=tool?null:CookCut.parse(label);
             CookCut childCut=tool?null:CookCut.parse(name);
+            if(!tool && CookBread.requirement(label))name=label;
             if(groupCut!=null) {
                 if(childCut==null)name=label;
                 else if(groupCut.getClass()==childCut.getClass() && groupCut.fillet==childCut.fillet && !label.equalsIgnoreCase(name))

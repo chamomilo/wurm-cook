@@ -21,7 +21,7 @@ final class CookChapters {
     private static String name(Recipe r){return r.getName().trim().toLowerCase(Locale.ROOT);}
     private static boolean prep(Recipe r) {
         String n=name(r);
-        if(n.equals("meat fillet") || n.equals("fish fillet"))return true;
+        if(CookPreparations.local(r) || n.equals("meat fillet") || n.equals("fish fillet"))return true;
         if(n.startsWith("raw bacon")||n.equals("bacon")&&(r.getCookers()==null||r.getCookers().isEmpty()))return true;
         if(n.startsWith("chopped ")||n.startsWith("diced ")||n.startsWith("minced "))return true;
         if(Arrays.asList("stock","gravy","mayonnaise","tomato ketchup","coconut","cinnamon","sausage skin","dry pasta","fresh pasta").contains(n))return true;

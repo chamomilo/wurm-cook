@@ -104,6 +104,12 @@ public final class WurmCookWindow extends FlexComponent {
         for(String key:visibleTableSearch)tableSearch.get(key).gameTick();
     }
 
+    public static boolean stopCurrent(HeadsUpDisplay owner) {
+        RecipeListWindow book=owner==null?null:owner.getRecipeListWindow();
+        return book!=null && book.getComponent() instanceof WurmCookWindow &&
+                ((WurmCookWindow)book.getComponent()).panel.stopCurrent();
+    }
+
     public static void pending(HeadsUpDisplay owner) {
         RecipeListWindow book=owner.getRecipeListWindow();
         if (book==null || !(book.getComponent() instanceof WurmCookWindow)) return;

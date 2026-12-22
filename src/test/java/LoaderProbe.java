@@ -45,8 +45,14 @@ public final class LoaderProbe {
                 .getAttribute("WurmCookQuickBarV1")==null) throw new AssertionError("Quick Bar release hook missing");
         // Run the real transformed input methods in the disposable GUI test JVM.
         if (highRes) Files.write(Paths.get("quickbar.class"),pool.get(gui+"PlayerStateButtons").toBytecode());
+        javassist.CtClass player=pool.get("com.wurmonline.client.game.PlayerObj");
+        if (player.getDeclaredMethod("toggleKey").getAttribute("WurmCookStopV1")==null)
+            throw new AssertionError("Cooking queue stop hook missing");
+        if (highRes) Files.write(Paths.get("player.class"),player.toBytecode());
+        loader.loadClass(player.getName()).getDeclaredMethods();
         for (String name : new String[]{"HeadsUpDisplay", "RecipeListWindow", "WurmCookWindow",
-                "CookPanel", "CookRules", "CookTargets", "CookScan", "CookRecipes", "CookOutput","PlayerStateButtons"}) {
+                "CookPanel", "CookRules", "CookTargets", "CookScan", "CookRecipes", "CookOutput",
+                "CookPair", "CookQueueBar", "CookPaint", "PlayerStateButtons"}) {
             loader.loadClass(gui + name).getDeclaredMethods();
         }
         if (highRes) {

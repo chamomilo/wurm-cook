@@ -12,6 +12,11 @@ final class CookText {
     }
     static {
         add("Fillet","Разделать на филе","Filetieren","Filetar");
+        add("Cooking queue","Очередь готовки","Kochwarteschlange","Fila de preparo");
+        add("Cooking queue full","Очередь заполнена","Kochwarteschlange voll","Fila de preparo cheia");
+        add("Queued","В очереди","Eingereiht","Na fila");
+        add("Selected ingredient used. Queue cleared","Ингредиент использован. Очередь очищена","Zutat verbraucht. Warteschlange geleert","Ingrediente usado. Fila limpa");
+        add("Slice up","Нарезать","In Scheiben schneiden","Fatiar");
         add("Add ingredient","Добавить ингредиент","Zutat hinzufügen","Adicionar ingrediente");
         add("Recipe name","Название рецепта","Rezeptname","Nome da receita");
         add("Select","Выбрать","Auswählen","Selecionar");

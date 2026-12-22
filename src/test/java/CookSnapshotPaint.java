@@ -84,6 +84,7 @@ public final class CookSnapshotPaint extends CookPaint implements UiCanvas {
     @Override void action(String key,int x,int y,int w,int h,boolean hot,boolean pressed) {
         UiPainter.button(this,hot?1.12f:1f,pressed?1f:0f,hot?1f:0f,UiScale.BASE,1f,x,y,w,h);
     }
+    @Override UiCanvas queueCanvas() { return this; }
     @Override void icon(short id,int x,int y,int side) {fill(x,y,side,side,0x443423);}
     @Override void styledLabel(String text,int x,int y,int w,int h,int rgb,boolean heavy,int alignment,boolean cap,int pixels) {
         if(w<=0||h<=0)return;

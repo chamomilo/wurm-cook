@@ -29,7 +29,7 @@ final class CookContents {
     final Set<Integer> groupMet=new HashSet<>();
     final Set<Integer> groupExcess=new HashSet<>();
     final List<String> problems=new ArrayList<>();
-    final boolean finished;
+    final boolean finished,receiver;
     long activeItem, targetItem;
 
     CookContents(CookRecipes recipes,CookTargets t,long vessel) {
@@ -38,6 +38,7 @@ final class CookContents {
 
     CookContents(CookRecipes recipes,CookTargets t,long vessel,boolean receiver) {
         this.vessel=vessel;
+        this.receiver=receiver;
         Recipe recipe=recipes.current();
         rows=t.inventory(vessel);
         finished=!receiver && rows.size()==1 && recipes.matchesResult(rows.get(0));
@@ -126,7 +127,7 @@ final class CookContents {
             if (recipes.paired()) {
                 CookChoices.Option choice=t.choices.picked(slot,t.choices.pairOptions(recipes,t,line),t);
                 if (choice!=null && !byId.containsKey(choice.id)) id=choice.id;
-            } else if (recipes.toolAndIngredient()) {
+            } else if (recipes.singleTarget()) {
                 CookChoices.Option choice=t.choices.ingredient(slot,CookStation.handSources(recipes,t,line,vessel),t);
                 if (choice!=null) id=choice.id;
             } else {

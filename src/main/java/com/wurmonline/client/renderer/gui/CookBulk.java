@@ -14,6 +14,7 @@ public final class CookBulk {
     private int units;
     private float weight;
     private InventoryMetaItem stock;
+    private Runnable skip;
     private SimpleServerConnectionClass connection;
 
     CookBulk(CookTargets targets) {this.targets=targets;}
@@ -44,7 +45,10 @@ public final class CookBulk {
         if (stock!=null) ambiguousUntil=expires;
         clear();
     }
-    private void clear() {stock=null;connection=null;}
+    private void clear() {stock=null;connection=null;skip=null;}
+    void skipPending(long id,Runnable skipped) {
+        if (stock!=null && row==id) skip=skipped;
+    }
 
     void move(CookOutput.Transport transport,long destination,long id) {
         long now=CookPanel.now();
@@ -93,13 +97,17 @@ public final class CookBulk {
     boolean answer(Map<String,String> fields,boolean submit,long now,BiConsumer<Map<String,String>,String> send) {
         if (stock==null) return false;
         boolean valid=now<expires && unchanged();
+        Runnable skipped=skip;
         clear();
         String question=fields.get("id");
         if (!valid || !submit || !Integer.toString(Integer.MAX_VALUE).equals(fields.get("items")) ||
                 !"".equals(fields.get("numstext")) || question==null || !question.matches("[0-9]+")) return false;
-        fields.put("items","1");
-        fields.put("numstext","1");
+        // The native quantity question has a "None" (0) choice. Do not
+        // withdraw a unit if Escape preceded the arrival of the form.
+        fields.put("items",skipped==null?"1":"0");
+        fields.put("numstext",skipped==null?"1":"");
         send.accept(fields,"submit");
+        if (skipped!=null) skipped.run();
         return true;
     }
 }

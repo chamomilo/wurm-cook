@@ -11,6 +11,7 @@ final class CookLayout {
     }
     int sx(int n) { return Math.round(n*w/1280f); }
     int sy(int n) { return Math.round(n*h/716f); }
+    int takeY() { return y+sy(660)-16; }
     int upperHeight() { return upperBottom-selectorY; }
     int lowerHeight() { return bottom-upperBottom-8; }
 }

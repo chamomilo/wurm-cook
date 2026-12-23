@@ -22,6 +22,18 @@ final class CookIngredientFilter {
 
     static String[] fishNames() { return GROUPS.getProperty("fish").split(","); }
 
+    // Cooking a group produces a named ingredient (for example fried carrot).
+    static CookIngredientFilter prepared(String recipe) {
+        String name=recipe.toLowerCase(Locale.ROOT);
+        if (CHOPPED.containsKey(name)) return CHOPPED.get(name);
+        int split=name.lastIndexOf(' ');
+        if (split<0) return null;
+        String state=name.substring(0,split), group=name.substring(split+1);
+        if (!("veg".equals(group) && (COOKED.contains(state) || "mashed".equals(state) || "pickled".equals(state))
+                || "ground spice".equals(name))) return null;
+        return new CookIngredientFilter(GROUPS.getProperty(group).split(","),true,false,state);
+    }
+
     // The book names a group, but the result keeps the actual ingredient's
     // name and icon. For an action, narrow the group to the unit on the knife.
     static CookIngredientFilter chopped(String recipe,String source) {

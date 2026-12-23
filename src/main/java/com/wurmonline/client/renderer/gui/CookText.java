@@ -12,6 +12,11 @@ final class CookText {
     }
     static {
         add("Fillet","Разделать на филе","Filetieren","Filetar");
+        add("Take out","Забрать","Entnehmen","Retirar");
+        add("Source inventory","Откуда забрать","Quellinventar","Inventário de origem");
+        add("Take out queue","Очередь переноса","Entnahmewarteschlange","Fila de retirada");
+        add("Ready to move","Можно забрать","Bereit zur Entnahme","Pronto para retirar");
+        add("Already here","Уже здесь","Bereits hier","Já está aqui");
         add("Cooking queue","Очередь готовки","Kochwarteschlange","Fila de preparo");
         add("Add to queue","Добавить в очередь","Zur Warteschlange hinzufügen","Adicionar à fila");
         add("Cooking queue full","Очередь заполнена","Kochwarteschlange voll","Fila de preparo cheia");

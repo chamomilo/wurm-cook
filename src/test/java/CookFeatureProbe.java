@@ -1867,6 +1867,7 @@ final class CookFeatureProbe {
         testKnifeRecipes(book.getHud(),p,inv);
         testFilletFromStorage(book,ui,inv,bacon);
         testSmallStockAndDistribution(book,ui,inv,bacon);
+        testTakeOut(book,ui,inv,bacon);
         System.out.println("PASS: native Meat fillet preparation, Bacon link, Cooking / Prep items, knife classification and FILET with real IDs.");
     }
 
@@ -2321,6 +2322,218 @@ final class CookFeatureProbe {
         for(long id=29202;id>=29200;id--)inv.removeItem(id);
         p.transfer=previous;oven=null;ovenInventory=null;stockInventory=null;p.targets.refresh(hud,true);
         System.out.println("PASS: FSB 3x/2x/1x pork, pinned oven, 9 cauldrons and 3 pie dishes, group switching and delayed receipt.");
+    }
+
+    private static void testTakeOut(RecipeListWindow book,Trace ui,InventoryMetaWindowControl inv,Recipe bacon) {
+        CookPanel p=ui.body.panel;
+        HeadsUpDisplay hud=book.getHud();
+        InventoryMetaWindowView inventory=hud.getWorld().getInventoryManager().getPlayerInventory();
+        add(inv,29300,-1,20,"inventory","",true,0);
+        add(inv,29301,29300,241,"backpack","",true,0);
+        add(inv,29302,29300,755,"butchering knife","",false,0);
+        oven=new CookTargets.Node(29310,289,"oven","oven");
+        ovenInventory=new InventoryMetaWindowManager().getPlayerInventory();
+        stockInventory=new InventoryMetaWindowManager().getPlayerInventory();
+        InventoryMetaWindowControl hot=(InventoryMetaWindowControl)ovenInventory;
+        for (int i=0;i<8;i++) {
+            add(hot,29311+i,-1,804,i%2==0?"cauldron":"glowing cauldron","",true,0);
+            add(hot,29320+i,29311+i,503,"fillet of meat","",false,0);
+            ovenInventory.getItem(29320+i).setMaterialId(MATERIAL_MEAT_PORK);
+            hot.updateItemData(29320+i,92.5f-i*3.2f,0f,.3f,(short)-1);
+        }
+        add(hot,29330,29311,503,"fillet of meat","",false,0);
+        ovenInventory.getItem(29330).setMaterialId(MATERIAL_MEAT_BEEF);
+        add(hot,29331,-1,503,"meat","fillet of meat",false,0);
+        add(hot,29332,29312,562,"meal","",false,0);
+        CookOutput.Transport previous=p.transfer;
+        List<String> moves=new ArrayList<>();
+        p.transfer=(owner,id)->moves.add(id+":"+owner);
+        int actions=fillets.size();
+        long start=CookPanel.now()+100;
+        CookScanProbe.clock=start;
+        p.recipes.pin(bacon);p.recipes.chooseStep(1);p.station.reset();
+        p.targets.refresh(hud,true);ui.draw();
+        ui.clickHit("receiver.button");ui.clickHit("dest29310");
+        String out=System.getProperty("cook.preview.dir");
+        p.move(-1,-1);
+        if (out!=null) new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-take-toggle.png");
+        ui.clickHit("take.mode");
+        check(p.takeTitle().contains("Raw meat fillet (pork)") && ui.hit("take.item.29320")!=null &&
+                ui.hit("take.item.29330")==null && ui.hit("take.item.29331")==null && ui.hit("take.item.29332")==null &&
+                ui.seen.containsKey("× 8") && ui.enabled("take.action") && ui.queueLights.size()==8 &&
+                ui.hit("cook.tool")==null && moves.isEmpty(),"Take out uses current nested result and no tool "+ui.seen.keySet());
+        p.move(-1,-1);ui.draw();
+        check(ui.colors.get("Take out")==CookPaint.GREEN && p.queueLimit()!=8,"Green action and independent slots");
+        if (out!=null) new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-take-out.png");
+        checkTakeLayout(ui);
+        ui.clickHit("take.queue.7");
+        check(Collections.frequency(ui.queueLights,true)==8 && !ui.enabled("take.action") &&
+                !ui.enabled("take.source") && moves.equals(Collections.singletonList("29320:29300")),
+                "Eight reservations, one immediate move to main "+moves);
+        for (int i=0;i<8;i++) {
+            // Deliberately leave the first ID visible for more than 200 ms.
+            if (i!=0) hot.removeItem(29320+i);
+            p.tick(false,true,start+i*200+199);
+            check(moves.size()==i+1 && moves.get(i).equals((29320+i)+":29300"),"No early move at 199 ms "+moves);
+            p.tick(false,true,start+(i+1)*200);
+            check(moves.size()==Math.min(i+2,8),"Next ordinary move at 200 ms "+moves);
+        }
+        hot.removeItem(29320);p.targets.refresh(hud,true);ui.draw();
+        check(moves.size()==8 && !ui.enabled("take.action") && !ui.queueLights.contains(true) &&
+                ovenInventory.getItem(29311)!=null && ovenInventory.getItem(29330)!=null &&
+                ovenInventory.getItem(29331)!=null && ovenInventory.getItem(29332)!=null && actions==fillets.size(),
+                "No cookware, sibling products, ingredients or native cooking actions");
+
+        for (long id=29340;id<29348;id++) {
+            add(inv,id,29301,503,"fillet of meat","",false,0);
+            inventory.getItem(id).setMaterialId(MATERIAL_MEAT_PORK);
+        }
+        p.targets.refresh(hud,true);ui.draw();
+        ui.clickHit("take.source.button");ui.clickHit("dest29301");
+        ui.clickHit("take.dest.button");ui.clickHit("dest29310");
+        ui.clickHit("take.action");
+        check(moves.size()==9 && moves.get(8).equals("29340:29310"),"Loose fillet to a normal container "+moves);
+        inv.removeItem(29340);
+        p.tick(true,true,start+1800);ui.draw();
+        check(!ui.queueLights.contains(true) && moves.size()==9,"One press, only one move");
+        ui.clickHit("take.queue.3");
+        for (int i=0;i<4;i++) {
+            check(moves.size()==10+i && moves.get(9+i).equals((29341+i)+":29310"),"Four consecutive moves "+moves);
+            inv.removeItem(29341+i);p.tick(true,true,start+2000+200*i);
+        }
+        ui.draw();ui.clickHit("take.dest.button");ui.clickHit("dest29230");
+        ui.clickHit("take.queue.1");p.tick(true,true,start+2800);p.tick(true,true,start+8000);
+        check(moves.size()==14 && moves.get(13).equals("29345:29230"),"Slow FSB holds the next move "+moves);
+        start+=6000;
+        p.tick(true,true,start+8000);ui.draw();
+        check(moves.size()==14 && Collections.frequency(ui.queueLights,true)==2 &&
+                !ui.seen.containsKey("Transfer unconfirmed"),"No deposit timeout or retry while the source ID remains");
+        inv.removeItem(29345);p.tick(true,true,start+8050);
+        check(moves.size()==15 && moves.get(14).equals("29346:29230"),"Source removal alone releases the second move");
+        inv.removeItem(29346);add(inv,29346,29300,503,"fillet of meat","",false,0);
+        p.tick(true,true,start+8249);ui.draw();
+        check(ui.queueLights.get(0),"Even an immediate source removal retains its 200 ms slot");
+        p.tick(true,true,start+8250);ui.draw();
+        check(!ui.queueLights.contains(true) && stockInventory.getRootItem().getChildren().isEmpty(),
+                "A physical ID outside the original bag counts without any FSB update");
+        inv.removeItem(29346);
+        ui.clickHit("take.queue.7");p.tick(true,true,start+13550);ui.draw();
+        check(moves.size()==16 && ui.queueLights.get(0),"Still waiting for the last item without retry");
+        ui.clickHit("take.mode");
+        check(!ui.queueLights.contains(true) && moves.size()==16,"Stop releases an unchanged source without retry");
+        ui.clickHit("take.dest.button");ui.clickHit("dest29300");
+        for (long id=29348;id<=29350;id++) {
+            add(inv,id,29301,503,"fillet of meat","",false,0);
+            inventory.getItem(id).setMaterialId(MATERIAL_MEAT_PORK);
+        }
+        p.targets.refresh(hud,true);ui.draw();
+        ui.clickHit("take.queue.3");
+        check(moves.size()==17 && moves.get(16).equals("29347:29300"),"New batch after user selection");
+        inv.removeItem(29347);
+        inventory.getItem(29348).setMaterialId(MATERIAL_MEAT_BEEF);
+        p.tick(true,true,start+14050);ui.draw();
+        check(moves.size()==17 && !ui.queueLights.contains(true) && ui.seen.containsKey("Result not found"),
+                "The next item changed species. Do not send it or substitute another.");
+        ui.clickHit("take.queue.1");inv.removeItem(29349);
+        escape(hud);p.tick(true,true,start+14249);ui.draw();
+        check(!ui.enabled("take.action"),"Escape cannot bypass the 200 ms interval");
+        p.tick(true,true,start+14250);ui.draw();
+        check(ui.enabled("take.action"),"Take out is available again at 200 ms after Escape");
+        p.tick(false,true,start+15050);ui.draw();
+        check(moves.size()==18 && moves.get(17).equals("29349:29300") && !ui.queueLights.contains(true),
+                "Escape cancels unsent Take out moves");
+        for(long id=29400;id<29498;id++)add(inv,id,29300,50,"test weight","",false,0);
+        p.targets.refresh(hud,true);ui.draw();
+        check(!ui.enabled("take.action") && !ui.enabled("take.queue.0") && ui.seen.containsKey("Output full"),
+                "Respect the physical main inventory slot limit");
+        for(long id=29400;id<29498;id++)inv.removeItem(id);
+        p.targets.refresh(hud,true);ui.draw();
+        ui.clickHit("take.dest.button");ui.clickHit("dest29301");
+        check(!ui.enabled("take.action") && ui.seen.containsKey("Already here"),"Skip same-parent results");
+        ui.clickHit("take.dest.button");ui.clickHit("dest29310");
+        CookTargets.Node saved=oven;oven=null;
+        ui.clickHit("take.action");
+        check(moves.size()==18 && !ui.enabled("take.action") && ui.seen.containsKey("Out of reach"),
+                "Do not fall back to main when the selected receiver vanishes");
+        oven=saved;p.targets.refresh(hud,true);ui.draw();
+        testTakeResultTypes(hud,p,inv,inventory);
+        InventoryMetaWindowControl fsb=(InventoryMetaWindowControl)stockInventory;
+        add(fsb,29360,-1,503,"fillet of meat","2x",false,0);
+        stockInventory.getItem(29360).setMaterialId(MATERIAL_MEAT_PORK);
+        ui.clickHit("take.source.button");ui.clickHit("dest29230");
+        ui.clickHit("take.dest.button");ui.clickHit("dest29300");
+        check(ui.seen.containsKey("Ready to move · 2"),"Count units in a bulk row");
+        ui.clickHit("take.queue.1");answerOne(p);
+        p.tick(true,true,start+15550);
+        check(moves.size()==19 && moves.get(18).equals("29360:29300"),"Wait for reduced bulk stock");
+        fsb.removeItem(29360);
+        add(fsb,29360,-1,503,"fillet of meat","1x",false,0);
+        stockInventory.getItem(29360).setMaterialId(MATERIAL_MEAT_PORK);
+        p.tick(true,true,start+15600);answerOne(p);
+        check(moves.size()==20 && moves.get(19).equals("29360:29300"),"Re-use only the confirmed bulk row");
+        fsb.removeItem(29360);p.tick(true,true,start+15800);ui.draw();
+        check(!ui.queueLights.contains(true) && !ui.enabled("take.action"),"Last unit removed from FSB");
+        System.out.println("PASS: Take out from FSB counts and withdraws individual units after the previous row update.");
+        ui.clickHit("take.mode");
+        check(p.takeTitle()==null && p.recipes.goal()==bacon && p.recipes.stepName(1).contains("pork") &&
+                p.station.receiving()==29310 && ui.hit("cook.tool")!=null,"Back restores the previous step and receiver");
+        ui.clickHit("receiver.button");ui.clickHit("dest29300");
+        CookScanProbe.clock=0;
+        for(long id:new long[]{29350,29348,29302,29301,29300})inv.removeItem(id);
+        p.transfer=previous;oven=null;ovenInventory=null;stockInventory=null;p.targets.refresh(hud,true);
+        System.out.println("PASS: Take out nested pork only, direct and grouped sources, 1/2/4/8, ordinary 200 ms and Back.");
+        System.out.println("PASS: Take out to FSB uses source disappearance alone, minimum 200 ms, no 5 s timeout, no retry and manual Stop.");
+        System.out.println("PASS: Take out Escape, stale result, full inventory, same parent, missing receiver and no fallback.");
+    }
+
+    private static void testTakeResultTypes(HeadsUpDisplay hud,CookPanel panel,InventoryMetaWindowControl inv,
+                                            InventoryMetaWindowView inventory) {
+        CookRecipes recipes=new CookRecipes();
+        CookTargets targets=panel.targets;
+        String[] result={"chopped veg","fried veg","meat sausage","bread","meatballs","fish fillet"};
+        String[] good={"chopped pumpkin","fried carrot","pork sausage","barley bread","meatballs","fillet of salmon"};
+        String[] other={"pumpkin","chopped carrot","carrot sausage","slice of bread","raw meatballs","chopped fillet of salmon"};
+        int[] icons={501,714,695,505,648,524};
+        for (int i=0;i<icons.length;i++) {
+            Recipe r=recipe(1600+i,result[i],"Cooking",i==0?0:icons[i]);
+            if (i==4) r.getCookers().add(new RecipeIngredient("Oven",(byte)0,(short)289,(short)-1,false,false,""));
+            recipes.known.put(r.getRecipeId(),r);recipes.pin(r);
+            add(inv,29355,29301,icons[i],good[i],"",false,0);
+            add(inv,29356,29301,icons[i],other[i],"",false,0);
+            targets.refresh(hud,true);
+            CookTakeOut take=new CookTakeOut(recipes,29301,29300);
+            take.refresh(targets,CookPanel.now());
+            check(take.count()==1 && take.results.get(0)==inventory.getItem(29355),"Take out only "+good[i]);
+            inv.removeItem(29355);inv.removeItem(29356);
+        }
+        targets.refresh(hud,true);
+        System.out.println("PASS: Take out distinguishes preparation, cooked state, sausage filling, loaf, raw precursor and fish.");
+    }
+
+    private static void checkTakeLayout(Trace ui) {
+        WurmCookWindow body=ui.body;
+        int w=body.width,h=body.height;
+        for(String locale:new String[]{"en","ru","de","pt-BR"}) for(int width:new int[]{900,1280})
+            for(int pixels:new int[]{14,16,18}) {
+                body.setLocation(body.x,body.y,width,Math.round(width*716f/1280));
+                Trace sample=new Trace(body) {
+                    @Override String language(){return locale;}
+                    @Override int size(){return pixels;}
+                };
+                sample.draw();
+                int[] action=CookInteractionProbe.hit(body.panel,"take.action");
+                int[] first=CookInteractionProbe.hit(body.panel,"take.queue.0");
+                int[] last=CookInteractionProbe.hit(body.panel,"take.queue.7");
+                int[] card=CookInteractionProbe.hit(body.panel,"take.source");
+                check(first[1]>=action[1]+action[3] && last[1]+last[3]<card[1] && first[0]>=card[0] &&
+                        last[0]+last[2]<=card[0]+card[2],"Eight buttons under Take out "+locale);
+                for (String key:new String[]{"Take out","Select","Back","Stop"}) for (boolean bold:new boolean[]{false,true}) {
+                    String text=new CookText().get(key,locale);
+                    int available=key.equals("Take out")?action[2]:key.equals("Select")?120:CookInteractionProbe.hit(body.panel,"take.mode")[2];
+                    check(CookTypography.ink(text,16,bold,true).width<=available-8,"Caption fits "+text);
+                }
+            }
+        body.setLocation(body.x,body.y,w,h);ui.draw();
     }
 
     private static void checkStackControls(Trace ui,String pots,String pies) {

@@ -119,6 +119,7 @@ final class CookRecipes {
         CookCut result=level==0?null:branches.get(level-1).result;
         return result==null?path.get(level).getName():result.label(true);
     }
+    CookCut resultCut() { return cutResult; }
     boolean matchesResult(InventoryMetaItem item) {
         Recipe r=current();
         if(r==null)return false;

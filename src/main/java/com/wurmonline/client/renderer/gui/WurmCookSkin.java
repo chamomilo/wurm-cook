@@ -46,6 +46,7 @@ final class WurmCookSkin extends HighResNativeWindow {
         void position() {
             WurmCookWindow body=body();count=body==null?0:body.panel.recipes.path.size();
             setLocation(window.x+112,window.y+2,Math.max(1,header.decrease.x-window.x-125),24);
+            if (body!=null && body.panel.takeTitle()!=null) count=0;
             left=new int[count];sizes=new int[count];
             if(count==0)return;
             int total=0;
@@ -78,6 +79,11 @@ final class WurmCookSkin extends HighResNativeWindow {
         @Override protected void renderComponent(Queue queue,float ignoredAlpha) {
             WurmCookWindow body=body();if(body==null)return;
             CookPaint paint=body.painter;paint.begin(queue);
+            String title=body.panel.takeTitle();
+            if (title!=null) {
+                paint.label(title,x,y,width,height,CookPaint.GOLD,true,true,true);
+                return;
+            }
             for(int i=0;i<count;i++) {
                 paint.label(body.panel.recipes.stepName(i),left[i],y,Math.max(1,sizes[i]-20),height,
                         hover==i?CookPaint.HOVER:i==count-1?CookPaint.GOLD:CookPaint.CREAM,true,true,true);

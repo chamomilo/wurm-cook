@@ -22,6 +22,10 @@ public final class WindowProbe {
         // Keep Remastered's real catalogue and raster selection. Replace only the GL upload.
         pool.get("com.wurmonline.client.resources.textures.ImageTextureLoader").getDeclaredMethod("loadNowrapNearestTexture")
                 .setBody("{return "+gui+"CookSnapshotPaint.upload($1);}");
+        // The offline client has no XML colour palette for material-tinted inventory icons.
+        CtClass colours=pool.get("com.wurmonline.client.renderer.ItemColorsXml");
+        colours.getClassInitializer().setBody("{}");
+        colours.getDeclaredMethod("findItemColor").setBody("{return null;}");
         fonts.getClassInitializer().setBody("{}");
         for (CtMethod m : fonts.getDeclaredMethods()) {
             if (Modifier.isAbstract(m.getModifiers())) {
@@ -65,7 +69,12 @@ public final class WindowProbe {
         for (CtMethod m:simple.getDeclaredMethods("getWidth")) m.setBody("{return 14;}");
         simple.getDeclaredMethod("getHeight").setBody("{return 18;}");
         simple.getDeclaredMethod("getAscent").setBody("{return 14;}");
-        simple.getDeclaredMethod("drawString").setBody("{"+gui+"CookLayoutProbe.painted.add($2);return 14;}");
+        simple.getDeclaredMethod("drawString").setBody("{if($8!=1f)throw new IllegalStateException(\"Text alpha\");"
+                +gui+"CookLayoutProbe.painted.add($2);return 14;}");
+        // Check the field and the detached item list independently, before the GPU boundary.
+        CtClass canvas=pool.get(gui+"ChamomiloUiV1Canvas");
+        canvas.getDeclaredMethod("fill").setBody("{if($2!=1f)throw new IllegalStateException(\"Picker alpha\");}");
+        canvas.getDeclaredMethod("texture").setBody("{if($3!=1f)throw new IllegalStateException(\"Field alpha\");return true;}");
         hud.getDeclaredMethod("showDropdownPopupComponent").setBody("{this.dropdownPopups.add($1);}");
         hud.getDeclaredMethod("setActiveToolItem").setBody("{"+gui+"CookFeatureProbe.activeTool=$1.getId();}");
         hud.getDeclaredMethod("popupRequested",new CtClass[]{CtClass.intType,CtClass.intType,pool.get("java.lang.String"),CtClass.longType})
@@ -113,7 +122,7 @@ public final class WindowProbe {
                 "{super($1.getModelName(),$1.getX(),$1.getH(),$1.getY(),0f,$1.getLayer(),1f);this.item=$1;}");
         connection.getDeclaredMethod("sendBmlResponse").setBody("{"+gui+"CookLayoutProbe.captureAnswer($1,$2);}");
         world.getDeclaredMethod("getServerConnection").setBody("{return "+gui+"CookLayoutProbe.server;}");
-        hud.getDeclaredConstructors()[0].setBody("{this.width=1920;this.height=1080;this.xmlParser=new com.wurmonline.client.bml.XMLParser();this.components=new java.util.ArrayList();this.dropdownPopups=new java.util.ArrayList();this.world=new com.wurmonline.client.game.World(null);}");
+        hud.getDeclaredConstructors()[0].setBody("{this.width=1920;this.height=1080;this.xmlParser=new com.wurmonline.client.bml.XMLParser();this.components=new java.util.ArrayList();this.popups=new java.util.ArrayList();this.dropdownPopups=new java.util.ArrayList();this.world=new com.wurmonline.client.game.World(null);}");
         hud.getDeclaredMethod("toggleRecipeListWindowVisible").setBody("{this.width=123;return false;}");
         hud.getDeclaredMethod("openRecipeListWindowVisible").setBody("{this.components.add(this.recipeListWindow);}");
         hud.getDeclaredMethod("hideComponent").setBody("{this.components.remove($1);}");
@@ -134,5 +143,6 @@ public final class WindowProbe {
         Loader loader=new Loader(pool);
         loader.run(gui+"CookLayoutProbe", args);
         loader.run(gui+"CookScanProbe", args);
+        loader.run(gui+"CookIconProbe", args);
     }
 }

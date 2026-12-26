@@ -64,6 +64,8 @@ public final class CookLayoutProbe {
         if (image != book.getComponent()) throw new AssertionError("Duplicate kitchen");
         HighResNativeWindow skin = HighResWindowIntegration.skin(book);
         if (!(skin instanceof WurmCookSkin)) throw new AssertionError("Missing Remastered controls");
+        if (!"WURM KITCHEN".equals(book.getTitle()) || !book.getTitle().equals(skin.caption()))
+            throw new AssertionError("Inconsistent kitchen title");
         HighResNativeWindow.Header header = skin.header;
         for (FlexComponent element : new FlexComponent[]{header.decrease, header.increase, header.opacity,
                 header.collapse, header.maximize, header.close}) {
@@ -95,16 +97,23 @@ public final class CookLayoutProbe {
             throw new AssertionError("Remastered Cooking must open Cookbook and hide Build menu");
         CookFeatureProbe.Trace route=new CookFeatureProbe.Trace((WurmCookWindow)image);route.draw();
         if(!route.seen.containsKey("Choose a chapter"))throw new AssertionError("Cooking opens recipe book contents");
+        skin.maximize();
+        route.draw();
+        int[] banner=route.seen.get(CookArt.BOOK_BANNER);
+        if (banner==null || banner[2]!=579 || banner[3]!=46)
+            throw new AssertionError("Maximized banner: "+java.util.Arrays.toString(banner));
+        System.out.println("PASS: maximized 1920x1080 kitchen uses the native 579x46 ornament size.");
+        skin.maximize();
         for(int offset=-2;offset<=2;offset++) {
             skin.adjustDataFont(offset-skin.dataFontOffset());
             if(((WurmCookWindow)image).painter.size()!=16+offset)throw new AssertionError("Reading size "+offset);
             checkCatalog((WurmCookWindow)image);
         }
         skin.adjustDataFont(-2);
-        WurmCookWindow.openContents(book);
+        WurmCookWindow.onOpen(book);
         checkCatalog((WurmCookWindow)image);
         System.out.println("PASS: Cookbook and Build > Cooking render with the legacy shared font API at 14-18 px.");
-        System.out.println("PASS: Remastered Cooking route opens Cookbook contents and hides the Build menu.");
+        System.out.println("PASS: Remastered Cooking resumes the current screen and hides the Build menu.");
         skin.close();
         if (hud.getWidth()!=123) throw new AssertionError("Not routed to Cookbook");
         System.out.println("PASS: kitchen " + image.width + "x" + image.height

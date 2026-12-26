@@ -29,7 +29,7 @@ final class CookPanel {
     private CookTakeOut take;
     private boolean pickingSource;
     private long nextTake;
-    private IntConsumer batchCook;
+    private int cookQueueY;
     private long floating=Long.MIN_VALUE;
     private int floatX=-1,floatY=-1;
     private int bookHeight=-1,bookTop,bookMaximum;
@@ -46,6 +46,11 @@ final class CookPanel {
     private int liquidIndex;
     private String measuring;
     private CookJug gesture;
+    private boolean exact;
+    private long exactReceiver;
+    private CookExact dosing;
+    private boolean dosing() { return dosing!=null && dosing.result==null; }
+    void jugMessage(String message) { if (dosing()) dosing.event(message); }
     private String origin;
     private final List<Hit> hits=new ArrayList<>();
     private final Map<String,Integer> scroll=new HashMap<>();
@@ -112,6 +117,11 @@ final class CookPanel {
         downX=x; downY=y;
         Hit hit=at(x,y);
         scrollDrag=null;
+        if (dosing() && (hit==null || !"jug.stop".equals(hit.key))) {
+            pressed=origin=null;
+            gesture=null;
+            return;
+        }
         if (hit!=null && hit.bar!=null) {
             hit.bar.press(y-hit.y);
             if (hit.bar.dragging()) scrollDrag=hit;
@@ -142,6 +152,7 @@ final class CookPanel {
         if (Math.abs(downX-x)+Math.abs(downY-y)>6) pressed=null;
     }
     void doubleClick(int x,int y) {
+        if (dosing()) return;
         Hit hit=at(x,y);
         if(hit==null)return;
         if("book.grip".equals(hit.key)){bookHeight=-1;return;}
@@ -159,10 +170,13 @@ final class CookPanel {
         Hit hit=at(x,y);
         boolean fire=hit!=null && hit.key.equals(pressed);
         pressed=null;
+        if (dosing() && (!fire || !"jug.stop".equals(hit.key))) return;
         CookJug drag=gesture;
         gesture=null;
         if (take!=null && !fire) return;
-        if (drag!=null && hit!=null && !fire && !chooser && !dropdown && supplyLine==null) {
+        if (exact && fire && ("jug.go".equals(hit.key) || "jug.empty".equals(hit.key)) &&
+                (drag==null || !drag.same(measurement()))) return;
+        if (!exact && drag!=null && hit!=null && !fire && !chooser && !dropdown && supplyLine==null) {
             int operation=liquidDrop(drag,origin,potArea(hit.key)?POT_ROW:hit.key);
             if (operation!=0) { jugAction(drag,operation); hits.clear(); return; }
         }
@@ -207,15 +221,25 @@ final class CookPanel {
     }
     void searchName(String text) { nameQuery=text; scroll.remove("catalog"); }
     void searchIngredient(String text) { ingredientQuery=text; scroll.remove("catalog"); }
+    void onOpen() {
+        // Keep the page, input fields and selections. A drag cannot span
+        // closing the window, and the world may have changed while hidden.
+        pressed=origin=null;
+        gesture=null;
+        scrollDrag=null;
+        draggedItem=draggedPot=0;
+        hits.clear();
+        nextRecipes=nextItems=0;
+    }
     void contents() {
-        if (taking()) return;
+        if (taking() || dosing()) return;
         take=null;
         chooser=true;switchBook(false);
         supplyLine=null;dropdown=false;floating=Long.MIN_VALUE;
         nameQuery="";ingredientQuery="";scroll.remove("catalog");scroll.remove("details");nextRecipes=0;
     }
     void navigate(int level) {
-        if(take!=null || level<0 || level>=recipes.path.size())return;
+        if(take!=null || dosing() || level<0 || level>=recipes.path.size())return;
         while(recipes.path.size()>level+1)recipes.back();
         resetSteps();
     }
@@ -225,6 +249,7 @@ final class CookPanel {
     }
     private static boolean heaterArea(String key) {return key.equals("heater.inventory") || key.startsWith("inventory.item.heater.inventory") || key.startsWith("inventory.group.heater.inventory");}
     void drop(int x,int y,DraggableComponent item) {
+        if (dosing()) return;
         Hit h=at(x,y);
         if (h==null || chooser || dropdown || supplyLine!=null) return;
         long id=CookTargets.dragged(item);
@@ -293,18 +318,24 @@ final class CookPanel {
     private long receiverId() {
         if(recipes.current()==null)return targets.main.id;
         short recipe=recipes.current().getRecipeId();
-        long id=receivers.getOrDefault(recipe,CookTargets.MAIN);
+        long id=targets.choices.pins.get(receiverSlot());
+        if (id==0) id=receivers.getOrDefault(recipe,CookTargets.MAIN);
         CookTargets.Node node=targets.nodes.get(id);
         // A selected external output can briefly disappear while the inventory reloads.
         if (id==CookTargets.MAIN || node!=null && !node.storage) return targets.main.id;
         return id;
     }
-    private boolean receiverLocked() {return targets.choices.pinned(receiverSlot(),receiverId());}
+    private boolean receiverLocked() {return targets.choices.pins.get(receiverSlot())!=0;}
 
     static long now() { return System.nanoTime()/1000000; }
     private boolean taking() {return take!=null && take.busy();}
     String takeTitle() {return take==null?null:tr("Take out")+" · "+take.name;}
     boolean stopCurrent() {
+        if (dosing()) {
+            dosing.result="Stopped";
+            nextItems=0;
+            return true;
+        }
         if (taking()) {
             take.stop(bulk);
             nextItems=0;
@@ -328,13 +359,17 @@ final class CookPanel {
         }
         if (visible && take==null && time>=nextRecipes) {
             recipes.refresh(book);
+            if (!chooser && recipes.current()==null) contents();
             if (recipes.goal()==null && output.armed) output.arm(false,targets);
             nextRecipes=time+750;
         }
         // A preview or the old recipe behind the catalogue is not an active
         // kitchen. Only outstanding transfers still need inventory receipts.
         boolean working=visible && !chooser && recipes.current()!=null;
-        boolean transferring=output.busy() || station.pending() || taking();
+        if (dosing() && (!working || !exact || take!=null || hud.getWorld()==null ||
+                hud.getWorld().getServerConnection()!=dosing.connection || dosing.connection==null ||
+                !dosing.connection.isLoggedIn())) stopCurrent();
+        boolean transferring=output.busy() || station.pending() || taking() || dosing();
         if (scan.update(hud.getWorld(),visible,working,transferring,time) || output.changed) nextItems=0;
         if (take!=null) nextItems=Math.min(nextItems,take.nextCheck());
         if (time>=nextItems && (working || transferring)) {
@@ -344,12 +379,13 @@ final class CookPanel {
             output.check(targets,time);
             if (output.readyAfterStop(targets,time,hud.progressDone())) output.observePair(targets,time);
             if (taking()) take.advance(targets,this::moveResult,time);
+            if (dosing()) dosing.advance(hud,targets,measurement(),transfer,time);
             if (output.current()==null && !output.stopping() && !taking()) queueConnection=null;
             if (working && take==null) output.observe(targets,recipes,time);
             // Once a hand preparation has its ingredient there is no need to
             // open every other bin. The pickers still request alternatives.
             if (working) limitSearch=take!=null || recipes.toolAndIngredient() && (output.busy() || station.item(1)!=null);
-            nextItems=time+(output.busy()||output.armed||station.pending() ? 250 : dropdown?450:950);
+            nextItems=time+(dosing()?120:output.busy()||output.armed||station.pending() ? 250 : dropdown?450:950);
         }
         if (working) {
             long focus=take==null?receiverId():take.source;
@@ -442,7 +478,7 @@ final class CookPanel {
             return;
         }
         station.sync();
-        if (measurement()==null) measuring=null;
+        if (measurement()==null) { measuring=null;exactReceiver=0;dosing=null; }
         if (recipes.current()==null) composition=null;
         else {
             boolean direct=station.potIndex<0;
@@ -456,7 +492,7 @@ final class CookPanel {
             }
         }
         scene(layout);
-        if (chooser) {catalog(x,y,w,h);return;}
+        if (chooser) {catalog(layout);return;}
         recipeCard(layout.bookX,layout.selectorY,layout.bookW,58);
         if (recipes.goal()!=null) {
             int top=recipePath(layout.bookX,layout.bookY,layout.bookW);
@@ -474,7 +510,16 @@ final class CookPanel {
         }
         if (supplyLine!=null) {p.body.hideSearch();ingredients(x,y,w,h);}
         if(dropdown) {p.body.hideSearch();destinations(x,y,w,h,layout.potX,layout.selectorY+62,layout.zoneW);}
-        if(floating!=Long.MIN_VALUE)floatingInventory(x,y,w,h);
+        if(floating!=Long.MIN_VALUE) {
+            p.body.volume.visible=false;
+            floatingInventory(x,y,w,h);
+        }
+    }
+
+    private void bookScene(CookLayout l,String art) {
+        p.art("book-"+art,l.x,l.y,l.w/3,l.h);
+        if (l.bannerH>0) p.art(chooser?CookArt.BOOK_BANNER:CookArt.KITCHEN_BANNER,
+                l.bookX,l.bannerY,l.bookW,l.bannerH);
     }
 
     private void scene(CookLayout l) {
@@ -520,7 +565,7 @@ final class CookPanel {
             }
         }
         int col=l.w/3,mid=l.h/2;
-        p.art("book-"+bookArt,l.x,l.y,col,l.h);
+        bookScene(l,bookArt);
         p.art("vessel-"+vessel,l.x+col,l.y,col,mid);
         p.art("heat-"+heat,l.x+2*col,l.y,l.w-2*col,mid);
         if (recipes.paired()) {
@@ -598,7 +643,7 @@ final class CookPanel {
     private void takeToggle(CookLayout l) {
         int x=l.x+l.sx(48),w=l.sx(272);
         String text=tr(taking()?"Stop":take==null?"Take out":"Back");
-        boolean enabled=take!=null || !output.busy() && !station.pending();
+        boolean enabled=take!=null || !output.busy() && !station.pending() && !dosing();
         String hint=enabled?text+" · "+recipes.stepName(recipes.path.size()-1):tr("Waiting for inventory");
         if (!enabled) {
             hit("take.mode",hint,x,l.takeY(),w,32,null);
@@ -655,7 +700,7 @@ final class CookPanel {
         take.refresh(targets,now());
         CookTargets.Node source=targets.nodes.get(take.source),dest=targets.nodes.get(take.destination);
         int col=l.w/3,mid=l.h/2;
-        p.art("book-pie-dish",l.x,l.y,col,l.h);
+        bookScene(l,"pie-dish");
         p.art("vessel-free",l.x+col,l.y,col,mid);
         String heat=source==null?null:CookArt.key(source.base);
         p.art("heat-"+("oven".equals(heat)?"oven":"fire".equals(heat)?"campfire":"free"),
@@ -774,10 +819,9 @@ final class CookPanel {
         int reserve=active!=null?2*row+82:station.ingredient>=0?138:recipes.paired()?90:58;
         int top=l.selectorY,bottom=Math.min(l.upperBottom,l.bottom-reserve-bar.height-12);
         int available=bottom-top;
-        batchCook=null;
+        cookQueueY=bottom+6;
         if(station.potIndex>=0) inventoryPanel(false,active,l.potX,bottom,l.zoneW,available);
         else receiver(l.potX,top,l.zoneW,bottom);
-        drawQueue(l.potX,bottom+6,batchCook,bar.count-output.queued());
         if (recipes.paired()) {
             inputCard(0,l.potX,l.bottom,l.zoneW);
             inputCard(1,l.heatX,l.bottom,l.zoneW);
@@ -894,8 +938,14 @@ final class CookPanel {
                 detail+=" · "+station.capacity(id)+"/100";
         }
         p.small(detail,x+56,y+29,Math.max(1,textW),24,full?ERROR:GOLD,full,false);
-        boolean over=hit("receiver.remember",tr(CookText.pinHint("container")),rememberX,controlsY,24,24,
-                ()->targets.choices.remember(slot,id));
+        short recipeId=recipes.current().getRecipeId();
+        // The inventory header can acquire its real ID after login. Store
+        // the logical inventory, independent of the current header ID.
+        long choice=id==targets.main.id?CookTargets.MAIN:id;
+        boolean over=hit("receiver.remember",tr(CookText.pinHint("container")),rememberX,controlsY,24,24,()->{
+            receivers.put(recipeId,choice);
+            targets.choices.pins.toggle(slot,choice);
+        });
         p.pin(rememberX,controlsY,locked,over);
         if(locked) {
             p.action("receiver.button",bx,controlsY,120,24,false,false);
@@ -982,14 +1032,14 @@ final class CookPanel {
         p.label(books[current],x+9,y,width-32,28,hot?HOVER:CREAM,true,false,false);
         p.arrow(x+width-19,y+9,true,GOLD);
     }
-    private void catalog(int x,int y,int w,int h) {
-        int width=Math.min(920,w-24),height=Math.min(540,h-24);
-        int left=x+(w-width)/2, top=y+(h-height)/2;
+    private void catalog(CookLayout l) {
+        int width=Math.min(920,l.w-24),height=Math.min(540,l.h-24-l.bannerH);
+        int left=l.x+(l.w-width)/2, top=Math.min(l.y+(l.h-height)/2,l.bannerY-height-4);
         p.panel(left,top,width,height,true);
         int buttonW=Math.min(116,width/5),beforeButtons=width-2*buttonW-28;
         int pickerW=Math.min(246,beforeButtons-(width>=620?160:12));
         int pickerX=left+beforeButtons-pickerW;
-        if(width>=620)p.heading(tr(recipes.danky?"Recipes":"Known recipes"),left+14,top+9,pickerX-left-25,28,GOLD,true);
+        if(width>=620)p.catalogHeading(tr(recipes.danky?"Recipes":"Known recipes"),left+14,top+9,pickerX-left-25);
         bookPicker(pickerX,top+9,pickerW);
         button("cancel",tr("Close"),"",left+width-12-buttonW,top+9,buttonW,28,()->{
             if(recipes.goal()==null)book.closePressed();else {chooser=false;nextItems=0;}
@@ -1267,7 +1317,9 @@ final class CookPanel {
         if (r==null || index<0 || index>=recipes.currentLines.size()) return;
         CookRecipes.Line line=recipes.currentLines.get(index);
         if (!CookJug.liquid(r,line) || recipes.currentLines.stream().noneMatch(l->l.zone==CookRecipes.Zone.CONTAINER)) return;
-        measuring=CookJug.slot(r,index,line);
+        String slot=CookJug.slot(r,index,line);
+        if (!slot.equals(measuring)) { exactReceiver=0;dosing=null; }
+        measuring=slot;
         station.clearIngredient();
         liquidIndex=index;
     }
@@ -1276,7 +1328,7 @@ final class CookPanel {
         if (measuring==null || recipes.current()==null || liquidIndex>=recipes.currentLines.size()) return null;
         CookRecipes.Line line=recipes.currentLines.get(liquidIndex);
         if (!measuring.equals(CookJug.slot(recipes.current(),liquidIndex,line))) return null;
-        return new CookJug(recipes,targets,liquidIndex,station.potIndex);
+        return new CookJug(recipes,targets,liquidIndex,station.potIndex,exact?exactReceiver:-1);
     }
 
     private List<CookChoices.Option> options(CookRecipes.Line line) {
@@ -1284,7 +1336,7 @@ final class CookPanel {
         if (line.zone==CookRecipes.Zone.INGREDIENT && CookJug.liquid(recipes.current(),line)) {
             int v=CookJug.vessel(recipes,targets,station.potIndex);
             long dest=v<0?0:CookJug.selected(recipes.current(),v,recipes.currentLines.get(v),targets);
-            return CookJug.sources(targets,line,dest);
+            return CookJug.sources(targets,line,dest,exact?exactReceiver:-1);
         }
         if (line.zone==CookRecipes.Zone.INGREDIENT) return station.sources(line);
         return targets.choices.list(targets,line);
@@ -1308,6 +1360,7 @@ final class CookPanel {
     }
 
     private String liquidPreview(CookJug m,String target) {
+        if (exact) return "";
         int op=liquidDrop(gesture,origin,target);
         if (op==0 || !gesture.same(m)) return "";
         int amount=op==FILL || op==SOURCE_TO_POT?m.inSource:
@@ -1325,7 +1378,7 @@ final class CookPanel {
     }
 
     private void jugAction(CookJug shown,int operation) {
-        if (shown==null || chooser || dropdown || supplyLine!=null) return;
+        if (shown==null || chooser || dropdown || supplyLine!=null || dosing() || exact && operation!=GROUND) return;
         targets.refresh(hud,highRes);
         CookJug live=measurement();
         if (!shown.same(live)) return;
@@ -1346,10 +1399,7 @@ final class CookPanel {
             // WU's "Pour / On ground" targets only the contained liquid, never the jug.
             hud.sendAction(com.wurmonline.shared.constants.PlayerAction.DROP,live.contents);
         } else if (operation>=0 && operation<CookJug.GRAMS.length && live.empty) {
-            com.wurmonline.shared.constants.PlayerAction action=new com.wurmonline.shared.constants.PlayerAction(
-                    (short)(725+operation),com.wurmonline.shared.constants.PlayerAction.INVENTORY_ITEM,
-                    CookJug.volume(operation),false);
-            hud.sendAction(action,live.jug);
+            CookJug.setVolume(hud,live.jug,operation);
         } else return;
         nextItems=0;
     }
@@ -1435,11 +1485,129 @@ final class CookPanel {
         }
     }
 
+    private CookJugButtons jugButtons;
+
+    private void jugControl(String key,String text,String hint,int x,int y,int w,int pixels,boolean lit,Runnable click) {
+        boolean hot=hit(key,hint,x,y,w,32,click) && click!=null;
+        boolean down=hot && key.equals(pressed);
+        p.action(key,x,y,w,32,hot,down);
+        if (lit) p.fill(x+5,y+28,w-10,2,GREEN);
+        int color=hot?HOVER:lit?GREEN:click==null?0x948778:CREAM;
+        p.styledLabel(text,x+4,y+(down?1:0),w-8,32,color,hot||lit,CookTypography.CENTER,true,pixels);
+    }
+
+    private void jugModes(int x,int y,int w) {
+        if (jugButtons==null || jugButtons.width!=w || !jugButtons.locale.equals(locale))
+            jugButtons=new CookJugButtons(w,strings,locale);
+        int half=(w-4)/2;
+        jugControl("jug.vanilla","Vanilla",tr("Select volume"),x,y,half,jugButtons.modes,!exact,
+                !exact || dosing()?null:()->{exact=false;dosing=null;exactReceiver=0;});
+        jugControl("jug.exact","Exact",tr("Specify required volume"),x+half+4,y,w-half-4,jugButtons.modes,exact,
+                exact?null:()->exact=true);
+    }
+
+    private long exactTarget(CookJug m) { return exactReceiver==0?m.dest:exactReceiver; }
+    private static String gramsText(int value) { return CookVolumeField.formatted(value)+" g"; }
+
+    private String receiverLabel(long id) {
+        CookTargets.Node node=targets.nodes.get(id);
+        if (id<=0 || node==null) return tr("Choose a reachable container");
+        return node.label()+" · "+tr("Free")+" "+gramsText(CookExact.free(targets,id));
+    }
+
+    private void chooseExactReceiver(CookJug shown,int x,int y,int w) {
+        if (dosing()) return;
+        List<Long> ids=new ArrayList<>();
+        ids.add(shown.dest);
+        for (CookTargets.Node n:targets.nodes.values()) {
+            if (n.id>0 && n.id!=shown.dest && n.id!=shown.sourceOwner && n.id!=shown.jug &&
+                    CookExact.capacity(n)>0 && !CookScan.unloaded(targets,n.id)) ids.add(n.id);
+        }
+        int index=ids.indexOf(exactTarget(shown));
+        if (index<0) {index=ids.size();ids.add(exactTarget(shown));}
+        String[] labels=new String[ids.size()];
+        for (int i=0;i<ids.size();i++) labels[i]=receiverLabel(ids.get(i));
+        String context=measuring;
+        CookChoices.openItems(hud,"jug.destination",labels,index,x,y,w,32,p,i->{
+            if (!exact || dosing() || !Objects.equals(context,measuring)) return;
+            refreshStation();
+            CookJug live=measurement();
+            long id=ids.get(i);
+            if (live==null || i==0 && live.dest!=id || i!=0 && CookExact.capacity(targets.nodes.get(id))==0) return;
+            exactReceiver=i==0?0:id;
+            dosing=null;
+        });
+    }
+
+    private String exactProblem(CookJug m,long dest,int amount) {
+        if (output.busy() || station.pending() || taking()) return "Waiting for inventory";
+        return CookExact.problem(targets,m,dest,amount);
+    }
+    private void startExact(CookJug shown,long dest,int amount) {
+        if (!exact || dosing() || chooser || dropdown || supplyLine!=null || amount!=p.body.volume.sync()) return;
+        refreshStation();
+        CookJug m=measurement();
+        if (!shown.same(m) || exactTarget(m)!=dest || !exactProblem(m,dest,amount).isEmpty()) return;
+        dosing=new CookExact(hud,targets,m,dest,amount);
+        if (dosing.connection==null || !dosing.connection.isLoggedIn()) {
+            dosing.result="No server confirmation";return;
+        }
+        dosing.adjust(hud,m,now());
+    }
+
+    private void exactControls(CookJug m,int x,int y,int w) {
+        long dest=exactTarget(m);
+        int amount=p.body.volume.sync();
+        boolean busy=dosing();
+        if (!busy && dosing!=null && (dosing.total!=amount || dosing.dest!=dest || dosing.start.jug!=m.jug)) dosing=null;
+        String receiver=receiverLabel(dest);
+        boolean over=hit("jug.destination",receiver,x,y,w,32,busy?null:()->chooseExactReceiver(m,x,y,w)) && !busy;
+        p.panel(x,y,w,32,false);
+        p.arrow(x+w-20,y+11,true,over?HOVER:GOLD);
+        String name=targets.nodes.containsKey(dest)?targets.nodes.get(dest).name:tr("Choose a reachable container");
+        String free=dest>0 && targets.nodes.containsKey(dest)?tr("Free")+" "+gramsText(CookExact.free(targets,dest)):"";
+        int fw=free.isEmpty()?0:Math.min(w*3/5,p.dataWidth(free,false)+6);
+        label(tr("To")+" "+name,x+8,y,w-34-fw,32,over?HOVER:CREAM,true);
+        if (fw>0) p.small(free,x+w-fw-26,y,fw,32,GOLD,false,true);
+        String prompt=tr("Specify required volume")+"   1 g … "+gramsText(CookExact.MAX);
+        hit("jug.prompt",prompt,x,y+34,w,26,null);
+        p.styledLabel(prompt,x+2,y+34,w-4,26,GOLD,true,CookTypography.CENTER,false,
+                Math.min(p.size(),p.dataWidth(prompt,true)>w-4?14:16));
+        p.body.volume.show(x,y+61,!busy);
+        String issue=busy?"":exactProblem(m,dest,amount);
+        boolean ready=!busy && issue.isEmpty();
+        String status;
+        int color=CREAM;
+        if (dosing!=null) {
+            status=busy?CookVolumeField.formatted(dosing.delivered)+" / "+gramsText(dosing.total):
+                    tr(dosing.result)+" · "+gramsText(dosing.delivered);
+            color=busy?GOLD:"Transferred".equals(dosing.result)?GREEN:WARNING;
+        } else if (ready) {
+            status=tr("Pours")+" · "+CookExact.pours(amount);
+            color=GREEN;
+        } else if (m.canDiscard) {
+            status=m.liquidName+" · "+gramsText(m.inJug);
+        } else if ("Specify required volume".equals(issue)) {
+            if (p.body.volume.field.value().isEmpty()) status=m.sourceName+" · "+gramsText(m.inSource);
+            else { status="1 g … "+gramsText(CookExact.MAX);color=WARNING; }
+        } else { status=tr(issue);color=WARNING; }
+        hit("jug.status",status,x+112,y+61,w-112,32,null);
+        p.label(status,x+116,y+61,w-120,32,color,true,true,false);
+        CookJugButtons b=jugButtons;
+        String tip=ready?b.pour+" · "+gramsText(amount)+" → "+receiver:tr(issue);
+        jugControl(busy?"jug.stop":"jug.go",busy?b.stop:b.pour,busy?b.stop:tip,x,y+97,b.left,b.actions,ready,
+                busy?this::stopCurrent:ready?()->startExact(m,dest,amount):null);
+        boolean discard=!busy && m.canDiscard;
+        jugControl("jug.empty",b.empty,tr("Pour on ground")+" · "+m.liquidName+" "+gramsText(m.inJug),
+                x+b.left+4,y+97,b.right,b.actions,discard,discard?()->{dosing=null;jugAction(m,GROUND);}:null);
+    }
+
     private void measurePanel(CookJug m,boolean tools,int x,int bottom,int w,int available) {
-        int inventory=2*row+12;
-        int step=Math.max(22,Math.min(30,(available-inventory-106)/3));
-        int height=tools?106+3*step:70;
+        int inventory=tools && exact?0:2*row+12;
+        int step=Math.max(20,Math.min(30,(available-inventory-142)/2));
+        int height=tools?(exact?237:142+2*step):70;
         if (height+inventory>available || w<210) {
+            if (tools && w>=210 && available>=70) jugModes(x+6,bottom-row-42,w-12);
             p.panel(x,bottom-row-6,w,row+6,false);
             label(tr("Enlarge window"),x+5,bottom-row-4,w-10,row,GOLD,true);
             return;
@@ -1451,20 +1619,19 @@ final class CookPanel {
                 String kind=m.empty?"":m.liquidName.toLowerCase(Locale.ROOT);
                 int cell=m.empty?0:kind.contains("water")?1:kind.contains("vinegar")?3:2;
                 int ax=x+(w-artSize)/2,ay=y-inventory-artSize;
-        p.cell("jug-art",ax,ay,artSize,cell,2);
-                hit(JUG_ROW,tr("Drop liquid here"),ax,ay,artSize,artSize,null);
+                p.cell("jug-art",ax,ay,artSize,cell,2);
+                if (!exact) hit(JUG_ROW,tr("Drop liquid here"),ax,ay,artSize,artSize,null);
             }
         }
-        liquidInventory(m,tools,x,y-inventory,w,inventory-5);
+        if (inventory>0) liquidInventory(m,tools,x,y-inventory,w,inventory-5);
         p.panel(x,y,w,height,false);
         x+=6; y+=6; w-=12;
         choiceCard(tools?CookJug.JUG:m.ingredient,tools?CookJug.TOOL:m.line,x,y,w,58);
         y+=60;
         if (tools) {
-            String content=m.empty?tr("Empty"):m.contents==0?tr("Unavailable"):m.liquidName+" · "+m.inJug+" g";
-            label(content,x+4,y,w/2-4,step,CREAM,true);
-            p.label(tr(m.empty?"Select volume":"Empty jug first"),x+w/2,y,w/2,step,GOLD,false,true,false);
-            y+=step;
+            jugModes(x,y,w);
+            y+=36;
+            if (exact) { exactControls(m,x,y,w);return; }
             for (int i=0;i<CookJug.GRAMS.length;i++) {
                 final int setting=i;
                 int left=x+i%7*w/7,top=y+i/7*step,width=x+(i==12?7:i%7+1)*w/7-left-2;
@@ -1488,6 +1655,7 @@ final class CookPanel {
     }
 
     private CookChoices.Option selectedSupply(String slot,List<CookChoices.Option> rows) {
+        if (exact && slot.equals(measuring)) return CookJug.pick(targets,targets.choices.jugSlot(slot),station.line(liquidIndex),rows);
         return recipes.paired()?targets.choices.picked(slot,rows,targets):targets.choices.ingredient(slot,rows,targets);
     }
 
@@ -1498,7 +1666,8 @@ final class CookPanel {
         List<CookChoices.Option> options=equipment?station.equipment(line.zone):options(line);
         boolean ingredient=line.zone==CookRecipes.Zone.INGREDIENT;
         CookChoices.Option item=ingredient?selectedSupply(slot,options):choices.current(slot,equipment?choices.list(targets,line):options);
-        boolean autoPick=ingredient && item!=null && choices.automatic(slot,targets.parents.getOrDefault(item.id,targets.main.id));
+        boolean autoPick=ingredient && item!=null && choices.automatic(exact && slot.equals(measuring)?choices.jugSlot(slot):slot,
+                targets.parents.getOrDefault(item.id,targets.main.id));
         String main=tr("Inventory");
         boolean filletTool=line.zone==CookRecipes.Zone.TOOL && CookPreparations.local(recipes.current());
         String name=(equipment || filletTool) && item!=null?item.name:line.name;
@@ -1508,8 +1677,8 @@ final class CookPanel {
         }
         String key="select."+index;
         boolean remember=!ingredient;
-        long toolPin=line.zone==CookRecipes.Zone.TOOL?choices.tools.get(slot):0;
-        boolean locked=toolPin>0 || remember && item!=null && choices.pinned(slot,item.id);
+        long pin=remember?choices.pins.get(slot):0;
+        boolean locked=pin>0;
         int half=h/2;
         String info=item==null?tr(locked || options.isEmpty()?"Unavailable":"Select a source"):item.details(strings,locale);
         String autoLabel="(AUTO-PICK)";
@@ -1523,14 +1692,13 @@ final class CookPanel {
                 openSupply(line,slot,x,y,w);
                 return;
             }
-            CookChoices.open(hud,key,options,item,main,x,y,w,h,p.size(),picked->{
+            CookChoices.open(hud,key,options,item,main,x,y,w,h,p,picked->{
                 targets.refresh(hud,highRes);
                 station.sync();
                 if (recipes.current()==null || index>=recipes.currentLines.size() ||
                         !slot.equals(CookJug.slot(recipes.current(),index,index<0?CookJug.TOOL:station.line(index)))) return;
                 if (equipment) { station.equip(line.zone,picked); return; }
-                CookChoices.Option current=choices.current(slot,choices.list(targets,line));
-                if (choices.tools.get(slot)>0 || current!=null && choices.pinned(slot,current.id)) return;
+                if (choices.pins.get(slot)>0) return;
                 for (CookChoices.Option candidate:choices.list(targets,line))
                     if (candidate.id==picked) { choices.choose(slot,picked); break; }
             });
@@ -1556,13 +1724,12 @@ final class CookPanel {
             } else button(key+".button",tr("Press to select"),tip,bx,by,120,24,open);
             end=bx-4;
         }
-        if (remember && (item!=null || toolPin>0)) {
+        if (remember && (item!=null || locked)) {
             int by=y+(h-24)/2;
             String type=line.zone==CookRecipes.Zone.TOOL?"tool":line.zone==CookRecipes.Zone.COOKER?"heater":"container";
-            long id=item==null?toolPin:item.id;
+            long id=item==null?pin:item.id;
             boolean over=hit("remember."+index+"."+id,tr(CookText.pinHint(type)),end-24,by,24,24,()->{
-                if (line.zone==CookRecipes.Zone.TOOL) choices.rememberTool(slot,id);
-                else choices.remember(slot,id);
+                choices.remember(slot,id);
                 if (line.zone==CookRecipes.Zone.CONTAINER) station.distribute=false;
             });
             p.pin(end-24,by,locked,over);
@@ -1708,7 +1875,7 @@ final class CookPanel {
             if (space!=null && (space.outputFree<space.results || space.free<space.needed)) hint+="\n"+spaceHint(space);
             hit("contents.status",hint,x,y,w-bw,32,null);
             label(tr("Output full"),x+4,y,w-bw-8,32,ERROR,true);
-            jugButton(local?"cook.tool":"cook.prepare",tr(CookPreparations.actionName(recipe)),hint,x+w-bw,y,bw,false,null);
+            cookButton(recipe,owner,target,tool,hint,x+w-bw,y,bw,false);
             return;
         }
         if (space!=null) {
@@ -1726,7 +1893,7 @@ final class CookPanel {
                 int bw=show?Math.min(150,w/2):0;
                 hit("contents.status",hint,x,y,w-bw,32,null);
                 label(tr(reason)+detail,x+4,y,w-bw-8,32,output.busy()?GOLD:WARNING,true);
-                if (show) jugButton(local?"cook.tool":"cook.prepare",tr(CookPreparations.actionName(recipe)),hint,x+w-bw,y,bw,false,null);
+                if (show) cookButton(recipe,owner,target,tool,hint,x+w-bw,y,bw,false);
                 return;
             }
         }
@@ -1746,8 +1913,8 @@ final class CookPanel {
     private void cookButton(Recipe recipe,long owner,long target,long tool,String tip,int x,int y,int w,boolean ready) {
         boolean local=CookPreparations.local(recipe);
         IntConsumer action=count->prepare(recipe.getRecipeId(),owner,target,tool,count);
-        if (ready && !local) batchCook=action;
         jugButton(local?"cook.tool":"cook.prepare",tr(CookPreparations.actionName(recipe)),tip,x,y,w,ready,()->action.accept(1));
+        if (!local) drawQueue(layout.potX,cookQueueY,ready?action:null,bar.count-output.queued());
     }
 
     private boolean directReady(CookContents live,long tool,CookPair.Space space) {
@@ -2015,7 +2182,7 @@ final class CookPanel {
         int bw=Math.min(162,w/2);
         hit("contents.status",hint.isEmpty()?status:hint,x,y,w-bw,32,null);
         label(status,x+4,y,w-bw-7,32,statusColor,true);
-        if (!ready && !inside) return;
+        if (dosing() || !ready && !inside) return;
         int bx=x+w-bw;
         if (station.heaterIndex>=0) {
             CookTargets.Node node=targets.nodes.get(heater);
@@ -2078,12 +2245,13 @@ final class CookPanel {
             boolean folder=item==null;
             int ix=left+5,iy=top+5+j*stride,iw=width-(entries.size()>count?24:10);
             String ownerName=owner==targets.main?tr("Inventory"):CookChoices.sourceName(owner);
+            if (exact && supplySlot.equals(measuring) && owner.distance>0) ownerName=owner.label();
             String text=folder?ownerName:item.name;
             String value=folder?"×"+entry.count:item.stats;
             String mass=folder?"":" · "+Math.round(item.weight*1000f)+" g";
             String hint=folder?ownerName+" · "+tr("Use highest Ql from this source"):item.label(tr("Inventory"))+mass;
             int indent=folder?25:44;
-            boolean chosen=folder?choices.automatic(supplySlot,owner.id):item==selected;
+            boolean chosen=folder?choices.automatic(exact && supplySlot.equals(measuring)?choices.jugSlot(supplySlot):supplySlot,owner.id):item==selected;
             boolean hover=hit(folder?"source."+owner.id:"item."+item.id,hint,
                     ix+(folder?25:0),iy,iw-(folder?25:0),stride,()->{
                 targets.refresh(hud,highRes);
@@ -2091,8 +2259,12 @@ final class CookPanel {
                 for (CookChoices.Option candidate:live) {
                     if (!Objects.equals(targets.parents.get(candidate.id),owner.id)) continue;
                     if (!folder && candidate.id!=item.id) continue;
-                    choices.chooseSupply(supplySlot,owner.id,folder?null:candidate);
-                    choices.ingredient(supplySlot,live,targets);
+                    if (supplySlot.equals(measuring)) {
+                        boolean tubOnly=exact && !supplyLine.matches(targets.items.get(candidate.id));
+                        choices.chooseJugSupply(supplySlot,owner.id,folder?null:candidate,tubOnly);
+                        dosing=null;
+                    } else choices.chooseSupply(supplySlot,owner.id,folder?null:candidate);
+                    selectedSupply(supplySlot,live);
                     break;
                 }
                 supplyLine=null;

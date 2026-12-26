@@ -31,6 +31,7 @@ final class CookInteractionProbe {
         check(!ui.seen.containsKey("Recipe 074")&&ui.seen.containsKey("Baking"),"Contents shows chapters before recipes");
         ui.click("Baking");
         ui.click("Other baking");
+        ui.checkBannerBelow(CookArt.BOOK_BANNER,"catalog");
         int[] viewport=hit(panel,"catalog");int x=viewport[0]+30,y=viewport[1]+35;
         // Exactly the client's dispatch: real coordinates during hit-testing, zeroes in the wheel callback.
         WurmComponent receiver=book.getComponentAt(x,y);
@@ -47,9 +48,16 @@ final class CookInteractionProbe {
         int maximum=scroll(panel).get("catalog");
         body.leftReleased(bar[0]+50,bar[1]+bar[3]+500);ui.draw();
         check(scroll(panel).get("catalog")==maximum,"Release outside retains bounded scroll offset");
+        WurmCookWindow.onOpen(book);ui.draw();
+        check(scroll(panel).get("catalog")==maximum && ui.seen.containsKey("Recipe 079"),"Reopen keeps expanded chapter and scroll");
         check(CookRecipes.read(CookRecipes.field(CookPanel.class,"scrollDrag"),panel)==null,"Release ends scrollbar capture");
         body.nameSearch.setText("Recipe 074");body.nameSearch.handleInputChanged(null,"Recipe 074");ui.draw();
         check(ui.seen.containsKey("Recipe 074")&&!ui.seen.containsKey("Recipe 073"),"Name search narrows the catalogue");
+        ui.clickHit("recipe2074");
+        book.getHud().hideComponent(book);WurmCookWindow.pending(book.getHud());
+        WurmCookWindow.openFromBuild(book.getHud(),null);ui.draw();
+        check("Recipe 074".equals(body.nameSearch.value()) && ui.enabled("preview.select") &&
+                ui.seen.containsKey("Recipe 074") && !ui.seen.containsKey("Recipe 073"),"Reopen retains query and preview");
         check(scroll(panel).get("catalog")==0,"Filtering resets stale scroll position");
         int[] field={body.nameSearch.x+8,body.nameSearch.y+body.nameSearch.height/2};
         check(body.getComponentAt(field[0],field[1]) instanceof WurmInputField,"Real native editor receives keyboard focus");
@@ -77,9 +85,11 @@ final class CookInteractionProbe {
         String out=System.getProperty("cook.preview.dir");
         if(out!=null)new CookSnapshotPaint(body).save(out+"/cook-runtime-layout.png");
         Recipe previous=panel.recipes.goal();
-        WurmCookWindow.openContents(book);ui.draw();
+        WurmCookWindow.onOpen(book);ui.draw();
+        check(panel.recipes.goal()==previous && ui.enabled("choose"),"Reopen stays in the kitchen");
+        ui.clickHit("choose");
         check(panel.recipes.goal()==previous && ui.seen.containsKey("Choose a chapter")&&!ui.seen.containsKey("Recipe 074"),
-                "Reopening starts with chapters and retains the selected cooking path");
+                "Explicit recipe selection still opens a clean catalogue");
         if(out!=null)new CookSnapshotPaint(body).save(out+"/cook-runtime-contents.png");
         System.out.println("PASS: HUD wheel coordinates/direction, thumb capture/release, name/ingredient search, native input and approved layout assets.");
     }
@@ -90,15 +100,19 @@ final class CookInteractionProbe {
         check(ui.seen.containsKey("icon.668"),"Preview title has the recipe icon");
         String out=System.getProperty("cook.preview.dir");
         if(out!=null)new CookSnapshotPaint(body).save(out+"/cook-runtime-preview.png");
-        int oldW=body.width,oldH=body.height;
+        // The native border panel lays out its child again when the search fields resize.
+        int oldW=book.width,oldH=book.height,frameW=oldW-body.width,frameH=oldH-body.height;
         for(String locale:new String[]{"en","ru","de","pt-BR"})for(int pixels:new int[]{14,16,18})for(int width:new int[]{900,1280}) {
             final String lang=locale;final int size=pixels;
-            body.setLocation(body.x,body.y,width,Math.round(width*716f/1280));
+            book.setLocation(book.x,book.y,width+frameW,Math.round(width*716f/1280)+frameH);
             CookFeatureProbe.Trace sample=new CookFeatureProbe.Trace(body) {
                 @Override String language(){return lang;}
                 @Override int size(){return size;}
             };
             sample.draw();
+            check(body.width==width,"Catalogue width was reset by the parent");
+            sample.checkBannerBelow(CookArt.BOOK_BANNER,"recipe2074");
+            sample.checkCatalogHeading(new CookText().get("Known recipes",lang));
             for(boolean caption:new boolean[]{false,true}) {
                 int nominal=caption?16:pixels,height=caption?24:34;
                 int baseline=CookTypography.baseline(height,nominal,caption);
@@ -110,7 +124,13 @@ final class CookInteractionProbe {
                 }
             }
         }
-        body.setLocation(body.x,body.y,oldW,oldH);body.clearSearch();ui.draw();
+        book.setLocation(book.x,book.y,680+frameW,Math.round(680*716f/1280)+frameH);
+        ui.draw();
+        check(body.width==680 && ui.seen.containsKey("Known recipes") && !ui.seen.containsKey(CookArt.CATALOG_BOOK) &&
+                !ui.seen.containsKey(CookArt.CATALOG_QUILL) && ui.enabled("catalog.book"),
+                "A narrow header keeps the title and picker without cramped ornaments");
+        book.setLocation(book.x,book.y,oldW,oldH);body.clearSearch();ui.draw();
+        System.out.println("PASS: localized catalogue ornaments, book picker clearance and narrow fallback.");
         System.out.println("PASS: preview header button/icon, typographic baselines, four languages, reading sizes 14/16/18 and narrow/standard layouts.");
     }
     private static Recipe recipe(int id,String name,String skill) {

@@ -5,8 +5,8 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.logging.Logger;
 
-/** Persistent tool IDs belong to the character and the active recipe step. */
-final class CookToolPins {
+/** Only explicit check marks persist. Keep the existing file and tool keys. */
+final class CookPins {
     private static final Path FILE=Paths.get("mods","wurm-cook","tool-pins.properties");
     private static final Logger LOG=Logger.getLogger("wurm-cook");
     private final Map<String,Long> ids=new HashMap<>();
@@ -24,11 +24,12 @@ final class CookToolPins {
                 if (!name.startsWith(profile)) continue;
                 try {
                     long id=Long.parseLong(saved.getProperty(name));
-                    if (id>0) ids.put(name.substring(profile.length()),id);
+                    String slot=name.substring(profile.length());
+                    if (id>0 || id==CookTargets.MAIN && slot.startsWith("receiver.")) ids.put(slot,id);
                 } catch (NumberFormatException ignored) { /* Skip only the damaged entry. */ }
             }
         } catch (IOException | IllegalArgumentException e) {
-            LOG.warning("Cannot read Cooking tool pins: "+e.getMessage());
+            LOG.warning("Cannot read Cooking pins: "+e.getMessage());
         }
     }
 
@@ -45,7 +46,7 @@ final class CookToolPins {
             Files.createDirectories(FILE.getParent());
             Path tmp=Files.createTempFile(FILE.getParent(),"tool-pins-",".tmp");
             try {
-                try (Writer out=Files.newBufferedWriter(tmp)) { saved.store(out,"Wurm Cook tool pins"); }
+                try (Writer out=Files.newBufferedWriter(tmp)) { saved.store(out,"WURM KITCHEN recipe pins"); }
                 try {
                     Files.move(tmp,FILE,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
                 } catch (AtomicMoveNotSupportedException e) {
@@ -53,7 +54,7 @@ final class CookToolPins {
                 }
             } finally { Files.deleteIfExists(tmp); }
         } catch (IOException | IllegalArgumentException e) {
-            LOG.warning("Cannot save Cooking tool pins: "+e.getMessage());
+            LOG.warning("Cannot save Cooking pins: "+e.getMessage());
         }
     }
 

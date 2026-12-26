@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Resolve the same private SDK as the Remastered window. Never included in the vanilla path. */
-final class CookHighResPaint extends CookPaint {
+class CookHighResPaint extends CookPaint {
     private final RemasteredUi_c8a90a7abec53cc6_Canvas canvas;
     private final Map<String,UiButtonMotion> motion = new HashMap<>();
     private final RecipeListWindow book;
@@ -26,37 +26,42 @@ final class CookHighResPaint extends CookPaint {
     }
     @Override int size() { return HighResWindowIntegration.dataFontPixels(book,16); }
     @Override String language() { return HudMessages.language(); }
-    private boolean iconsAvailable=true;
+    private boolean cookbookAvailable=true, namesAvailable=true;
     @Override void recipeIcon(Recipe recipe,int x,int y,int side) {
-        if(CookArt.paint(this,recipe.getName(),x,y,side))return;
         Texture texture=recipeTexture(recipe,side);
         if(texture!=null)drawIcon(texture,x,y,side);
-        else icon(recipe.getIcon(),x,y,side);
+        else super.icon(recipe.getIcon(),recipe.getName(),x,y,side);
     }
     Texture recipeTexture(Recipe recipe,int side) {
         short id=recipe.getRecipeId();
-        // Only WU reference cards encode a stock recipe as a negative ID.
+        // Only WU references encode a stock ID. SK cards and local actions use the exact name.
         if(CookDanky.reference(recipe) && id>-10000)id=(short)-id;
         return catalogTexture(id,recipe.getIcon(),recipe.getName(),side);
     }
     @Override void icon(short id,String name,int x,int y,int side) {
-        if(CookArt.paint(this,name,x,y,side))return;
         Texture texture=catalogTexture((short)-1,id,name,side);
         if(texture!=null)drawIcon(texture,x,y,side);
-        else icon(id,x,y,side);
+        else super.icon(id,name,x,y,side);
     }
     Texture catalogTexture(short recipe,short icon,String name,int side) {
-        CookFish fish=CookFish.parse(name);
-        if(fish!=null)icon=fish.fillet?CookFish.FILLET:CookFish.WHOLE;
-        Texture texture=null;
-        if(iconsAvailable)try {
-            if(recipe>=0)texture=NativeItemIcons.overrideCookbook(recipe,icon,name,null,side);
-            if(texture==null)texture=NativeItemIcons.overrideByName(icon,fish==null?name:fish.iconName(),null,side);
-        } catch(LinkageError missingIcons) {
-            // Older HUD versions can ship the window controls without the icon module.
-            iconsAvailable=false;
+        // The original atlas index (including zero), case and preparation state identify the artwork.
+        if(recipe>=0 && cookbookAvailable)try {
+            Texture dish=NativeItemIcons.overrideCookbook(recipe,icon,name,null,side);
+            if(dish!=null)return dish;
+        } catch(LinkageError missingCookbook) {
+            // Some HUD versions provide only the item catalogue.
+            cookbookAvailable=false;
         }
-        return texture;
+        if(namesAvailable)try {
+            Texture item=NativeItemIcons.overrideByName(icon,name,null,side);
+            if(item!=null)return item;
+            CookFish fish=CookFish.parse(name);
+            if(fish!=null)return NativeItemIcons.overrideByName(
+                    fish.fillet?CookFish.FILLET:CookFish.WHOLE,fish.iconName(),null,side);
+        } catch(LinkageError missingIcons) {
+            namesAvailable=false;
+        }
+        return null;
     }
     @Override void hammer(int x,int y) {
         super.hammer(x,y);

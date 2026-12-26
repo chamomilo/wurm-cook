@@ -43,6 +43,10 @@ public final class CookScanProbe {
     private static void place(long id,float at,int layer,int icon,String model,String name) {
         place(id,at,0,0,layer,icon,model,name);
     }
+    static void tub(ServerConnectionListenerClass listener,long id,float at,String name) {
+        ground=CookRecipes.read(CookRecipes.field(ServerConnectionListenerClass.class,"groundItems"),listener);
+        place(id,at,0,245,"model.container.barrel.huge.wood.pine.",name);
+    }
     private static void place(long id,float at,float y,float height,int layer,int icon,String model,String name) {
         GroundItemData data=new GroundItemData(id,model,name,"",(byte)0,at,y,height,0,1,1,1,1,layer,"",
                 (short)icon,1,(byte)0,-10,(byte)0,-10,0);
@@ -99,7 +103,6 @@ public final class CookScanProbe {
         book.addItemToRecipeList(new RecipeListItem(recipe.getRecipeId(),recipe.getName(),true,(byte)0,
                 recipe.getIcon(),false,false,"",book));
         WurmCookWindow.openFromBuild(hud,null);
-        WurmCookWindow.openContents(book);
         WurmCookWindow body=(WurmCookWindow)book.getComponent();
         CookPanel p=body.panel;
         long untouched=p.targets.revision;
@@ -185,12 +188,12 @@ public final class CookScanProbe {
         manager.removeWindow(110);manager.removeWindow(120);manager.removeWindow(150);
         opens.clear();closed.clear();shown.clear();
         hud.openRecipeListWindowVisible();
-        WurmCookWindow.openContents(book);
+        WurmCookWindow.onOpen(book);
         untouched=p.targets.revision;
         p.tick(true,true,start+6500);
         ui.draw();
-        check(opens.isEmpty() && p.targets.revision==untouched,"No scan when reopening with an earlier recipe");
-        ui.clickHit("cancel");
+        check(opens.equals(Arrays.asList(110L)) && p.targets.revision>untouched && p.recipes.current()==recipe &&
+                ui.enabled("choose"),"Reopening resumes the recipe and refreshes nearby stock once");
         manager.addWindow(110,"Winter stores");
         row(manager.getWindow(110),113,110,false,77);
         p.tick(true,true,start+6600);
@@ -269,7 +272,7 @@ public final class CookScanProbe {
         recipes.put(chop.getRecipeId(),chop);
         book.addItemToRecipeList(new RecipeListItem(chop.getRecipeId(),chop.getName(),true,(byte)0,
                 chop.getIcon(),false,false,"",book));
-        WurmCookWindow.openContents(book);
+        p.contents();
         p.searchName("chopped veg");ui.draw();ui.click("chopped veg");ui.click("Select recipe");
         p.tick(true,true,clock+700);
         check(opens.equals(Arrays.asList(300L)),"Wait for the first bin instead of a burst of OPENs");
@@ -298,8 +301,8 @@ public final class CookScanProbe {
         for(int i=0;i<39;i++)if(i!=1)ground.remove(300L+i);
         place(500,105.51f,-1,468,"model.container.storagebin.food.","Near the limit");
         place(501,106f,-1,468,"model.container.storagebin.food.","At the limit");
-        WurmCookWindow.openContents(book);
-        ui.draw();ui.clickHit("cancel");
+        WurmCookWindow.onOpen(book);
+        ui.draw();
         p.tick(true,true,clock+1000);
         check(opens.size()==3 && p.targets.nodes.containsKey(500L) && p.targets.nodes.containsKey(501L),
                 "No retry from the same spot, and bins at 5.51 and 6 m are manual only");

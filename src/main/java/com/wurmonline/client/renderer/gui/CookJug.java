@@ -1,6 +1,7 @@
 package com.wurmonline.client.renderer.gui;
 
 import com.wurmonline.client.game.inventory.InventoryMetaItem;
+import com.wurmonline.shared.constants.PlayerAction;
 import java.util.*;
 
 /** One live inventory snapshot. Only the server changes contents or jug capacity. */
@@ -14,6 +15,9 @@ final class CookJug {
     }
     static String volume(int i) {
         return GRAMS[i]>=1000?GRAMS[i]/1000+" kg":GRAMS[i]+" g";
+    }
+    static void setVolume(HeadsUpDisplay hud,long jug,int setting) {
+        hud.sendAction(new PlayerAction((short)(725+setting),PlayerAction.INVENTORY_ITEM,volume(setting),false),jug);
     }
 
     // Only apply verified standard WU coefficients to a matching recipe and ingredient.
@@ -114,13 +118,32 @@ final class CookJug {
         return opt==null?0:opt.id;
     }
     static List<CookChoices.Option> sources(CookTargets t,CookRecipes.Line line,long dest) {
+        return sources(t,line,dest,-1);
+    }
+    static List<CookChoices.Option> sources(CookTargets t,CookRecipes.Line line,long dest,long exactReceiver) {
         List<CookChoices.Option> rows=new ArrayList<>();
         for (CookChoices.Option option:t.choices.list(t,line)) {
             long parent=t.parents.getOrDefault(option.id,t.main.id);
             InventoryMetaItem owner=t.items.get(parent);
-            if (parent!=dest && (owner==null || !isJug(owner.getBaseName()))) rows.add(option);
+            if (parent!=dest && (exactReceiver<=0 || parent!=exactReceiver) &&
+                    (owner==null || !isJug(owner.getBaseName()))) rows.add(option);
+        }
+        // A tub-to-tub transfer can use a liquid outside the current recipe.
+        // Keep these options last and require an explicit choice.
+        if (exactReceiver>=0) for (CookTargets.Node n:t.nodes.values()) {
+            if (n.id==exactReceiver || n.id==dest || n.icon!=245 && !n.model.startsWith("model.container.barrel.huge.")
+                    || CookExact.capacity(n)!=CookExact.MAX) continue;
+            for (InventoryMetaItem item:t.inventory(n.id)) {
+                if (!item.isUnfinished() && CookRules.liquid(item.getType(),item.getBaseName()) && !line.matches(item))
+                    rows.add(new CookChoices.Option(item,CookChoices.sourceName(n),true));
+            }
         }
         return rows;
+    }
+    static CookChoices.Option pick(CookTargets t,String slot,CookRecipes.Line line,List<CookChoices.Option> rows) {
+        CookChoices.Option picked=t.choices.ingredient(slot,rows,t);
+        if (picked==null || t.choices.manual(slot,picked.id) || t.choices.hasAutoPick(slot)) return picked;
+        return line.matches(t.items.get(picked.id))?picked:null;
     }
     private static String range(Recipe r,CookRecipes.Line line,InventoryMetaItem pot) {
         int ratio=ratio(r,line);
@@ -140,13 +163,17 @@ final class CookJug {
     }
 
     CookJug(CookRecipes recipes,CookTargets t,int index,int preferred) {
+        this(recipes,t,index,preferred,-1);
+    }
+    CookJug(CookRecipes recipes,CookTargets t,int index,int preferred,long exactReceiver) {
         Recipe r=recipes.current();
         ingredient=index;
         line=recipes.currentLines.get(index);
         container=vessel(recipes,t,preferred);
         dest=container<0?0:selected(r,container,recipes.currentLines.get(container),t);
         jug=selected(r,JUG,TOOL,t);
-        CookChoices.Option choice=t.choices.ingredient(slot(r,index,line),sources(t,line,dest),t);
+        String key=slot(r,index,line);
+        CookChoices.Option choice=pick(t,exactReceiver<0?key:t.choices.jugSlot(key),line,sources(t,line,dest,exactReceiver));
         source=choice==null?0:choice.id;
         sourceOwner=t.parents.getOrDefault(source,0L);
         InventoryMetaItem j=t.items.get(jug),pot=t.items.get(dest),src=t.items.get(source);

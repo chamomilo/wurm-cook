@@ -9,11 +9,13 @@ import java.util.function.Consumer;
 
 /** Native Cookbook body. It has no class dependency on the optional UI provider. */
 public final class WurmCookWindow extends FlexComponent {
+    static final String TITLE = "WURM KITCHEN";
     private static final Logger LOG = Logger.getLogger("wurm-cook");
     private boolean remastered;
     final CookPanel panel;
     CookPaint painter;
     final ChamomiloUiV1TextField nameSearch,ingredientSearch;
+    final CookVolumeField volume;
     private boolean searchVisible;
     private final Map<String,ChamomiloUiV1TextField> tableSearch=new HashMap<>();
     private final Set<String> visibleTableSearch=new HashSet<>();
@@ -21,6 +23,7 @@ public final class WurmCookWindow extends FlexComponent {
     private WurmCookWindow(RecipeListWindow book) {
         super("wurm-cook.kitchen", 0, 0, 1, 1);
         panel=new CookPanel(book);
+        volume=new CookVolumeField(this);
         painter=new CookPaint(this);
         nameSearch=new ChamomiloUiV1TextField("cook.search.name",300,100,panel::searchName,s->panel.searchName(s));
         ingredientSearch=new ChamomiloUiV1TextField("cook.search.ingredient",300,100,panel::searchIngredient,s->panel.searchIngredient(s));
@@ -34,7 +37,7 @@ public final class WurmCookWindow extends FlexComponent {
         if (owner == null || owner.getWidth() < 240 || owner.getHeight() < 120) return;
         WurmCookWindow body = new WurmCookWindow(book);
         book.setComponent(body);
-        book.setTitle("Cooking");
+        book.setTitle(TITLE);
         book.resizable = true;
         if (!book.minimized) {
             int screenW = owner.getWidth(), screenH = owner.getHeight();
@@ -69,19 +72,20 @@ public final class WurmCookWindow extends FlexComponent {
         WurmCookSkin.paint(book, queue);
         return true;
     }
-    public static void openContents(RecipeListWindow book) {
+    // The HUD reuses its Cookbook for the session. A new Cookbook starts
+    // with an empty catalogue selection, without restoring a recipe from disk.
+    public static void onOpen(RecipeListWindow book) {
         if(book==null)return;
         prepare(book);
-        if(book.getComponent() instanceof WurmCookWindow) {
-            WurmCookWindow body=(WurmCookWindow)book.getComponent();body.panel.contents();body.clearSearch();
-        }
+        if(book.getComponent() instanceof WurmCookWindow)
+            ((WurmCookWindow)book.getComponent()).panel.onOpen();
     }
     public static boolean openFromBuild(HeadsUpDisplay owner,WWindow build) {
         RecipeListWindow book=owner.getRecipeListWindow();
         if(book==null)return false;
         if(book.minimized)book.toggleSize();
         owner.openRecipeListWindowVisible();
-        openContents(book);
+        onOpen(book);
         if(build!=null)owner.hideComponent(build);
         return true;
     }
@@ -93,13 +97,17 @@ public final class WurmCookWindow extends FlexComponent {
         nameSearch.setAvailable(searchVisible);ingredientSearch.setAvailable(searchVisible);
         for(Map.Entry<String,ChamomiloUiV1TextField> entry:tableSearch.entrySet())entry.getValue().setAvailable(visibleTableSearch.contains(entry.getKey()));
         if (searchVisible) { nameSearch.render(queue,1f); ingredientSearch.render(queue,1f); }
+        if (volume.visible) volume.field.render(queue,1f);
         for(String key:visibleTableSearch)tableSearch.get(key).render(queue,1f);
     }
     void drawPanel(CookPaint paint) {
+        volume.visible=false;
         int w=Math.min(width,Math.round(height*1280f/716)),h=Math.min(height,Math.round(width*716f/1280));
         panel.draw(paint,remastered,x+(width-w)/2,y+(height-h)/2,w,h);
+        if (!volume.visible) volume.field.setAvailable(false);
     }
     @Override public void gameTick() {
+        if (volume.visible) volume.field.gameTick();
         if(searchVisible){nameSearch.gameTick();ingredientSearch.gameTick();}
         for(String key:visibleTableSearch)tableSearch.get(key).gameTick();
     }
@@ -108,6 +116,13 @@ public final class WurmCookWindow extends FlexComponent {
         RecipeListWindow book=owner==null?null:owner.getRecipeListWindow();
         return book!=null && book.getComponent() instanceof WurmCookWindow &&
                 ((WurmCookWindow)book.getComponent()).panel.stopCurrent();
+    }
+
+    public static void jugMessage(HeadsUpDisplay owner,String channel,String message) {
+        if (!":Event".equalsIgnoreCase(channel) || message==null || !message.startsWith("You carefully adjust the ")) return;
+        RecipeListWindow book=owner.getRecipeListWindow();
+        if (book!=null && book.getComponent() instanceof WurmCookWindow)
+            ((WurmCookWindow)book.getComponent()).panel.jugMessage(message);
     }
 
     public static void pending(HeadsUpDisplay owner) {
@@ -127,6 +142,7 @@ public final class WurmCookWindow extends FlexComponent {
     @Override public FlexComponent getComponentAt(int px,int py) {
         if (!contains(px,py)) return null;
         panel.move(px,py);
+        if (volume.visible && volume.field.contains(px,py)) return volume.field.getComponentAt(px,py);
         if (searchVisible) {
             FlexComponent input=nameSearch.getComponentAt(px,py);
             if (input!=null) return input;
@@ -139,7 +155,7 @@ public final class WurmCookWindow extends FlexComponent {
         }
         return this;
     }
-    void hideSearch() { searchVisible=false;visibleTableSearch.clear(); }
+    void hideSearch() { searchVisible=false;visibleTableSearch.clear();volume.visible=false; }
     void tableSearch(String key,int x,int y,int w,Consumer<String> changed) {
         ChamomiloUiV1TextField field=tableSearch.get(key);
         if(field==null) {

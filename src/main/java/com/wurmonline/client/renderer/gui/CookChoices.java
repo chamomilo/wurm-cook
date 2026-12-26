@@ -63,8 +63,8 @@ final class CookChoices {
         return title.isEmpty()?source.bin.name():"\""+title+"\" "+source.bin.name();
     }
 
-    private final Map<String,Long> selected=new HashMap<>(), pinned=new HashMap<>();
-    final CookToolPins tools=new CookToolPins();
+    private final Map<String,Long> selected=new HashMap<>();
+    final CookPins pins=new CookPins();
     private final Map<CookRecipes.Line,List<Option>> cache=new HashMap<>();
     private Option output;
     void refresh() { cache.clear(); output=null; }
@@ -77,14 +77,8 @@ final class CookChoices {
         return output;
     }
     void leaveStep() { selected.clear(); }
-    boolean pinned(String slot,long id) { return id>0 && tools.get(slot)==id || Objects.equals(pinned.get(slot),id); }
-    void rememberTool(String slot,long id) {
-        tools.toggle(slot,id);
-        selected.put(slot,id);
-    }
     void remember(String slot,long id) {
-        if (pinned(slot,id)) pinned.remove(slot);
-        else pinned.put(slot,id);
+        pins.toggle(slot,id);
         selected.put(slot,id);
     }
     void choose(String slot,long id) { selected.put(slot,id); }
@@ -105,6 +99,15 @@ final class CookChoices {
     java.util.function.LongPredicate reserved=id->false;
     void chooseSupply(String slot,long parent,Option item) {
         supplies.put(slot,new Supply(parent,item));
+    }
+    // A non-recipe liquid selected for a tub transfer must not overwrite
+    // the ingredient used by the recipe or its Vanilla jug controls.
+    String jugSlot(String slot) {
+        return supplies.containsKey(slot+"/tub")?slot+"/tub":slot;
+    }
+    void chooseJugSupply(String slot,long parent,Option item,boolean tubOnly) {
+        supplies.remove(slot+"/tub");
+        chooseSupply(tubOnly?slot+"/tub":slot,parent,item);
     }
     boolean hasAutoPick(String slot) {
         Supply choice=supplies.get(slot);
@@ -192,27 +195,39 @@ final class CookChoices {
     }
 
     Option current(String slot,List<Option> rows) {
-        long tool=tools.get(slot);
-        if (tool>0) {
-            for (Option o:rows) if (o.id==tool) return o;
+        long pinned=pins.get(slot);
+        if (pinned>0) {
+            for (Option o:rows) if (o.id==pinned) return o;
             return null;
         }
-        Long wanted=selected.getOrDefault(slot,pinned.get(slot));
+        Long wanted=selected.get(slot);
         if (wanted!=null) for (Option o:rows) if (o.id==wanted) return o;
         return rows.isEmpty()?null:rows.get(0);
     }
 
     /** The native field is a popup anchor. The illustrated card handles the closed state. */
     static void open(HeadsUpDisplay hud,String key,List<Option> rows,Option active,String main,
-                     int x,int y,int w,int h,int fontSize,LongConsumer onPick) {
+                     int x,int y,int w,int h,CookPaint paint,LongConsumer onPick) {
         if (rows.isEmpty()) return;
         String[] labels=new String[rows.size()];
         int initial=0;
         for (int i=0;i<rows.size();i++) {
             labels[i]=rows.get(i).label(main);
-            if (rows.get(i)==active) initial=i;
+            if (active!=null && rows.get(i).id==active.id) initial=i;
         }
-        openLabels(hud,key,labels,initial,x,y,w,h,fontSize,i->onPick.accept(rows.get(i).id));
+        openItems(hud,key,labels,initial,x,y,w,h,paint,i->onPick.accept(rows.get(i).id));
+    }
+
+    static void openItems(HeadsUpDisplay hud,String key,String[] labels,int initial,int x,int y,int w,int h,
+                          CookPaint paint,java.util.function.IntConsumer onPick) {
+        int width=w;
+        for (String label:labels) {
+            int extent=Math.max(paint.dataWidth(label,false),paint.dataWidth(label,true));
+            width=Math.max(width,extent+CookItemList.INSETS);
+        }
+        int height=paint.size()+14;
+        ChamomiloUiV1DropDown field=anchor(hud,key,labels,initial,x+w,y+h-height,width,height,onPick);
+        CookItemList.show(hud,field,labels,paint,y);
     }
 
     static void openLabels(HeadsUpDisplay hud,String key,String[] labels,int initial,
@@ -221,17 +236,23 @@ final class CookChoices {
         int width=w;
         for(String label:labels)for(boolean bold:new boolean[]{false,true})
             width=Math.max(width,ChamomiloUiV1Fonts.caption(pixels,bold,UiDensity.LOW).getWidth(label)+54);
+        int height=pixels+14;
+        int top=y+h+Math.min(8,labels.length)*height+6>hud.getHeight()?y:y+h-height;
+        ChamomiloUiV1DropDown field=anchor(hud,key,labels,initial,x+w,top,width,height,onPick);
+        field.setCaptionTypography(pixels,UiDensity.LOW,CookTypography.baseline(height,pixels,false),UiScale.BASE);
+        field.leftPressed(field.x+4,field.y+4,1);
+    }
+
+    private static ChamomiloUiV1DropDown anchor(HeadsUpDisplay hud,String key,String[] labels,int initial,
+            int right,int top,int width,int height,java.util.function.IntConsumer onPick) {
         width=Math.min(hud.getWidth(),width);
-        int left=Math.max(0,Math.min(x+w-width,hud.getWidth()-width));
+        int left=Math.max(0,Math.min(right-width,hud.getWidth()-width));
         ChamomiloUiV1DropDown field=new ChamomiloUiV1DropDown(key,width,labels,i->{
             if (i!=initial) onPick.accept(i);
         });
-        int height=pixels+14;
         field.resize(width,height);
-        field.setCaptionTypography(pixels,UiDensity.LOW,CookTypography.baseline(height,pixels,false),UiScale.BASE);
         field.selectIndex(initial);
-        int top=y+h+Math.min(8,labels.length)*height+6>hud.getHeight()?y:y+h-height;
         field.setLocation(left,top,width,height);
-        field.leftPressed(left+4,top+4,1);
+        return field;
     }
 }

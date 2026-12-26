@@ -4,6 +4,12 @@ import java.util.*;
 
 /** Semantic keys shared with the approved HTML. Never resolve a renamed item by its custom name. */
 final class CookArt {
+    static final String KITCHEN_BANNER="wurm-kitchen", BOOK_BANNER="book-of-recipes";
+    static final String CATALOG_BOOK="catalog-book", CATALOG_QUILL="catalog-quill";
+    static String path(String key) {
+        return "org/chamomilo/wurmcook/art/"+key+".png";
+    }
+
     private static final Map<String,String> names=new HashMap<>();
     private static final Map<String,Integer> atlas=new HashMap<>();
     static {

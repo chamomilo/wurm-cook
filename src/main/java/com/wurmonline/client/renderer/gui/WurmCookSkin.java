@@ -6,7 +6,7 @@ import com.wurmonline.client.renderer.backend.Queue;
 final class WurmCookSkin extends HighResNativeWindow {
     private final Trail trail;
     private WurmCookSkin(RecipeListWindow book) {
-        super("wurm-cook", "Cooking", book, book.getHud());
+        super("wurm-cook", WurmCookWindow.TITLE, book, book.getHud());
         trail=new Trail();trail.parent=header;
     }
 
@@ -45,7 +45,8 @@ final class WurmCookSkin extends HighResNativeWindow {
         WurmCookWindow body(){return window.getComponent() instanceof WurmCookWindow?(WurmCookWindow)window.getComponent():null;}
         void position() {
             WurmCookWindow body=body();count=body==null?0:body.panel.recipes.path.size();
-            setLocation(window.x+112,window.y+2,Math.max(1,header.decrease.x-window.x-125),24);
+            int start=window.x+24+(body==null?0:body.painter.captionWidth(WurmCookWindow.TITLE));
+            setLocation(start,window.y+2,Math.max(1,header.decrease.x-start-13),24);
             if (body!=null && body.panel.takeTitle()!=null) count=0;
             left=new int[count];sizes=new int[count];
             if(count==0)return;

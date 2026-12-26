@@ -10,26 +10,30 @@ import com.wurmonline.client.resources.textures.Texture;
 import org.chamomilo.wurm.ui.v1.*;
 
 /** Offline rasterization of the production layout and assets; never a separate mockup. */
-public final class CookSnapshotPaint extends CookPaint implements UiCanvas {
+public final class CookSnapshotPaint extends CookHighResPaint implements UiCanvas {
     private static final Map<Texture,BufferedImage> uploaded=new IdentityHashMap<>();
+    static BufferedImage pixels(Texture texture) {return uploaded.get(texture);}
     public static ImageTexture upload(BufferedImage image) {
         ImageTexture texture=new ImageTexture(uploaded.size()+1,null);
         texture.setNeedReinit(true); // deferred upload, just like the off-GL client path
         uploaded.put(texture,image);
         return texture;
     }
+    private Texture drawn;
     final Map<Integer,Texture> recipeIcons=new HashMap<>();
+    final Map<String,Texture> itemIcons=new HashMap<>();
     @Override void recipeIcon(Recipe recipe,int x,int y,int side) {
-        if(CookArt.paint(this,recipe.getName(),x,y,side))return;
-        Texture icon=((CookHighResPaint)body.painter).recipeTexture(recipe,side);
-        recipeIcons.put(side,icon);
-        drawUploaded(icon,x,y,side);
+        drawn=null;
+        super.recipeIcon(recipe,x,y,side);
+        recipeIcons.put(side,drawn);
     }
     @Override void icon(short id,String name,int x,int y,int side) {
-        if(!CookArt.paint(this,name,x,y,side))
-            drawUploaded(((CookHighResPaint)body.painter).catalogTexture((short)-1,id,name,side),x,y,side);
+        drawn=null;
+        super.icon(id,name,x,y,side);
+        itemIcons.put(name,drawn);
     }
-    private void drawUploaded(Texture texture,int x,int y,int side) {
+    @Override void drawIcon(Texture texture,int x,int y,int side) {
+        drawn=texture;
         BufferedImage image=uploaded.get(texture);
         if(image!=null)g.drawImage(image,x,y,side,side,null);
         else icon((short)0,x,y,side);
@@ -39,7 +43,7 @@ public final class CookSnapshotPaint extends CookPaint implements UiCanvas {
     private final Map<String,BufferedImage> images=new HashMap<>();
     private final Font regular,bold,caption;
     CookSnapshotPaint(WurmCookWindow body) {
-        super(body);
+        super(body,null);
         output=new BufferedImage(body.width,body.height,BufferedImage.TYPE_INT_ARGB);
         g=output.createGraphics();g.translate(-body.x,-body.y);
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
@@ -61,6 +65,11 @@ public final class CookSnapshotPaint extends CookPaint implements UiCanvas {
             }catch(IOException e){throw new AssertionError(e);}
         });
     }
+    @Override int size() {return 16;}
+    @Override String language() {return "en";}
+    @Override void arrow(int x,int y,boolean open,int color) {
+        (open?UiIcon.CHEVRON_DOWN:UiIcon.CHEVRON_RIGHT).paint(this,UiColor.rgb(color),1f,x-2,y-2,14);
+    }
     @Override int dataWidth(String text,boolean heavy) {return g.getFontMetrics(heavy?bold:regular).stringWidth(text);}
     @Override int captionWidth(String text) {return g.getFontMetrics(caption).stringWidth(text);}
     @Override void fill(int x,int y,int w,int h,int rgb) {g.setColor(new Color(rgb));g.fillRect(x,y,w,h);}
@@ -75,7 +84,7 @@ public final class CookSnapshotPaint extends CookPaint implements UiCanvas {
         g.drawImage(image,x,y,x+w,y+h,Math.round(u0*iw),Math.round(v0*ih),Math.round(u1*iw),Math.round(v1*ih),null);
     }
     @Override void art(String key,int x,int y,int w,int h,float u,float v,float du,float dv) {
-        draw(image("/org/chamomilo/wurmcook/art/"+key+".png"),x,y,w,h,u,v,u+du,v+dv);
+        draw(image("/"+CookArt.path(key)),x,y,w,h,u,v,u+du,v+dv);
     }
     @Override void panel(int x,int y,int w,int h,boolean wood) {
         UiPainter.background(this,wood?UiBackground.WALNUT:UiBackground.LEATHER,1f,x,y,w,h);
@@ -106,8 +115,21 @@ public final class CookSnapshotPaint extends CookPaint implements UiCanvas {
         Map<String,ChamomiloUiV1TextField> fields=CookRecipes.read(CookRecipes.field(WurmCookWindow.class,"tableSearch"),body);
         Set<String> visible=CookRecipes.read(CookRecipes.field(WurmCookWindow.class,"visibleTableSearch"),body);
         for(String key:visible)editor(fields.get(key),"Filter");
+        if(body.volume.visible)editor(body.volume.field,"");
+        write(path,output);
+    }
+    void saveItemList(String path,WurmDropdownPopup popup,CookItemList list,long elapsedMs) {
+        body.drawPanel(this);
+        UiPainter.background(this,UiBackground.LEATHER,1f,popup.x,popup.y,popup.width,popup.height);
+        list.draw(this,elapsedMs);
+        UiPainter.frame(this,3,1f,popup.x,popup.y,popup.width,popup.height);
+        int left=Math.max(0,popup.x-body.x-12),top=Math.max(0,popup.y-body.y-160);
+        write(path,output.getSubimage(left,top,Math.min(popup.width+24,output.getWidth()-left),
+                Math.min(300,output.getHeight()-top)));
+    }
+    private void write(String path,BufferedImage image) {
         g.dispose();
-        try {ImageIO.write(output,"png",new File(path));}catch(IOException e){throw new AssertionError(e);}
+        try {ImageIO.write(image,"png",new File(path));}catch(IOException e){throw new AssertionError(e);}
     }
     private void editor(ChamomiloUiV1TextField field,String placeholder) {
         UiPainter.background(this,UiBackground.SOLID,1f,field.x,field.y,field.width,field.height);

@@ -10,7 +10,7 @@ import java.util.zip.ZipFile;
 import java.util.Collections;
 import java.util.Map;
 
-/** JAR-local PNG, independent of the client's installed resource packs. */
+/** JAR-local artwork, independent of the client's installed resource packs. */
 public final class WurmCookUrl extends ResourceUrl {
     private static final String PATH = "org/chamomilo/wurmcook/art/book-pie-dish.png";
     private static final Path JAR = Paths.get("mods", "wurm-cook", "wurm-cook.jar");

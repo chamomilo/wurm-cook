@@ -34,7 +34,7 @@ final class CookPreparations {
             Properties state=new Properties();
             state.setProperty("meat-fillet.favorite",Boolean.toString(MEAT.isFavourite()));
             state.setProperty("fish-fillet.favorite",Boolean.toString(FISH.isFavourite()));
-            try(java.io.Writer out=java.nio.file.Files.newBufferedWriter(PREFERENCES)){state.store(out,"Wurm Cook native preparations");}
+            try(java.io.Writer out=java.nio.file.Files.newBufferedWriter(PREFERENCES)){state.store(out,"WURM KITCHEN native preparations");}
         }catch(java.io.IOException e){java.util.logging.Logger.getLogger("wurm-cook").warning("Cannot save preparation preferences: "+e.getMessage());}
     }
     static void include(Map<Short,Recipe> recipes) {

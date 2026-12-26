@@ -70,7 +70,10 @@ final class CookFeatureProbe {
         }
         @Override void art(String key,int x,int y,int w,int h,float u,float v,float du,float dv) {
             if (key.startsWith("food-") || key.startsWith("tool-")) scenes.add(key);
-            check(Trace.class.getResource("/org/chamomilo/wurmcook/art/"+key+".png")!=null,"Missing approved artwork "+key);
+            check(Trace.class.getResource("/"+CookArt.path(key))!=null,"Missing approved artwork "+key);
+            if (CookArt.KITCHEN_BANNER.equals(key) || CookArt.BOOK_BANNER.equals(key) ||
+                    CookArt.CATALOG_BOOK.equals(key) || CookArt.CATALOG_QUILL.equals(key))
+                seen.put(key,new int[]{x,y,w,h});
             if(key.equals("objects") && w==40) {
                 check(du==.25f && dv==.25f && u+du<=1 && v+dv<=1,"Select one complete object, without neighbours");
                 objectCards.add(Math.round(4*u)+4*Math.round(4*v));
@@ -135,6 +138,22 @@ final class CookFeatureProbe {
             for(Object h:hits)if(key.equals(CookRecipes.read(CookRecipes.field(h.getClass(),"key"),h)))return h;
             return null;
         }
+        void checkCatalogHeading(String title) {
+            int[] book=seen.get(CookArt.CATALOG_BOOK),quill=seen.get(CookArt.CATALOG_QUILL);
+            int[] center=seen.get(title),picker=CookInteractionProbe.hit(body.panel,"catalog.book");
+            int half=CookTypography.ink(title,18,true,true).width/2;
+            check(book!=null && quill!=null && center!=null &&
+                    book[0]>=body.x && book[0]+book[2]+8<=center[0]-half &&
+                    quill[0]>=center[0]+half+8 && quill[0]+quill[2]<picker[0] &&
+                    book[1]==quill[1] && book[2]==quill[2] && book[3]==quill[3] &&
+                    book[1]+book[3]<body.nameSearch.y,"Ornaments fit around "+title);
+        }
+        void checkBannerBelow(String art,String control) {
+            int[] banner=seen.get(art),above=CookInteractionProbe.hit(body.panel,control);
+            check(banner!=null && banner[0]>=body.x && banner[0]+banner[2]<=body.x+body.width/3 &&
+                    banner[1]>=above[1]+above[3]+4 && banner[1]+banner[3]==body.y+body.height-4,
+                    "Kitchen banner must fit below "+control);
+        }
         boolean enabled(String key) {
             Object h=hit(key);return h!=null&&CookRecipes.read(CookRecipes.field(h.getClass(),"click"),h)!=null;
         }
@@ -189,6 +208,9 @@ final class CookFeatureProbe {
         testHeader(book,ui);
         ui.clickHit("book1");
         check(recipes.current()==stock && recipes.goal()==pie,"Nested link");
+        reopen(book,ui);
+        check(recipes.path.equals(Arrays.asList(pie,gravy,stock)) && ui.enabled("choose") && ui.hit("catalog.book")==null,
+                "Reopen at the same nested recipe without returning to the catalogue");
         recipes.chooseStep(0);
         check(recipes.path.size()==3,"Cycle guard");
         ui.click("Stock");
@@ -343,7 +365,7 @@ final class CookFeatureProbe {
         ui.click("Slice of Bread");ui.clickHit("preview.select");
         ui.clickHit("receiver.button");ui.clickHit("dest41000");
         check(ui.enabled("cook.tool") && ui.seen.containsKey("Slice up"),"Slicing action ready "+ui.seen.keySet());
-        check(!ui.enabled("cook.queue.0"),"Slice up does not enable Cook batches");
+        noCookControls(ui);
         CookTargets.Node saved=oven;oven=null;t.refresh(hud,true);ui.draw();
         check(p.station.receiving()==41000 && !ui.enabled("cook.tool") && moves.isEmpty() && sent.isEmpty(),
                 "A missing external destination cannot switch to the player inventory");
@@ -415,13 +437,16 @@ final class CookFeatureProbe {
         List<WurmDropdownPopup> menus=CookRecipes.read(CookRecipes.field(HeadsUpDisplay.class,"dropdownPopups"),book.getHud());
         ui.clickHit("catalog.book");
         ChamomiloUiV1DropDown picker=(ChamomiloUiV1DropDown)menus.get(menus.size()-1).dropDown;
+        for(float alpha:new float[]{0f,.45f,1f}) picker.renderComponent(null,alpha);
         picker.selectIndex(1);
         ui.draw();
         check(recipes.danky && recipes.sorted.size()==697 && ui.seen.containsKey("Danky's cook book"),"Reference book");
+        ui.checkCatalogHeading("Recipes");
         check(recipes.sorted.stream().allMatch(r->CookPreparations.actionId(r)<0),"No reference action IDs");
         check(recipes.sorted.stream().filter(r->recipes.describe(r).isEmpty()).count()==10,"Unfilled cards stay incomplete");
         Recipe referenceFish=recipes.lookup((short)-524);
         check(CookPreparations.fish(recipes.describe(referenceFish).get(1).link),"Danky's raw fish fillet links to Fillet");
+        CookIconProbe.checkPreview(ui);
         for(short id:new short[]{-1355,-1356,-1357}) {
             Recipe card=recipes.lookup(id);
             check(card.getIcon()==562 && ((CookHighResPaint)ui.body.painter).recipeTexture(card,36)==
@@ -457,7 +482,27 @@ final class CookFeatureProbe {
         p.station.equip(CookRecipes.Zone.COOKER,39104);
         ui.draw();
         check(ui.enabled("cook.heat"),"Danky pizza ready for real oven action "+ui.seen.keySet());
-        check(!ui.enabled("cook.queue.0"),"Heat does not enable Cook batches");
+        noCookControls(ui);
+        int pot=p.station.potIndex,heater=p.station.heaterIndex;
+        ui.clickHit("remember."+pot+".39100");
+        ui.clickHit("remember."+heater+".39104");
+        CookPanel fresh=new CookPanel(book);
+        fresh.recipes.refresh(book);fresh.recipes.catalog(true);fresh.recipes.pin(fresh.recipes.lookup(pizza.getRecipeId()));
+        fresh.targets.refresh(book.getHud(),true);fresh.station.sync();
+        check(fresh.station.vessel()==39100 && fresh.station.heater()==39104 &&
+                fresh.station.pinned(pot) && fresh.station.pinned(heater),"Reload the exact stone and oven on a fresh panel");
+        CookPins other=new CookPins();other.use("Test world","Other");
+        check(other.get(p.station.key(pot))==0 && other.get(p.station.key(heater))==0,"Kitchen pins are personal");
+        oven=new CookTargets.Node(39105,289,"Other oven","oven");
+        p.targets.refresh(book.getHud(),true);ui.draw();
+        check(p.station.heater()==0 && ui.enabled("remember."+heater+".39104") && !ui.enabled("cook.heat"),
+                "A missing pinned oven must not silently switch to another oven");
+        ui.clickHit("remember."+heater+".39104");
+        ui.clickHit("remember."+pot+".39100");
+        other.use("Test world","CookTester");
+        check(other.get(p.station.key(pot))==0 && other.get(p.station.key(heater))==0 && p.station.heater()==39105,
+                "Unpinning while unavailable persists and permits a replacement");
+        System.out.println("PASS: Reload pinned cookware and oven, isolate profiles, unpin unavailable equipment.");
         oven=null;
         ui.clickHit("choose");
         check(!recipes.danky && recipes.sorted.size()==before.size() && recipes.current()==pizza,"Reopen at personal book");
@@ -565,8 +610,18 @@ final class CookFeatureProbe {
         } catch (IllegalAccessException e) {throw new AssertionError(e);}
     }
 
+    private static void noCookControls(Trace ui) {
+        check(ui.hit("cook.prepare")==null && ui.queueLights.isEmpty() && ui.hit("cook.queue.0")==null,
+                "No Cook button, queue numbers or click targets expected");
+    }
+
     private static void lights(Trace ui,int used,int limit) {
-        check(ui.queueLights.size()==limit && ui.body.panel.output.queued()==used,"Visible and actual capacity "+ui.queueLights);
+        check(ui.body.panel.output.queued()==used && ui.body.panel.queueLimit()==limit,"Actual queue usage and capacity");
+        if (used==0 && ui.hit("cook.prepare")==null) {
+            noCookControls(ui);
+            return;
+        }
+        check(ui.queueLights.size()==limit && ui.hit("cook.prepare")!=null,"Cook and visible capacity "+ui.queueLights);
         for(int i=0;i<limit;i++)check(ui.queueLights.get(i)==(i<used),"Light order "+ui.queueLights);
     }
 
@@ -595,6 +650,10 @@ final class CookFeatureProbe {
         check(!ui.enabled("cook.prepare") && ui.seen.containsKey("Cooking queue full"),"Disable Cook at the player limit");
         ui.clickHit("cook.prepare");stale.run();ui.draw();lights(ui,3,3);
         check(moves.equals(Collections.singletonList("26011:26000")) && sent.isEmpty(),"No native batch, even on stale release");
+        reopen(hud.getRecipeListWindow(),ui);
+        lights(ui,3,3);
+        check(moves.size()==1 && sent.isEmpty() && p.station.receiving()==26010 && p.station.item(1).id==26011,
+                "Opening the active queue preserves bulk, receiver and jobs without a second request");
         queueLimit(hud,10);ui.draw();lights(ui,3,10);
         check(ui.enabled("cook.prepare"),"Re-evaluate live Mind Logic capacity");
         int[] first=CookInteractionProbe.hit(p,"cook.queue.0"),last=CookInteractionProbe.hit(p,"cook.queue.9");
@@ -816,7 +875,11 @@ final class CookFeatureProbe {
         contents.getItem(24506).setMaterialId(MATERIAL_MEAT_PORK);
         inv.updateItemData(24501,10.87f,0f,.001f,(short)-1);
         inv.updateItemData(24502,41.34f,0f,.301f,(short)-1);
+        queueLimit(hud,8);
         p.targets.refresh(hud,true);p.move(-1,-1);ui.draw();
+        noCookControls(ui);
+        String out=System.getProperty("cook.preview.dir");
+        if(out!=null)new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-bacon-unselected.png");
         check(p.recipes.paired() && ui.hit("book.add0")==null && ui.hit("book.add1")==null &&
                 ui.hit("add.item")==null && ui.hit("cook.prepare")==null && ui.seen.containsKey("Output"),
                 "No implicit ingredients or Add buttons for a pair");
@@ -831,6 +894,7 @@ final class CookFeatureProbe {
         p.targets.refresh(hud,true);ui.draw();
         ui.clickHit("select.0.button");ui.clickHit("item.24501");
         check(ui.colors.get("Salt")==CookPaint.GREEN && ui.hit("cook.prepare")==null,"Only salt is selected");
+        noCookControls(ui);
         ui.clickHit("select.1.button");
         check(ui.hit("item.24503")==null && ui.hit("item.24502")==null,"Reject beef and pre-existing bacon");
         ui.clickHit("source.24504");
@@ -838,13 +902,16 @@ final class CookFeatureProbe {
         check(ui.colors.get("Salt")==CookPaint.GREEN && ui.colors.get("Raw meat fillet (pork)")==CookPaint.GREEN
                 && ui.enabled("cook.prepare") && moves.isEmpty(),"Two independent sources without any Add transfer");
         check(ui.hit("cook.tool")==null && ui.hit("book.cook1")==null,"Only a footer Cook");
+        lights(ui,0,8);
+        check(ui.enabled("cook.queue.7"),"All eight buttons appear with Cook");
         checkCookLayout(ui);
-        String out=System.getProperty("cook.preview.dir");
         if(out!=null)new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-bacon-ready.png");
         menuTarget=0;
         ui.clickHit("select.0.button");ui.clickHit("item.24508");
         inv.removeItem(24508);ui.clickHit("cook.prepare");
         check(sent.isEmpty() && ui.hit("cook.prepare")==null,"Do not replace an explicitly selected salt on release");
+        noCookControls(ui);
+        queueLimit(hud,0);
         ui.clickHit("select.0.button");ui.clickHit("item.24501");
         contents.getItem(24506).setMaterialId(MATERIAL_MEAT_BEEF);
         ui.clickHit("cook.prepare");
@@ -1078,8 +1145,8 @@ final class CookFeatureProbe {
 
         for (int count:new int[]{1,4,8}) {
             moves.clear();sent.clear();
-            check(!ui.enabled("cook.prepare") && !ui.enabled("cook.queue.7"),"No batch without green Cook");
-            ui.clickHit("cook.queue.7");lights(ui,0,8);
+            noCookControls(ui);
+            check(p.output.queued()==0,"No jobs after the ingredient runs out");
             for (int i=0;i<8;i++) add(inv,42100+i,42003,501,"pumpkin","",false,0);
             observePair(p,hud);ui.draw();
             String key="cook.queue."+(count-1);
@@ -1170,6 +1237,8 @@ final class CookFeatureProbe {
         ui.clickHit(group);
         check(ui.hit("cook.prepare")!=null && !ui.enabled("cook.prepare") && ui.seen.containsKey("Distribution complete"),
                 "Cook is grey when all selected cauldrons already have the result");
+        lights(ui,0,p.queueLimit());
+        check(!ui.enabled("cook.queue.0"),"Grey Cook keeps the numbers visible and disabled");
         c.removeItem(24641);add(c,24641,24631,357,"carrot","",false,0);observePair(p,hud);ui.draw();
         check(ui.enabled("cook.prepare"),"Another ingredient does not block the bacon result");
         ui.clickHit(group);
@@ -1515,10 +1584,19 @@ final class CookFeatureProbe {
         ui.click("Select");check(ui.hit("dest-1")==null,"Remember disables receiver selection");
         Recipe other=recipe(989,"Other preparation","Cooking",568);register(book,other,true);
         p.recipes.refresh(book);p.recipes.pin(other);ui.draw();
-        check(p.station.receiving()==CookTargets.MAIN&&!t.choices.pinned("receiver.989",CookTargets.MAIN),"Receiver and Remember belong to their recipe");
+        check(p.station.receiving()==CookTargets.MAIN && t.choices.pins.get("receiver.989")==0,"Receiver and Remember belong to their recipe");
         p.recipes.pin(single);ui.draw();
-        check(p.station.receiving()==24103&&t.choices.pinned("receiver.987",24103),"Returning restores the remembered recipe container");
+        check(p.station.receiving()==24103 && t.choices.pins.get("receiver.987")==24103,"Returning restores the remembered recipe container");
+        CookPanel fresh=new CookPanel(book);
+        fresh.recipes.refresh(book);
+        check(fresh.recipes.current()==null && fresh.output.queued()==0 && fresh.takeTitle()==null,
+                "New session starts without a recipe, transfers or queue");
+        fresh.recipes.pin(single);fresh.targets.refresh(book.getHud(),true);fresh.station.sync();
+        check(fresh.station.receiving()==24103 && fresh.targets.choices.pins.get("receiver.987")==24103,
+                "Reload pinned result bag without a session selection");
         ui.clickHit("receiver.remember");ui.clickHit("receiver.button");ui.clickHit("dest-1");
+        ui.clickHit("receiver.remember");
+        check(!ui.enabled("receiver.button"),"Pin the logical player inventory before the header arrives");
         // Moving out of a nested carried bag into the character inventory is a valid Add.
         add(inv,24004,50,349,"salt","",false,0);t.refresh(book.getHud(),true);ui.draw();
         ui.clickHit("select.0.button");ui.clickHit("item.24004");ui.click("Add ingredient");
@@ -1538,6 +1616,11 @@ final class CookFeatureProbe {
         t.refresh(book.getHud(),true);ui.draw();
         check(p.station.receiving()==24110 && ui.seen.containsKey("Inventory") && !ui.seen.containsKey("Main Inventory"),
                 "Inventory defaults to the real container after it appears");
+        fresh=new CookPanel(book);
+        fresh.recipes.refresh(book);fresh.recipes.pin(single);fresh.targets.refresh(book.getHud(),true);fresh.station.sync();
+        check(fresh.station.receiving()==24110 && fresh.targets.choices.pins.get("receiver.987")==CookTargets.MAIN
+                && !ui.enabled("receiver.button"),"Inventory pin is independent of the session header ID");
+        ui.clickHit("receiver.remember");
         check(t.inventory(24110).size()==2 && ui.seen.containsKey("fillet of meat") && ui.seen.containsKey("bags and barrels")
                 && !ui.seen.containsKey("human skull pauldron") && !ui.seen.containsKey("onion"),
                 "Inventory rows: "+t.inventory(24110).size()+" / "+ui.seen.keySet());
@@ -1664,6 +1747,7 @@ final class CookFeatureProbe {
         observePair(p,hud);ui.draw();ui.clickHit("receiver.button");ui.clickHit("dest39501");
         int before=fillets.size();
         check(ui.enabled("cook.tool"),"Fish and backpack knife ready");
+        noCookControls(ui);
         String out=System.getProperty("cook.preview.dir");
         if(out!=null)new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-fish-fillet.png");
         ui.clickHit("cook.tool");
@@ -2004,6 +2088,15 @@ final class CookFeatureProbe {
         System.out.println("PASS: All 13 standard knife recipe requirements, four weapon knives for Fillet.");
     }
 
+    private static void reopen(RecipeListWindow book,Trace ui) {
+        HeadsUpDisplay hud=book.getHud();
+        hud.hideComponent(book);
+        WurmCookWindow.pending(hud);
+        hud.openRecipeListWindowVisible();
+        WurmCookWindow.onOpen(book);
+        ui.draw();
+    }
+
     private static void testToolPin(RecipeListWindow book,Trace ui,InventoryMetaWindowControl inv,
                                     Recipe bacon,Recipe fillet,List<WurmDropdownPopup> menus) {
         CookPanel p=ui.body.panel;
@@ -2023,6 +2116,10 @@ final class CookFeatureProbe {
         check(p.recipes.current()==fillet && p.station.pinned(0) && p.station.selected(0)==24410,
                 "Danky's Bacon uses the same pinned Meat fillet knife");
         hud.hideComponent(book);WurmCookWindow.pending(hud);WurmCookWindow.openFromBuild(hud,null);
+        ui.draw();
+        check(p.recipes.danky && p.recipes.current()==fillet && p.station.selected(0)==24410 && ui.enabled("choose"),
+                "Build > Cooking resumes Danky's nested fillet step");
+        ui.clickHit("choose");
         p.searchName("Bacon");ui.draw();ui.clickHit("recipe"+bacon.getRecipeId());ui.clickHit("preview.select");
         ui.clickHit("book2");
         check(p.station.selected(0)==24410 && p.station.pinned(0),"Reopen personal book and return to Bacon");
@@ -2031,7 +2128,7 @@ final class CookFeatureProbe {
         fresh.recipes.refresh(book);fresh.recipes.pin(bacon);fresh.recipes.chooseStep(1);
         fresh.targets.refresh(hud,true);fresh.station.sync();
         check(fresh.station.selected(0)==24410 && fresh.station.pinned(0),"New window reloads the exact knife from disk");
-        CookToolPins other=new CookToolPins();
+        CookPins other=new CookPins();
         other.use("Test world","Other");
         check(other.get(slot)==0,"No pin shared across characters");
         other.use("Second world","CookTester");
@@ -2357,7 +2454,9 @@ final class CookFeatureProbe {
         String out=System.getProperty("cook.preview.dir");
         p.move(-1,-1);
         if (out!=null) new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-take-toggle.png");
+        ui.checkBannerBelow(CookArt.KITCHEN_BANNER,"take.mode");
         ui.clickHit("take.mode");
+        reopen(book,ui);
         check(p.takeTitle().contains("Raw meat fillet (pork)") && ui.hit("take.item.29320")!=null &&
                 ui.hit("take.item.29330")==null && ui.hit("take.item.29331")==null && ui.hit("take.item.29332")==null &&
                 ui.seen.containsKey("× 8") && ui.enabled("take.action") && ui.queueLights.size()==8 &&
@@ -2521,6 +2620,7 @@ final class CookFeatureProbe {
                     @Override int size(){return pixels;}
                 };
                 sample.draw();
+                sample.checkBannerBelow(CookArt.KITCHEN_BANNER,"take.mode");
                 int[] action=CookInteractionProbe.hit(body.panel,"take.action");
                 int[] first=CookInteractionProbe.hit(body.panel,"take.queue.0");
                 int[] last=CookInteractionProbe.hit(body.panel,"take.queue.7");
@@ -2731,6 +2831,277 @@ final class CookFeatureProbe {
         System.out.println("PASS: mixed pile requirements, no double counting, distribution between bowls.");
     }
 
+    private static void testItemList(HeadsUpDisplay hud,Trace ui) {
+        List<WurmDropdownPopup> menus=CookRecipes.read(CookRecipes.field(HeadsUpDisplay.class,"dropdownPopups"),hud);
+        ui.clickHit("select.-2.button");
+        WurmDropdownPopup popup=menus.get(menus.size()-1);
+        int x=popup.x+12,y=popup.y+popup.height/2;
+        CookItemList list=(CookItemList)popup.getComponentAt(x,y);
+        check(list.height==popup.dropDown.height && list.width==popup.width-6,"Single jug uses full width without arrows");
+        for(float alpha:new float[]{0f,.45f,1f}) list.renderComponent(null,alpha);
+        String out=System.getProperty("cook.preview.dir");
+        if (out!=null) {
+            for (int ms:new int[]{0,600}) {
+                CookSnapshotPaint snapshot=new CookSnapshotPaint(ui.body);
+                snapshot.saveItemList(out+"/cook-runtime-jug-picker-"+ms+".png",popup,list,ms);
+                int px=list.x+list.width-5-ui.body.x,py=list.y-ui.body.y;
+                check((snapshot.output.getRGB(px,py)&0xffffff)==(ms==0?0xffe083:0x76bd7c),"Opening accent settles");
+                check((snapshot.output.getRGB(px,py+5)&0xffffff)==(ms==0?0x307347:0x21583a),"Current item stays green");
+            }
+        }
+        list.leftPressed(x,y,1);
+        list.leftReleased(x,y);
+        check(menus.isEmpty(),"Clicking the current jug dismisses the dropdown");
+
+        List<CookChoices.Option> rows=new ArrayList<>();
+        for(int i=0;i<12;i++) rows.add(new CookChoices.Option(new CookTargets.Node(500+i,289,"Oven "+i,"oven")));
+        List<Long> picks=new ArrayList<>();
+        CookChoices.open(hud,"equipment",rows,rows.get(11),"Inventory",100,hud.getHeight()-70,400,58,ui,picks::add);
+        popup=menus.get(0);
+        int step=popup.dropDown.height;
+        x=popup.x+40;y=popup.y+popup.height-3-step/2;
+        list=(CookItemList)popup.getComponentAt(x,y);
+        check(popup.y+popup.height==hud.getHeight()-70 && popup.height==step*8+6 &&
+                list.width==popup.width-24 && list.y+step*11+step/2==y,"Open above card, scroll active row into view");
+        list.leftPressed(x,y,1);
+        list.leftReleased(x,y-step);
+        check(picks.isEmpty() && menus.size()==1,"Releasing on another row cannot commit");
+        list.leftPressed(x,y-step,1);
+        list.leftReleased(x,y-step);
+        check(picks.equals(Collections.singletonList(510L)) && menus.isEmpty(),"Pick scrolled item by ID and dismiss");
+        for (int pixels=14;pixels<=18;pixels++) {
+            final int size=pixels;
+            Trace sized=new Trace(ui.body) { @Override int size() {return size;} };
+            int cardTop=hud.getHeight()-58-26;
+            CookChoices.open(hud,"equipment",rows.subList(0,1),rows.get(0),"Inventory",
+                    hud.getWidth()-220,cardTop,220,58,sized,picks::add);
+            popup=menus.get(0);
+            check(popup.height==size+14+6 && popup.y+popup.height==cardTop && popup.x+popup.width==hud.getWidth(),
+                    "Keep the full card visible near the lower right corner at "+size+" px");
+            list=(CookItemList)popup.getComponentAt(popup.x+16,popup.y+10);
+            list.mouseMoved(popup.x+16,popup.y+10);
+            list.renderComponent(null,.25f);
+            hud.clearAllPopups();
+        }
+        System.out.println("PASS: jug picker opening, settled color, native hits, dismissal and scrolling.");
+    }
+
+    private static void checkJugCaptions(int pixels,int width,String... labels) {
+        java.awt.font.FontRenderContext ctx=new java.awt.font.FontRenderContext(null,true,false);
+        for (String text:labels) for (boolean bold:new boolean[]{false,true}) {
+            java.awt.Font font=CookTypography.font(pixels,bold,true);
+            java.awt.Rectangle ink=CookTypography.ink(text,pixels,bold,true);
+            int baseline=CookTypography.baseline(32,pixels,true);
+            double advance=font.getStringBounds(text,ctx).getWidth();
+            double extent=Math.max(advance,ink.x+ink.width)-Math.min(0,ink.x);
+            check(font.canDisplayUpTo(text)<0 && extent<=width-8 && ink.y+baseline>=1 && ink.y+ink.height+baseline<=30,
+                    "Exact caption bounds "+text+" "+extent+" of "+width+" at "+pixels);
+        }
+    }
+
+    private static void checkExactLayout(Trace ui) {
+        WurmCookWindow body=ui.body;
+        int w=body.width,h=body.height;
+        for(int width:new int[]{928,1024,1280,1840}) {
+            body.setLocation(body.x,body.y,width,Math.round(width*716f/1280));
+            for (String tag:new String[]{"en","de","pt-BR","ru"}) for(int size:new int[]{14,16,18}) {
+                Trace localized=new Trace(body) {
+                    @Override String language() { return tag; }
+                    @Override int size() { return size; }
+                };
+                localized.draw();
+                CookJugButtons b=CookRecipes.read(CookRecipes.field(CookPanel.class,"jugButtons"),body.panel);
+                checkJugCaptions(b.modes,(b.width-4)/2,"Vanilla","Exact");
+                checkJugCaptions(b.actions,b.left,b.pour,b.stop);
+                checkJugCaptions(b.actions,b.right,b.empty);
+                check(localized.enabled("jug.go") && body.volume.visible && body.volume.field.value().equals("2 250 000") &&
+                        body.volume.field.x+body.volume.field.width<body.x+body.width && localized.hit("jug.inventory")==null,
+                        "Exact layout and input at "+width+" "+tag+" "+size);
+            }
+        }
+        body.setLocation(body.x,body.y,w,h);
+        ui.draw();
+    }
+
+    private static void exactTick(CookPanel panel) {
+        panel.tick(true,true,CookScanProbe.clock+150);
+    }
+    private static void testExact(HeadsUpDisplay hud,Trace ui,InventoryMetaWindowControl c,List<String> moves) {
+        CookPanel panel=ui.body.panel;
+        CookVolumeField editor=ui.body.volume;
+        check(CookExact.MAX==2250000 && CookExact.plan(CookExact.MAX).length==225,"Huge tub capacity");
+        int[] best=new int[CookExact.MAX+1];
+        for (int n=1;n<best.length;n++) {
+            best[n]=n;
+            for (int g:CookJug.GRAMS) if (g<=n) best[n]=Math.min(best[n],1+best[n-g]);
+            if (n>10000 && n%10000!=0 && n!=CookExact.MAX-1) {
+                if(CookExact.pours(n)!=best[n])throw new AssertionError("Nonminimal plan "+n);
+                continue;
+            }
+            int[] plan=CookExact.plan(n);
+            check(plan.length==best[n] && Arrays.stream(plan).map(i->CookJug.GRAMS[i]).sum()==n,"Minimal pours "+n);
+        }
+        check(!editor.visible && ui.enabled("jug.exact"),"Vanilla by default");
+        ui.clickHit("jug.exact");
+        check(editor.visible && ui.hit("jug.inventory")==null && ui.hit("dose.0")==null &&
+                ui.hit("jug.fill")==null && !ui.enabled("jug.go") && !ui.enabled("jug.empty"),"Exact layout");
+        for (String invalid:new String[]{"","0","-1","1.2","6g","2 250 001","12345678"}) {
+            editor.field.setText(invalid);ui.draw();
+            check(!ui.enabled("jug.go"),"Invalid exact request "+invalid);
+        }
+        editor.field.setText("");ui.draw();
+        WurmInputField input=CookRecipes.read(CookRecipes.field(ChamomiloUiV1TextField.class,"input"),editor.field);
+        check(ui.body.getComponentAt(input.x+3,input.y+2)==input,"Native volume editor hit");
+        for(char digit:"1234567".toCharArray()) input.keyTyped(digit);
+        check(editor.field.value().equals("1 234 567") && editor.amount==1234567,"Grouping during typing "+editor.field.value());
+        editor.field.setText("1234");ui.draw();
+        try {
+            CookRecipes.field(WurmInputField.class,"editPos").setInt(input,3);
+            CookRecipes.field(WurmInputField.class,"selectionStart").setInt(input,3);
+        } catch(IllegalAccessException e) {throw new AssertionError(e);}
+        input.keyTyped('5');input.keyTyped('6');
+        check(editor.field.value().equals("125 634"),"Preserve middle caret "+editor.field.value());
+        editor.field.setText("2001");ui.draw();
+        check(!ui.enabled("jug.go") && ui.seen.containsKey("Not enough liquid"),"No overdraft");
+        editor.field.setText("2000");ui.draw();
+        check(ui.enabled("jug.go") && ui.colors.get("TO CONTAINER")==CookPaint.GREEN,"Exact source balance");
+        c.updateItemData(922,99f,0f,62f,(short)-1);
+        ui.clickHit("jug.go");
+        check(!ui.enabled("jug.go") && volumes.isEmpty() && moves.isEmpty(),"Recheck space on stale click");
+        c.updateItemData(922,99f,0f,1f,(short)-1);
+        add(c,926,923,540,"water","",false,0);
+        panel.targets.refresh(hud,true);ui.draw();
+        check(!ui.enabled("jug.go") && ui.enabled("jug.empty"),"Only empty a nonempty jug");
+        ui.clickHit("jug.empty");
+        check(dropped.equals(Collections.singletonList(926L)) && moves.isEmpty(),"EMPTY discards only the liquid");
+        dropped.clear();c.removeItem(926);
+        com.wurmonline.client.comm.ServerConnectionListenerClass listener=
+                new com.wurmonline.client.comm.ServerConnectionListenerClass(null,hud.getWorld());
+        CookLayoutProbe.server=new com.wurmonline.client.comm.SimpleServerConnectionClass(listener);
+        CookScanProbe.clock=CookPanel.now()+2000;
+        InventoryMetaWindowManager manager=hud.getWorld().getInventoryManager();
+        CookScanProbe.tub(listener,9600,1.1f,"North tub");
+        CookScanProbe.tub(listener,9601,1.3f,"South tub");
+        manager.addWindow(9600,"North tub");manager.addWindow(9601,"South tub");
+        InventoryMetaWindowControl from=manager.getWindow(9600),to=manager.getWindow(9601);
+        add(from,9602,9600,540,"water","",false,0);
+        from.updateItemData(9602,99f,0f,2250f,(short)-1);
+        exactTick(panel);ui.draw();
+        ui.clickHit("select.1.button");
+        check(!editor.visible,"Volume field hidden while choosing source");
+        ui.clickHit("item.9602");
+        editor.field.setText("2250000");ui.draw();
+        check(!ui.enabled("jug.go") && ui.seen.containsKey("Not enough space"),"Full tub cannot fit in cauldron");
+        ui.clickHit("jug.destination");
+        List<WurmDropdownPopup> menus=CookRecipes.read(CookRecipes.field(HeadsUpDisplay.class,"dropdownPopups"),hud);
+        ChamomiloUiV1DropDown picker=(ChamomiloUiV1DropDown)menus.get(menus.size()-1).dropDown;
+        String[] options=CookRecipes.read(CookRecipes.field(WurmDropDown.class,"options"),picker);
+        int target=-1;
+        for(int i=0;i<options.length;i++) {
+            if(options[i].contains("South tub"))target=i;
+            check(!options[i].contains("North tub"),"No circular transfer");
+        }
+        check(target>0,"Destination tub by ground model "+Arrays.toString(options));
+        picker.selectIndex(target);menus.clear();ui.body.mouseExited();ui.draw();
+        check(ui.enabled("jug.go") && ui.seen.containsKey("Pours · 225"),"Full tub fits "+ui.seen.keySet());
+        checkExactLayout(ui);
+        String out=System.getProperty("cook.preview.dir");
+        if(out!=null)new CookSnapshotPaint(ui.body).save(out+"/cook-runtime-exact.png");
+        ui.clickHit("jug.go");
+        check(volumes.equals(Arrays.asList(737)) && ui.enabled("jug.stop"),"Set first volume");
+        WurmCookWindow.jugMessage(hud,"Local","You carefully adjust the measuring jug volume by utilising a small wheel on the bottom and set it to 10kg.");
+        exactTick(panel);exactTick(panel);
+        check(moves.isEmpty(),"No blind fill on unrelated message or elapsed time");
+        check(panel.stopCurrent(),"Cancel pending set");
+        ui.draw();ui.clickHit("jug.go");
+        panel.tick(true,true,CookScanProbe.clock+CookExact.TIMEOUT);
+        check(moves.isEmpty() && !panel.stopCurrent(),"Timeout never retries");
+        ui.draw();ui.clickHit("jug.go");
+        WurmCookWindow.jugMessage(hud,":Event","You carefully adjust the measuring jug volume by utilising a small wheel on the bottom and set it to 10kg.");
+        exactTick(panel);
+        add(c,9699,923,540,"water","",false,0);
+        c.updateItemData(9699,99f,0f,9f,(short)-1);
+        from.updateItemData(9602,99f,0f,2241f,(short)-1);
+        exactTick(panel);ui.draw();
+        check(moves.equals(Arrays.asList("9602:923")) && ui.enabled("jug.empty") && !ui.enabled("jug.go") &&
+                dropped.isEmpty(),"A partial fill is never poured or discarded automatically");
+        c.removeItem(9699);moves.clear();
+        volumes.clear();
+        // Two equal fills, a setting change and a final intact stack. The
+        // destination's old weight is intentionally nonzero.
+        from.updateItemData(9602,99f,0f,20.082f,(short)-1);
+        add(to,9603,9601,540,"water","",false,0);
+        to.updateItemData(9603,99f,0f,.5f,(short)-1);
+        editor.field.setText("20082");panel.targets.refresh(hud,true);ui.draw();ui.clickHit("jug.go");
+        int remaining=20082,done=0,previous=-1,commands=0;
+        for (int setting:CookExact.plan(20082)) {
+            int dose=CookJug.GRAMS[setting];
+            if (previous!=setting) {
+                commands++;
+                check(volumes.size()==commands && volumes.get(commands-1)==725+setting,"Adjust once per setting "+volumes);
+                WurmCookWindow.jugMessage(hud,":Event","You carefully adjust the measuring jug volume by utilising a small wheel on the bottom and set it to "+CookJug.volume(setting)+".");
+                exactTick(panel);
+            }
+            previous=setting;
+            check(moves.equals(Arrays.asList("9602:923")),"Fill from locked tub "+moves);
+            remaining-=dose;
+            if(remaining==0)from.removeItem(9602);
+            else from.updateItemData(9602,99f,0f,remaining/1000f,(short)-1);
+            exactTick(panel);exactTick(panel);
+            check(moves.size()==1,"Wait for jug receipt");
+            long portion=remaining==0?9602:9650+commands;
+            add(c,portion,923,540,"water","",false,0);
+            c.updateItemData(portion,99f,0f,dose/1000f,(short)-1);
+            exactTick(panel);exactTick(panel);
+            check(moves.equals(Arrays.asList("9602:923",portion+":9601")),"Only confirmed portion to second tub "+moves);
+            moves.clear();done+=dose;
+            to.updateItemData(9603,99f,0f,(500+done)/1000f,(short)-1);
+            exactTick(panel);
+            check(moves.isEmpty(),"Wait for jug debit too");
+            c.removeItem(portion);
+            exactTick(panel);
+        }
+        ui.draw();
+        check(ui.seen.containsKey("Transferred · 20 082 g") && volumes.size()==5 && moves.isEmpty() &&
+                CookJug.grams(panel.targets.items.get(9603L))==20582,"Full exact transfer "+ui.seen.keySet());
+        // A non-recipe liquid can only be chosen explicitly. Verify that a
+        // full tub is not limited to one jug or to a cooking recipe's pot.
+        add(from,9604,9600,541,"milk","",false,0);
+        from.updateItemData(9604,99f,0f,2250f,(short)-1);
+        panel.targets.refresh(hud,true);ui.draw();
+        ui.clickHit("select.1.button");ui.clickHit("item.9604");
+        check(!ui.enabled("jug.go") && ui.seen.containsKey("Incompatible contents"),"Reject milk into water");
+        to.removeItem(9603);
+        editor.field.setText("2 250 000");
+        volumes.clear();panel.targets.refresh(hud,true);ui.draw();ui.clickHit("jug.go");
+        WurmCookWindow.jugMessage(hud,":Event","You carefully adjust the measuring jug volume by utilising a small wheel on the bottom and set it to 10kg.");
+        exactTick(panel);
+        for(int i=1;i<=225;i++) {
+            long portion=i==225?9604:30000+i;
+            if (i==225) from.removeItem(9604);
+            else from.updateItemData(9604,99f,0f,2250-i*10,(short)-1);
+            add(c,portion,923,541,"milk","",false,0);
+            c.updateItemData(portion,99f,0f,10f,(short)-1);
+            exactTick(panel);
+            check(moves.equals(Arrays.asList("9604:923",portion+":9601")),"Tub portion "+i+" "+moves);
+            moves.clear();c.removeItem(portion);
+            if(i==1)add(to,9605,9601,541,"milk","",false,0);
+            to.updateItemData(9605,99f,0f,10*i,(short)-1);
+            exactTick(panel);
+        }
+        ui.draw();
+        check(ui.seen.containsKey("Transferred · 2 250 000 g") && volumes.equals(Arrays.asList(737)) &&
+                moves.isEmpty() && CookExact.free(panel.targets,9601)==0,"225 confirmed pours with one setting");
+        ui.clickHit("jug.vanilla");
+        check(!editor.visible && ui.enabled("dose.0"),"Vanilla restored");
+        manager.removeWindow(9600);manager.removeWindow(9601);
+        CookLayoutProbe.server=null;CookScanProbe.clock=0;
+        panel.targets.refresh(hud,true);ui.draw();
+        ui.clickHit("select.1.button");ui.clickHit("item.925");
+        volumes.clear();
+        System.out.println("PASS: Exact input, 48 layouts, all 2250000 optimal dose counts, 225 tub pours, partial fill, stop, timeout and split inventory receipts.");
+    }
+
     private static void testJug(RecipeListWindow book,Trace ui) {
         Recipe stock=recipe(728,"Stock","Hot food cooking",568);
         stock.getContainers().add(new RecipeIngredient("Cauldron",(byte)0,(short)804,(short)-1,false,false,""));
@@ -2757,6 +3128,7 @@ final class CookFeatureProbe {
         ui.click("Water · 1024–1536 g");
         check(ui.seen.containsKey("Measuring jug") && ui.seen.containsKey("Water 1000 g") &&
                 ui.seen.get("Water 1000 g")[1]<ui.seen.get("Measuring jug")[1],"Water amount stays with the receiver");
+        testItemList(book.getHud(),ui);
         check(!ui.seen.containsKey("Cook"),"No cooking action before the pour");
         c.updateItemData(922,99f,0f,1.2f,(short)-1);
         panel.targets.refresh(book.getHud(),true);ui.draw();
@@ -2769,6 +3141,7 @@ final class CookFeatureProbe {
         check(ui.seen.containsKey("water · 2000 g") && ui.seen.containsKey("Ql 95.00 Dam 0.00"),
                 "Show water source weight and quality in the same list row");
         ui.click("water · 2000 g");
+        testExact(book.getHud(),ui,c,moves);
         ui.click("TO CAULDRON");
         ui.click("RETURN");
         ui.click("ON GROUND");

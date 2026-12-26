@@ -80,12 +80,12 @@ try {
     } finally { $catalog.Dispose() }
     # Keep the public SDK separate from the optional, privately relocated Remastered provider.
     [IO.Compression.ZipFile]::ExtractToDirectory($uiJar,$classes)
-    Set-Content -LiteralPath "$work/manifest.mf" -Encoding ASCII -Value "Implementation-Title: wurm-cook`nImplementation-Version: $version`nHigh-Res-UI-Version: $uiVersion`n"
+    Set-Content -LiteralPath "$work/manifest.mf" -Encoding ASCII -Value "Implementation-Title: WURM KITCHEN`nImplementation-Version: $version`nHigh-Res-UI-Version: $uiVersion`n"
     Invoke-CookTool jar @('cfm',$jar,"$work/manifest.mf",'-C',$classes,'.')
     & "$UiKitRoot/tools/Verify-UiKitEmbedding.ps1" -ModJar $jar -ReferenceJar $uiJar
     $mod = [IO.Compression.ZipFile]::OpenRead($jar)
     try {
-        if ($mod.Entries.FullName -match 'RemasteredUi_|/HighRes|/remastered/') {
+        if ($mod.Entries.FullName -match 'RemasteredUi_|/HighRes|/remastered/|^org/wurmhighres/') {
             throw 'Provider code must stay in the Remastered JAR'
         }
     } finally { $mod.Dispose() }
@@ -119,6 +119,7 @@ try {
                 Invoke-CookTool javac @('-encoding','UTF-8','-cp',$layoutCp,'-d',"$work/tests",
                     "$PSScriptRoot/src/test/java/WindowProbe.java","$PSScriptRoot/src/test/java/CookLayoutProbe.java",
                     "$PSScriptRoot/src/test/java/CookFeatureProbe.java","$PSScriptRoot/src/test/java/CookSnapshotPaint.java",
+                    "$PSScriptRoot/src/test/java/CookIconProbe.java",
                     "$PSScriptRoot/src/test/java/CookInteractionProbe.java","$PSScriptRoot/src/test/java/CookScanProbe.java")
                 Invoke-CookTool java @('-Xverify:all','-Djava.awt.headless=true',"-Duser.home=$work/home",
                     "-Dcook.preview.dir=$PSScriptRoot/output",'-cp',$layoutCp,'WindowProbe')

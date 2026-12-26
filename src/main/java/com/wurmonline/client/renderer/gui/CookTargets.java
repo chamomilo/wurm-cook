@@ -23,6 +23,7 @@ final class CookTargets {
         final short icon;
         final String name, base;
         String alias;
+        String model="";
         final CookRules.Bin bin;
         final boolean playerInventory;
         final boolean storage;
@@ -168,7 +169,7 @@ final class CookTargets {
 
     private void readInventories(HeadsUpDisplay hud, boolean remastered) {
         World w=hud.getWorld();
-        if (w!=null && w.getPlayer()!=null) choices.tools.use(w.getServerName(),w.getPlayer().getPlayerName());
+        if (w!=null && w.getPlayer()!=null) choices.pins.use(w.getServerName(),w.getPlayer().getPlayerName());
         InventoryMetaWindowManager manager=w==null?null:w.getInventoryManager();
         InventoryMetaWindowView inv=manager==null?null:manager.getPlayerInventory();
         InventoryMetaItem root=inv==null?null:inv.getRootItem();
@@ -227,6 +228,7 @@ final class CookTargets {
         }
         String name=view!=null && !blank(view.getWindowName()) ? view.getWindowName() : base;
         Node n=new Node(id,icon,blank(name) ? "#"+id : name,base);
+        n.model=model.toLowerCase(Locale.ROOT);
         n.distance=(float)Math.hypot(dx,dy);
         n.heightDelta=dh;
         n.closed=view==null;

@@ -48,6 +48,13 @@ public final class CookScan implements InventoryMetaListener {
     // The client only forwards "has more items" to listeners. Remember these
     // markers even before Cooking opens, without keeping any closed window alive.
     private static final Map<InventoryMetaWindowView,Set<Long>> deferred=new WeakHashMap<>();
+    static boolean unloaded(CookTargets targets,long id) {
+        for (InventoryMetaWindowView view:targets.liveViews) {
+            Set<Long> ids=deferred.get(view);
+            if (ids!=null && ids.contains(id)) return true;
+        }
+        return false;
+    }
     public static void more(InventoryMetaWindowView view,long parent,boolean present) {
         if (parent<=0 || view.getWindowId()>=1 && view.getWindowId()<=4) return;
         if (present) deferred.computeIfAbsent(view,k->new LinkedHashSet<>()).add(parent);

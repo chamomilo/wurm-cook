@@ -58,16 +58,18 @@ final class CookStation {
         if (ingredient>=recipes.currentLines.size() || ingredient>=0 && !key(ingredient).equals(focus)) clearIngredient();
     }
     private int available(CookRecipes.Zone zone,int preferred) {
-        int first=-1;
+        int first=-1,available=-1;
         for (int i=0;i<recipes.currentLines.size();i++) {
             CookRecipes.Line line=line(i);
             if (line.zone!=zone) continue;
+            // A saved alternative takes priority even before its inventory
+            // is loaded. Keep its checkbox available for manual unpinning.
+            if (pinned(i)) return i;
             if (first<0) first=i;
             if (targets.choices.list(targets,line).isEmpty()) continue;
-            if (preferred==i || targets.choices.pinned(key(i),selected(i))) return i;
-            if (targets.choices.list(targets,line(first)).isEmpty()) first=i;
+            if (available<0 || preferred==i) available=i;
         }
-        return first;
+        return available<0?first:available;
     }
     CookRecipes.Line line(int index) { return recipes.currentLines.get(index); }
     String key(int index) { return CookJug.slot(recipes.current(),index,line(index)); }
@@ -75,7 +77,7 @@ final class CookStation {
         return index<0?0:CookJug.selected(recipes.current(),index,line(index),targets);
     }
     boolean pinned(int index) {
-        return index>=0 && targets.choices.pinned(key(index),selected(index));
+        return index>=0 && targets.choices.pins.get(key(index))>0;
     }
     long vessel() { return selected(potIndex); }
     long heater() { return selected(heaterIndex); }

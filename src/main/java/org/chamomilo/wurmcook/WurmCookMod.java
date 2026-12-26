@@ -26,6 +26,9 @@ public final class WurmCookMod implements WurmClientMod, PreInitable {
                     "{ " + GUI + "WurmCookWindow.prepare(this); }");
             render.insertBefore("{ if (" + GUI + "WurmCookWindow.draw(this, $1)) return; }");
             CtClass connection=pool.get("com.wurmonline.client.comm.SimpleServerConnectionClass");
+            CtMethod event=pool.get(GUI+"HeadsUpDisplay").getMethod("textMessage","(Ljava/lang/String;FFFLjava/lang/String;)V");
+            event.insertBefore("{"+GUI+"WurmCookWindow.jugMessage(this,$1,$5);}");
+            event.setAttribute("WurmCookJugV1",new byte[]{1});
             String scan=GUI+"CookScan.";
             CtMethod inventory=pool.get(GUI+"HeadsUpDisplay").getDeclaredMethod("addInventoryWindow");
             inventory.insertBefore("{if("+scan+"opened(this,$1))return;}");
@@ -55,9 +58,9 @@ public final class WurmCookMod implements WurmClientMod, PreInitable {
             pool.get(GUI + "HeadsUpDisplay").getDeclaredMethod("gameTick").insertAfter(
                     "{ " + GUI + "WurmCookWindow.pending(this); }");
             pool.get(GUI + "HeadsUpDisplay").getDeclaredMethod("toggleRecipeListWindowVisible").insertAfter(
-                    "{ if ($_ ) " + GUI + "WurmCookWindow.openContents(this.getRecipeListWindow()); }");
+                    "{ if ($_ ) " + GUI + "WurmCookWindow.onOpen(this.getRecipeListWindow()); }");
             pool.get(GUI + "HeadsUpDisplay").getDeclaredMethod("openRecipeListWindowVisible").insertAfter(
-                    "{ " + GUI + "WurmCookWindow.openContents(this.getRecipeListWindow()); }");
+                    "{ " + GUI + "WurmCookWindow.onOpen(this.getRecipeListWindow()); }");
             // The HUD reads lastPressedButton on every global mouse-down. End
             // this gesture after the native release has checked its hit target.
             CtMethod release=pool.get(GUI+"PlayerStateButtons").getDeclaredMethod("leftReleased");
@@ -72,7 +75,7 @@ public final class WurmCookMod implements WurmClientMod, PreInitable {
                 // The optional provider owns this button; vanilla has no such class.
             }
             render.setAttribute("WurmCookWindowV1", new byte[]{1});
-            Logger.getLogger("wurm-cook").info("Cookbook window installed, version " + getVersion());
+            Logger.getLogger("wurm-cook").info("WURM KITCHEN window installed, version " + getVersion());
         } catch (Exception e) {
             throw new IllegalStateException("wurm-cook: unsupported Cookbook window", e);
         }

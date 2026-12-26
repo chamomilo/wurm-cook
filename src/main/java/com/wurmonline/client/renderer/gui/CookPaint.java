@@ -20,6 +20,7 @@ import java.util.Map;
 
 /** Vanilla renderer. Layout and interaction are shared with the Remastered renderer. */
 class CookPaint {
+    private static final int HEADING_PIXELS=18;
     static final int CREAM=0xf5ebd0, GOLD=0xf2cc81, HOVER=0xfff09a, GREEN=0xb6f79c, WARNING=0xffb184, ERROR=0xff9991;
     final WurmCookWindow body;
     Queue q;
@@ -117,7 +118,7 @@ class CookPaint {
     }
     void art(String key,int x,int y,int w,int h,float u,float v,float du,float dv) {
         ResourceTexture texture=artwork.computeIfAbsent(key,k->ResourceTextureLoader.getInternalTexture(
-                new WurmCookUrl("org/chamomilo/wurmcook/art/"+k+".png"),TextureLoader.Filter.LINEAR,false,false,false));
+                new WurmCookUrl(CookArt.path(k)),TextureLoader.Filter.LINEAR,false,false,false));
         Renderer.texturedQuadAlphaBlend(q,texture,1f,1f,1f,1f,x,y,w,h,u,v,du,dv);
     }
     void label(String s,int x,int y,int w,int h,int rgb,boolean bold,boolean center,boolean caption) {
@@ -130,7 +131,19 @@ class CookPaint {
         styledLabel(s,x,y,w,h,rgb,true,right?CookTypography.RIGHT:CookTypography.LEFT,false,size()+2);
     }
     void heading(String s,int x,int y,int w,int h,int rgb,boolean center) {
-        styledLabel(s,x,y,w,h,rgb,true,center?CookTypography.CENTER:CookTypography.LEFT,true,18);
+        styledLabel(s,x,y,w,h,rgb,true,center?CookTypography.CENTER:CookTypography.LEFT,true,HEADING_PIXELS);
+    }
+    void catalogHeading(String text,int x,int y,int w) {
+        heading(text,x,y,w,28,GOLD,true);
+        // Keep the translated title centered. Only the ornaments shrink or disappear.
+        int advance=fontAt(HEADING_PIXELS,true,true).getWidth(text);
+        java.awt.Rectangle ink=CookTypography.ink(text,HEADING_PIXELS,true,true);
+        int extent=Math.max(advance,ink.x+ink.width)-Math.min(0,ink.x);
+        int space=(w-extent)/2-10, width=Math.min(112,space);
+        if (width<60) return;
+        int height=Math.round(width*30f/112), top=y+(28-height)/2;
+        art(CookArt.CATALOG_BOOK,x+space-width,top,width,height);
+        art(CookArt.CATALOG_QUILL,x+w-space,top,width,height);
     }
     void number(String s,int x,int y,int w,int h,int rgb) {
         styledLabel(s,x,y,w,h,rgb,false,CookTypography.RIGHT,false,size());

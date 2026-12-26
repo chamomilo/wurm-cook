@@ -37,6 +37,8 @@ public final class LoaderProbe {
         String connection="com.wurmonline.client.comm.SimpleServerConnectionClass";
         if (highRes) Files.write(Paths.get("connection.class"),pool.get(connection).toBytecode());
         loader.loadClass(connection).getDeclaredMethods();
+        if (pool.get(gui+"HeadsUpDisplay").getMethod("textMessage","(Ljava/lang/String;FFFLjava/lang/String;)V")
+                .getAttribute("WurmCookJugV1")==null) throw new AssertionError("Jug volume acknowledgement missing");
         if (pool.get(gui+"HeadsUpDisplay").getDeclaredMethod("addDynamicComponent")
                 .getAttribute("WurmCookBulkV1")==null) throw new AssertionError("Bulk form hook missing");
         if (pool.get(gui + "RecipeListWindow").getDeclaredMethod("renderComponent")
@@ -77,7 +79,26 @@ public final class LoaderProbe {
                 throw new AssertionError("Wrong artwork");
             }
         }
+        for (String name : new String[]{"wurm-kitchen.png","book-of-recipes.png","catalog-book.png","catalog-quill.png"}) {
+            boolean heading=name.startsWith("catalog-");
+            Object banner=url.getConstructor(String.class).newInstance("org/chamomilo/wurmcook/art/"+name);
+            try (InputStream stream=(InputStream)url.getMethod("openStream").invoke(banner)) {
+                BufferedImage image=ImageIO.read(stream);
+                if (image==null || image.getWidth()!=(heading?112:579) || image.getHeight()!=(heading?30:46)
+                        || !image.getColorModel().hasAlpha())
+                    throw new AssertionError("Invalid banner "+name);
+                // The wood must show through the scrollwork as well as around its outline.
+                int clear=0,ink=0;
+                for(int y=0;y<image.getHeight();y++) for(int x=0;x<image.getWidth();x++) {
+                    int alpha=image.getRGB(x,y)>>>24;
+                    if (alpha<8) clear++;
+                    if (alpha>200) ink++;
+                }
+                if (clear<image.getWidth()*image.getHeight()/3 || ink<image.getWidth()*image.getHeight()/6)
+                    throw new AssertionError("Missing transparent cutouts or lettering in "+name);
+            }
+        }
         Files.createFile(Paths.get("loader.ok"));
-        System.out.println("PASS: client mod loader, HUD bytecode, window classes, packaged PNG.");
+        System.out.println("PASS: client mod loader, HUD bytecode, window classes and transparent kitchen ornaments.");
     }
 }

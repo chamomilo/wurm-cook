@@ -11,6 +11,7 @@ final class CookOutput implements InventoryMetaListener {
     interface Transport { void move(long destination, long id); }
     static final long TIMEOUT=5000;
     private final Transport wire;
+    CookTakeOut.History results=new CookTakeOut.History();
     long destination=CookTargets.MAIN;
     String destinationName="Inventory";
     String status="";
@@ -18,7 +19,12 @@ final class CookOutput implements InventoryMetaListener {
     private final Map<Long,Pending> pending=new LinkedHashMap<>();
     private final Map<Long,FullOutput> fullOutputs=new HashMap<>();
     private final Map<Long,Sample> previous=new HashMap<>();
-    private final Map<Long,Long> consumed=new HashMap<>();
+    private static final class Batch {
+        final CookProducts.Expected product;
+        long until;
+        Batch(Recipe recipe) { product=new CookProducts.Expected(recipe); }
+    }
+    private final Map<Long,Batch> consumed=new HashMap<>();
     private final Map<Long,Sample> candidates=new HashMap<>();
     private long lastObserved;
 
@@ -97,6 +103,28 @@ final class CookOutput implements InventoryMetaListener {
     boolean delivered(Recipe recipe) {
         return recipe!=null && deliveredRecipe==recipe.getRecipeId() && deliveredTo==destination && CookPanel.now()<deliveredUntil;
     }
+    private void failure(CookPair job,String reason,long now) {
+        lastError=reason;
+        failedRecipe=job.recipe.getRecipeId();
+        errorUntil=now+4000;
+        deliveredUntil=0;
+    }
+
+    // The server already refused this action. Do not send STOP or start the
+    // next recipe inside textMessage. The next HUD tick rechecks its inputs.
+    boolean reject(CookTargets t,String message,long now) {
+        CookPair job=current();
+        if (stopping() || job==null) return false;
+        String reason=job.rejection(t,message);
+        if (reason==null) return false;
+        stopWatching();
+        queue.removeFirst();
+        job.keepWithdrawals(t);
+        if (current()!=null) current().refreshSources(t);
+        failure(job,reason,now);
+        LOG.info("Cooking action rejected recipe="+job.recipe.getName()+" remaining="+queue.size()+" reason="+reason);
+        return true;
+    }
     boolean busy() { return stopping() || !queue.isEmpty() || !pending.isEmpty(); }
     boolean full(long owner) { return fullOutputs.containsKey(owner); }
 
@@ -154,6 +182,7 @@ final class CookOutput implements InventoryMetaListener {
                 for (InventoryMetaWindowView view:watched) view.addItemListener(this);
             }
             if (pair.advance(t,wire,now)) {
+                results.confirm(pair.recipe,pair.name,pair.lastResult);
                 deliveredRecipe=pair.recipe.getRecipeId();
                 deliveredTo=pair.destination();
                 deliveredUntil=now+4000;
@@ -176,9 +205,7 @@ final class CookOutput implements InventoryMetaListener {
             if (pair.blocked!=null) {
                 fullOutputs.put(pair.destination(),new FullOutput(t,pair.blocked.to,pair.blocked.id));
             } else {
-                lastError=pair.error;
-                failedRecipe=pair.recipe.getRecipeId();
-                errorUntil=now+4000;
+                failure(pair,pair.error,now);
             }
             pair.keepWithdrawals(t);
             // A late reply cannot be safely attributed to another batch.
@@ -301,14 +328,17 @@ final class CookOutput implements InventoryMetaListener {
             else if (line.zone==CookRecipes.Zone.INGREDIENT) ingredients.add(line.icon);
             if (line.zone==CookRecipes.Zone.CONTAINER) vessels.add(line.icon);
         }
-        consumed.values().removeIf(until->until<now);
+        consumed.values().removeIf(batch->batch.until<now);
         for (Map.Entry<Long,Sample> before : previous.entrySet()) {
             Sample s=before.getValue();
             if (!ingredients.contains(s.icon) && filters.stream().noneMatch(f->f.matches(s.name)) &&
                     cuts.stream().noneMatch(m->m.matches(s.icon,s.name,s.material,s.aux))) continue;
             InventoryMetaItem item=t.items.get(before.getKey());
-            if (item==null || item.getWeight()<s.weight || item.getType()!=s.icon || !s.name.equals(item.getBaseName()))
-                consumed.put(s.parent,now+2000);
+            if (item==null || item.getWeight()<s.weight || item.getType()!=s.icon || !CookRules.sameBaseName(s.name,item.getBaseName())) {
+                Batch batch=consumed.computeIfAbsent(s.parent,k->new Batch(recipes.current()));
+                batch.until=now+2000;
+                batch.product.include(s.name,s.material);
+            }
         }
         // The server can report the new item before it removes the ingredients.
         candidates.values().removeIf(s->now-s.time>2000);
@@ -318,7 +348,7 @@ final class CookOutput implements InventoryMetaListener {
             CookTargets.Node source=t.nodes.get(parent);
             if (source==null || (vessels.isEmpty() ? parent!=t.main.id : !vessels.contains(source.icon))) continue;
             Sample old=previous.get(item.getId());
-            if (old!=null && (old.parent!=parent || old.name.equals(item.getBaseName()))) continue;
+            if (old!=null && (old.parent!=parent || CookRules.sameBaseName(old.name,item.getBaseName()))) continue;
             candidates.put(item.getId(),new Sample(parent,item,now));
         }
         boolean found=false;
@@ -326,8 +356,10 @@ final class CookOutput implements InventoryMetaListener {
             long id=candidate.getKey();
             Sample s=candidate.getValue();
             InventoryMetaItem item=t.items.get(id);
-            if (item==null || !recipes.matchesResult(item) || s.icon!=item.getType() || s.parent!=t.parents.get(id)
-                    || !s.name.equals(item.getBaseName()) || !consumed.containsKey(s.parent)) continue;
+            Batch batch=consumed.get(s.parent);
+            if (item==null || batch==null || !recipes.matchesResult(item) || s.icon!=item.getType() || s.parent!=t.parents.get(id)
+                    || !CookRules.sameBaseName(s.name,item.getBaseName()) || !batch.product.accepts(item)) continue;
+            results.confirm(recipes.current(),recipes.currentName(),id);
             route(t,id,now);
             found=true;
         }

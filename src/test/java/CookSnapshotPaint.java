@@ -114,7 +114,7 @@ public final class CookSnapshotPaint extends CookHighResPaint implements UiCanva
         }
         Map<String,ChamomiloUiV1TextField> fields=CookRecipes.read(CookRecipes.field(WurmCookWindow.class,"tableSearch"),body);
         Set<String> visible=CookRecipes.read(CookRecipes.field(WurmCookWindow.class,"visibleTableSearch"),body);
-        for(String key:visible)editor(fields.get(key),"Filter");
+        for(String key:visible)editor(fields.get(key),body.panel.tr("Filter"));
         if(body.volume.visible)editor(body.volume.field,"");
         write(path,output);
     }
@@ -122,10 +122,11 @@ public final class CookSnapshotPaint extends CookHighResPaint implements UiCanva
         body.drawPanel(this);
         UiPainter.background(this,UiBackground.LEATHER,1f,popup.x,popup.y,popup.width,popup.height);
         list.draw(this,elapsedMs);
+        if (list.filter!=null) editor(list.filter,body.panel.tr("Filter"));
         UiPainter.frame(this,3,1f,popup.x,popup.y,popup.width,popup.height);
         int left=Math.max(0,popup.x-body.x-12),top=Math.max(0,popup.y-body.y-160);
         write(path,output.getSubimage(left,top,Math.min(popup.width+24,output.getWidth()-left),
-                Math.min(300,output.getHeight()-top)));
+                  Math.min(Math.max(300,popup.y+popup.height-body.y-top+12),output.getHeight()-top)));
     }
     private void write(String path,BufferedImage image) {
         g.dispose();

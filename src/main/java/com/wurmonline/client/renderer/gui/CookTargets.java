@@ -58,6 +58,7 @@ final class CookTargets {
 
     Node main;
     boolean mainAvailable;
+    long handId;
     private final Node equipment = new Node(EQUIPMENT,0,"Equipment","equipment");
     final Map<Long,Node> nodes = new LinkedHashMap<>();
     final List<Node> roots = new ArrayList<>();
@@ -68,6 +69,20 @@ final class CookTargets {
     long revision;
     final Map<Long,List<InventoryMetaItem>> inventories=new HashMap<>();
     List<InventoryMetaItem> inventory(long id) { return inventories.getOrDefault(id,Collections.emptyList()); }
+    // The jug and the recipe page share the same ingredient assignment per inventory snapshot.
+    private CookContents batch;
+    private CookRecipes.Line batchLine;
+    CookContents batch(CookRecipes recipes,long vessel) {
+        return batch(recipes,vessel,recipes.current(),recipes.currentLines);
+    }
+    CookContents batch(CookRecipes recipes,long vessel,Recipe recipe,List<CookRecipes.Line> lines) {
+        CookRecipes.Line first=lines.isEmpty()?null:lines.get(0);
+        if (batch==null || batch.vessel!=vessel || batch.recipe!=recipe || batchLine!=first) {
+            batch=new CookContents(recipes,this,vessel,false,recipe,lines);
+            batchLine=first;
+        }
+        return batch;
+    }
     private int freeSlots=-1;
     int mainSlots() {
         if (freeSlots<0) freeSlots=Math.max(0,100-occupied(main.id));
@@ -121,6 +136,7 @@ final class CookTargets {
         return false;
     }
     final Map<Long,CookJug.ReturnPath> jugSources = new HashMap<>();
+    final Map<Long,CookJug.Dial> jugDials = new HashMap<>();
     final Map<String,Long> liquidSources = new HashMap<>();
     final Set<Long> expanded = new HashSet<>();
     final CookChoices choices = new CookChoices();
@@ -131,6 +147,9 @@ final class CookTargets {
 
     private void clear(InventoryMetaItem inventory) {
         revision++;
+        batch=null;
+        batchLine=null;
+        handId=0;
         freeSlots=-1;
         main=new Node(inventory==null?MAIN:inventory.getId(),inventory==null?20:inventory.getType(),
                 "Inventory","inventory",true);
@@ -153,6 +172,7 @@ final class CookTargets {
 
     void refresh(HeadsUpDisplay hud, boolean remastered) {
         readInventories(hud,remastered);
+        jugDials.values().removeIf(d->!d.current(items.get(d.row.getId())));
         jugSources.entrySet().removeIf(e->!e.getValue().observe(items.get(e.getKey())));
     }
 
@@ -251,6 +271,10 @@ final class CookTargets {
         if (parent==null) return;
         for (InventoryMetaItem item : parent.getChildren()) {
             if (ItemTypeUtilites.isBodypart(item.getTypeBits())) {
+                // PaperDollInventory.addBodyPart assigns slot 8 to workingHandItem.
+                // Only trust the player's own body tree, never nearby inventories.
+                if ((dest==equipment || dest==main) && item.getAuxData()==8 && item.getId()>0)
+                    handId=item.getId();
                 contents(item,dest);
                 continue;
             }
@@ -260,8 +284,10 @@ final class CookTargets {
             inventories.computeIfAbsent(dest.id,k->new ArrayList<>()).add(item);
             short bits=item.getTypeBits();
             Node child=dest;
-            if (id>0 && !ItemTypeUtilites.isBodypart(bits) &&
-                    (ItemTypeUtilites.isContainer(bits) || ItemTypeUtilites.isInventoryGroup(bits))) {
+            // Preserve a loaded corpse as the source even without the container
+            // bit. Its no-put flag still excludes it from output destinations.
+            if (id>0 && (ItemTypeUtilites.isContainer(bits) || ItemTypeUtilites.isInventoryGroup(bits) ||
+                    !item.getChildren().isEmpty() && CookRules.hasTemplate(item.getType(),"corpse"))) {
                 if (nodes.containsKey(id)) continue;
                 String base=item.getBaseName();
                 String name=item.getDisplayName();
@@ -279,17 +305,29 @@ final class CookTargets {
     }
 
     List<Entry> visible() {
+        return visible("","Inventory");
+    }
+    List<Entry> visible(String query,String inventory) {
         List<Entry> rows=new ArrayList<>();
-        for (Node node : roots) append(rows,node,0);
+        for (Node node : roots) append(rows,node,0,!query.isEmpty());
+        if (!query.isEmpty()) {
+            BitSet keep=CookChoiceTree.matching(rows.size(),i->rows.get(i).depth,i->{
+                Node node=rows.get(i).node;
+                return (node==main?inventory:node.label()).toLowerCase(Locale.ROOT).contains(query);
+            });
+            List<Entry> result=new ArrayList<>();
+            for (int i=keep.nextSetBit(0);i>=0;i=keep.nextSetBit(i+1)) result.add(rows.get(i));
+            return result;
+        }
         return rows;
     }
-    private void append(List<Entry> rows,Node n,int depth) {
+    private void append(List<Entry> rows,Node n,int depth,boolean searching) {
         if (!n.storage) {
-            for (Node child:n.children) append(rows,child,depth);
+            for (Node child:n.children) append(rows,child,depth,searching);
             return;
         }
         rows.add(new Entry(n,depth));
-        if (expanded.contains(n.id)) for (Node child : n.children) append(rows,child,depth+1);
+        if (searching || expanded.contains(n.id)) for (Node child : n.children) append(rows,child,depth+1,searching);
     }
     void toggle(HeadsUpDisplay hud,Node n) {
         if (expanded.remove(n.id)) return;

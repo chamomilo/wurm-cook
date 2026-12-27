@@ -8,12 +8,15 @@ final class CookText {
     private static final Map<String,String[]> labels=new HashMap<>();
     private static void add(String en,String ru,String de,String pt) { labels.put(en,new String[]{ru,de,pt}); }
     static String pinHint(String type) {
+        if (!"tool".equals(type))
+            return "Lock this "+type+" until you switch recipes or end the session. Untick to choose another.";
         return "Tick here if you'd like to always use this specific "+type+" for this recipe. Untick to enable the selection button.";
     }
     static {
         add("Fillet","Разделать на филе","Filetieren","Filetar");
         add("Take out","Забрать","Entnehmen","Retirar");
         add("Source inventory","Откуда забрать","Quellinventar","Inventário de origem");
+        add("Destination","Куда положить","Ziel","Destino");
         add("Take out queue","Очередь переноса","Entnahmewarteschlange","Fila de retirada");
         add("Ready to move","Можно забрать","Bereit zur Entnahme","Pronto para retirar");
         add("Already here","Уже здесь","Bereits hier","Já está aqui");
@@ -24,6 +27,7 @@ final class CookText {
         add("Selected ingredient used. Queue cleared","Ингредиент использован. Очередь очищена","Zutat verbraucht. Warteschlange geleert","Ingrediente usado. Fila limpa");
         add("Slice up","Нарезать","In Scheiben schneiden","Fatiar");
         add("Add ingredient","Добавить ингредиент","Zutat hinzufügen","Adicionar ingrediente");
+        add("Prepare first","Сначала обработайте","Erst verarbeiten","Prepare antes");
         add("Recipe name","Название рецепта","Rezeptname","Nome da receita");
         add("Select","Выбрать","Auswählen","Selecionar");
         add("Heaters","Нагреватели","Heizgeräte","Aquecedores");
@@ -59,8 +63,10 @@ final class CookText {
         add("Selected recipe","Текущий рецепт","Ausgewähltes Rezept","Receita selecionada");
         add("Parent recipe","Родительский рецепт","Übergeordnetes Rezept","Receita anterior");
         add("Current Container","Текущая ёмкость","Aktueller Behälter","Recipiente atual");
+        add("Select a vessel or group","Выберите посуду или группу","Gefäß oder Gruppe wählen","Escolha um recipiente ou grupo");
         add("Recipe height","Высота книги рецептов","Rezepthöhe","Altura da receita");
         add("Inventory","Инвентарь","Inventar","Inventário");
+        add("Filter","Фильтр","Filter","Filtro");
         add("Light fire","Разжечь","Feuer entzünden","Acender fogo");
         add("Drop container here","Перетащите посуду сюда","Gefäß hier ablegen","Arraste o recipiente aqui");
         add("Choose recipe","Выбрать рецепт","Rezept wählen","Escolher receita");
@@ -107,11 +113,13 @@ final class CookText {
         add("Stopped","Остановлено","Angehalten","Interrompido");
         add("Pours","Переливаний","Füllungen","Transferências");
         add("Free","Свободно","Frei","Livre");
+        add("Up to","До","Bis zu","Até");
         add("Empty jug first","Сначала опорожните кувшин","Krug zuerst leeren","Esvazie o jarro");
         add("Empty","Пусто","Leer","Vazio");
         add("Ingredients ready","Всё готово","Zutaten bereit","Ingredientes prontos");
-        add("1 piece of any butter","1 кусок любого масла","1 Stück beliebige Butter","1 pedaço de qualquer manteiga");
-        add("1 piece of any veg","1 порция любых овощей","1 Stück beliebiges Gemüse","1 unidade de qualquer legume");
+        add("One item from group","Один продукт из группы","Eine Zutat aus der Gruppe","Um item do grupo");
+        add("1 item of any:","1 из вариантов:","1 Zutat nach Wahl:","1 item à escolha:");
+        add("Select for auto-pick","Для автовыбора","Automatisch wählen","Seleção automática");
         add("One or more items of any type from below","Один или несколько любых продуктов из списка","Eine oder mehrere der folgenden Zutaten","Um ou mais itens de qualquer tipo abaixo");
         add("Cook","Приготовить","Kochen","Cozinhar");
         add("Put to","Поместить в","In","Levar a");
@@ -142,6 +150,10 @@ final class CookText {
         add("Inventory full","Инвентарь заполнен","Inventar voll","Inventário cheio");
         add("Not enough slots","Мало места в инвентаре","Zu wenig Inventarplätze","Inventário sem espaço");
         add("Ingredient unavailable","Ингредиент недоступен","Zutat nicht verfügbar","Ingrediente indisponível");
+        add("Insufficient materials","Недостаточно ингредиентов","Nicht genug Zutaten","Ingredientes insuficientes");
+        add("Check ingredient amounts","Проверьте количество","Mengen prüfen","Confira as quantidades");
+        add("Cooking rejected","Сервер отклонил готовку","Zubereitung abgelehnt","Preparo recusado");
+        add("Tool unavailable","Инструмент недоступен","Werkzeug nicht verfügbar","Ferramenta indisponível");
         add("Transfer unconfirmed","Перенос не подтверждён","Transfer unbestätigt","Transferência não confirmada");
         add("Cooking unconfirmed","Готовка не подтверждена","Zubereitung unbestätigt","Preparo não confirmado");
         add("Result not found","Результат не найден","Ergebnis fehlt","Resultado não encontrado");
@@ -150,18 +162,26 @@ final class CookText {
         add("Waiting for inventory","Ждём обновления","Warte auf Inventar","Aguardando inventário");
         add("Ingredients","Ингредиенты","Zutaten","Ingredientes");
         add("Tool","Инструмент","Werkzeug","Ferramenta");
+        add("Chef's hand","Рука повара","Hand des Kochs","Mão do chef");
+        add("Selected automatically","Выбрано автоматически","Automatisch ausgewählt","Seleção automática");
+        add("Hand unavailable","Рука недоступна","Hand nicht verfügbar","Mão indisponível");
         add("Press to select","Выбрать","Auswählen","Selecionar");
         add("Use highest Ql from this source","Выбирать из этого источника предмет с наивысшим Ql","Höchste Ql aus dieser Quelle verwenden","Usar o item de maior Ql desta fonte");
         add("Select a source","Выберите источник","Quelle wählen","Escolha uma fonte");
+        add("Select milk","Выберите молоко","Milch auswählen","Selecione o leite");
+        add("Have","Есть","Vorrat","Disponível");
+        add("Need","Нужно","Bedarf","Necessário");
+        add("Select liquid","Выберите жидкость","Flüssigkeit auswählen","Selecione o líquido");
         add("From","Из","Aus","De");
         add("Distance","Расстояние","Entfernung","Distância");
         add("Lit","Горит","Brennt","Aceso");
         add("Not Lit","Не горит","Aus","Apagado");
         add(pinHint("tool"),"Отметьте, чтобы всегда использовать этот инструмент для этого рецепта. Снимите отметку, чтобы включить кнопку выбора.","Ankreuzen, um für dieses Rezept immer dieses Werkzeug zu verwenden. Zum Auswählen das Häkchen entfernen.","Marque para sempre usar esta ferramenta nesta receita. Desmarque para ativar a seleção.");
-        add(pinHint("container"),"Отметьте, чтобы всегда использовать эту посуду для этого рецепта. Снимите отметку, чтобы включить кнопку выбора.","Ankreuzen, um für dieses Rezept immer dieses Gefäß zu verwenden. Zum Auswählen das Häkchen entfernen.","Marque para sempre usar este recipiente nesta receita. Desmarque para ativar a seleção.");
-        add(pinHint("heater"),"Отметьте, чтобы всегда использовать этот нагреватель для этого рецепта. Снимите отметку, чтобы включить кнопку выбора.","Ankreuzen, um für dieses Rezept immer diese Feuerstelle zu verwenden. Zum Auswählen das Häkchen entfernen.","Marque para sempre usar esta fonte de calor nesta receita. Desmarque para ativar a seleção.");
+        add(pinHint("container"),"Закрепить контейнер до смены основного рецепта или конца сессии. Снимите галочку, чтобы выбрать другой.","Gefäß bis zum Rezeptwechsel oder Sitzungsende festlegen. Zum Wechseln Häkchen entfernen.","Fixar o recipiente até mudar de receita ou encerrar a sessão. Desmarque para escolher outro.");
+        add(pinHint("heater"),"Закрепить печь до смены основного рецепта или конца сессии. Снимите галочку, чтобы выбрать другую.","Feuerstelle bis zum Rezeptwechsel oder Sitzungsende festlegen. Zum Wechseln Häkchen entfernen.","Fixar a fonte de calor até mudar de receita ou encerrar a sessão. Desmarque para escolher outra.");
         add("Repair","Починить","Reparieren","Reparar");
         add("No required item in your inventory","В вашем инвентаре нет нужного предмета","Kein passender Gegenstand in deinem Inventar","Item necessário ausente do seu inventário");
+        add("No matching vessel in your inventory or nearby","Подходящей посуды нет в инвентаре или поблизости","Kein passendes Gefäß im Inventar oder in der Nähe","Nenhum recipiente adequado no inventário ou por perto");
         add("Unavailable","Недоступно","Nicht verfügbar","Indisponível");
         add("No heater in reach","Нет нагревателя поблизости","Keine Feuerstelle in Reichweite","Sem fonte de calor por perto");
         add("Active","Активный","Aktiv","Ativo");

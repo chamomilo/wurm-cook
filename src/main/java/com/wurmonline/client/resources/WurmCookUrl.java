@@ -31,6 +31,12 @@ public final class WurmCookUrl extends ResourceUrl {
     public static InputStream ingredientGroups() throws IOException {
         return asset("org/chamomilo/wurmcook/ingredients.properties");
     }
+    public static InputStream productNames() throws IOException {
+        return asset("org/chamomilo/wurmcook/products.tsv");
+    }
+    public static InputStream foodSizes() throws IOException {
+        return asset("org/chamomilo/wurmcook/food-sizes.tsv");
+    }
     private static InputStream asset(String path) throws IOException {
         InputStream input = WurmCookUrl.class.getResourceAsStream("/" + path);
         if (input != null) return input;

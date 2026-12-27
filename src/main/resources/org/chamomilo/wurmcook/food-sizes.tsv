@@ -1,0 +1,197 @@
+508	green apple	5	5	5	0
+480	barley	1	3	6	0
+481	wheat	1	3	6	0
+480	rye	1	3	6	0
+480	oat	1	3	6	0
+502	corn	1	3	6	0
+501	pumpkin	10	10	10	0
+480	pumpkin seed	1	3	6	0
+500	potato	5	5	7	0
+561	cheese	5	5	10	0
+561	goat cheese	5	5	10	0
+561	feta cheese	5	5	10	0
+561	buffalo cheese	5	5	10	0
+503	meat	2	6	7	0
+523	cooked meat	2	9	14	0
+507	hazelnuts	5	5	5	0
+498	fat	5	5	5	1000
+480	cotton seed	1	3	6	0
+504	pike	5	10	60	0
+504	smallmouth bass	5	10	60	0
+504	herring	5	10	30	0
+504	catfish	15	50	200	0
+504	snook	5	10	80	0
+504	roach	4	7	20	0
+504	perch	4	7	30	0
+504	carp	5	15	100	0
+504	brook trout	5	10	40	0
+624	pig food	5	5	5	800
+525	dough	5	10	10	0
+642	flour	5	5	5	0
+505	bread	5	10	10	0
+506	green mushroom	3	5	20	0
+586	black mushroom	3	10	10	0
+546	brown mushroom	3	10	20	0
+526	yellow mushroom	3	5	10	0
+566	blue mushroom	3	10	10	0
+486	red mushroom	3	10	10	0
+494	eye	1	1	2	10
+515	bladder	1	20	20	20
+515	gland	3	5	5	10
+480	wemp seed	1	3	6	0
+531	casserole	5	5	5	0
+562	meal	5	5	5	0
+643	salt	3	3	3	0
+711	lovage	1	2	4	0
+712	sage	1	2	4	0
+482	onion	5	5	5	0
+483	garlic	3	3	3	0
+703	oregano	1	2	4	0
+704	parsley	1	2	4	0
+627	basil	1	2	4	0
+705	thyme	1	2	4	0
+680	belladonna	1	2	4	0
+489	strawberries	10	10	10	300
+706	rosemary	1	1	1	0
+529	blueberry	10	10	10	300
+527	nettles	1	1	1	0
+710	sassafras	1	2	4	0
+509	lingonberry	10	10	10	300
+503	meat fillet	2	6	7	0
+524	fish fillet	2	6	7	0
+485	cherries	5	5	5	200
+488	lemon	5	5	5	0
+565	blue grapes	5	5	5	300
+548	olives	5	5	5	300
+545	green grapes	5	5	5	300
+707	camellia	1	1	1	0
+708	oleander	1	1	1	0
+661	lavender flower	1	5	10	0
+660	rose flower	1	3	10	0
+540	jam	3	4	5	0
+521	egg	3	4	5	0
+522	huge egg	3	4	5	0
+505	sandwich	1	10	10	0
+681	bouquet of yellow flowers	1	1	1	0
+681	bouquet of orange-red flowers	1	1	1	0
+681	bouquet of purple flowers	1	1	1	0
+681	bouquet of white flowers	1	1	1	0
+681	bouquet of blue flowers	1	1	1	0
+681	bouquet of greenish-yellow flowers	1	1	1	0
+681	bouquet of white-dotted flowers	1	1	1	0
+504	marlin	20	40	180	0
+504	blue shark	40	50	180	0
+504	white shark	20	50	180	0
+504	octopus	10	15	40	0
+504	sailfish	5	10	80	0
+504	dorado	5	10	80	0
+504	tuna	15	40	100	0
+516	heart	4	4	4	500
+641	sleep powder	3	3	3	0
+530	cake	25	25	5	0
+530	cake slice	5	5	5	0
+480	reed seed	1	3	6	0
+480	rice	5	5	7	0
+480	strawberry seeds	1	3	6	0
+608	cooked rice	5	5	5	0
+599	kelp	1	4	10	50
+643	source salt	1	1	1	1
+579	walnut	5	5	5	0
+559	chestnut	5	5	5	0
+608	risotto	5	5	5	0
+503	crab meat	2	2	7	0
+516	rift heart	4	4	4	0
+701	mint	1	2	4	0
+569	fennel	3	3	15	0
+569	fennel plant	5	5	15	0
+714	carrot	3	3	10	0
+715	cabbage	10	10	10	0
+716	tomato	4	4	4	0
+717	sugar beet	10	10	10	0
+718	lettuce	10	10	10	0
+719	pea pod	2	4	10	0
+642	sugar	5	5	5	0
+694	cumin	2	3	4	0
+696	ginger	3	4	4	0
+697	nutmeg	3	3	3	0
+698	paprika	2	3	4	0
+699	turmeric	2	3	4	0
+480	carrot seed	1	2	3	0
+480	cabbage seed	1	2	3	0
+480	tomato seed	1	2	3	0
+480	sugar beet seed	1	2	3	0
+480	lettuce seed	1	2	3	0
+683	pea	2	2	3	0
+480	fennel seed	1	2	4	0
+518	cocoa	2	5	5	0
+480	paprika seed	1	2	3	0
+480	turmeric seed	1	2	3	0
+518	cocoa bean	2	5	5	0
+505	slice of bread	2	5	5	0
+584	batter	4	5	10	0
+668	pie	10	10	20	0
+519	pinenut	3	4	5	0
+624	chocolate	2	3	5	0
+609	butter	2	3	5	0
+649	omelette	5	5	5	0
+539	curry	5	5	5	0
+688	salad	5	5	5	0
+695	sausage	2	6	20	0
+663	bacon	2	6	7	0
+525	corn dough	2	5	5	0
+677	raspberries	10	10	10	300
+532	biscuit	2	3	4	0
+685	fries	2	5	5	0
+659	pasta	2	5	5	0
+664	pastry	2	5	5	0
+582	tomato ketchup	2	5	5	0
+687	rat-on-a-stick	10	10	20	0
+597	hog roast	10	10	20	0
+629	lamb spit	10	10	20	0
+683	mushy peas	2	5	5	0
+505	croutons	2	5	5	0
+578	haggis	2	5	5	0
+642	cornflour	2	5	5	0
+533	cheesecake	2	5	5	0
+695	kielbasa	3	4	5	0
+546	mushroom	10	10	20	0
+506	stuffed mushroom	3	5	20	0
+537	crisps	2	5	5	0
+628	jelly	2	5	5	0
+1440	scone	2	5	5	0
+1444	toast	2	5	5	0
+665	pasty	2	5	5	0
+624	chocolate nut spread	2	5	5	0
+669	pineapple	7	7	7	0
+695	sausage skin	6	6	13	0
+659	spaghetti	1	2	4	0
+642	icing	1	2	4	0
+525	cake mix	2	3	4	0
+538	breadcrumbs	2	5	5	0
+648	meatballs	2	10	10	0
+684	cucumber	3	3	10	0
+480	cucumber seed	2	3	4	0
+498	beeswax	4	5	10	100
+525	biscuit mix	2	3	4	0
+525	scone mix	2	3	4	0
+1442	tart	10	10	20	0
+539	stir fry	10	10	20	0
+645	nori	1	4	10	50
+678	pizza	10	10	20	0
+1441	sushi	10	10	20	0
+667	pickle	4	5	19	0
+679	pudding	10	10	20	0
+545	hops	1	2	4	0
+632	snowball	3	3	3	0
+500	coconut	7	7	7	0
+598	ice cream	3	3	5	0
+1442	sweet	3	3	3	0
+658	orange	5	5	5	0
+644	muffin	2	3	4	0
+532	cookie	2	3	4	0
+504	salmon	8	20	100	0
+504	tarpon	15	40	100	0
+504	sardine	2	4	10	0
+504	minnow	2	4	10	0
+504	loach	4	7	50	0
+504	wurmfish	5	10	50	0

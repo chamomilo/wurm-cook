@@ -12,6 +12,7 @@ final class CookInventory {
         final short icon;
         final boolean children;
         long groupParent;
+        List<InventoryMetaItem> members;
         Row(String key,String name,String base,InventoryMetaItem item,int depth,short icon,boolean children) {
             this.key=key;this.name=name;this.base=base;this.item=item;this.depth=depth;this.icon=icon;this.children=children;
         }
@@ -26,12 +27,37 @@ final class CookInventory {
         }
         return "group:"+item.getType()+":"+display;
     }
-    String query="";
+    private final int groupSize;
+    CookInventory() { this(3); }
+    CookInventory(int groupSize) { this.groupSize=groupSize; }
+    String query="",keepGroup;
     int sort=-1;
     boolean descending;
     long selected;
+    private long reveal;
     final Set<String> expanded=new HashSet<>();
     void toggle(String key) {if(!expanded.remove(key))expanded.add(key);}
+    void showPour(CookTargets targets,long root,long vessel,boolean received) {
+        if (!targets.inside(vessel,root)) return;
+        for (long id=vessel;id!=root;id=targets.parents.get(id)) {
+            long parent=targets.parents.get(id);
+            expanded.add(parent+":"+groupKey(targets.items.get(id)));
+            if (received || id!=vessel) expanded.add(Long.toString(id));
+        }
+        reveal=vessel;
+    }
+    int revealStart(List<Row> rows,int start,int count) {
+        if (reveal==0) return start;
+        long vessel=reveal;
+        reveal=0;
+        for (int i=0;i<rows.size();i++) {
+            Row row=rows.get(i);
+            if (row.item==null || row.item.getId()!=vessel) continue;
+            int last=i+(row.children && count>1?1:0);
+            return Math.max(last-count+1,Math.min(start,i));
+        }
+        return start;
+    }
     void sort(int column) {descending=sort==column?!descending:column!=0;sort=column;}
     List<Row> visible(CookTargets targets,long root) {
         List<Row> rows=new ArrayList<>();
@@ -65,14 +91,15 @@ final class CookInventory {
         for(Map.Entry<String,List<InventoryMetaItem>> entry:groups.entrySet()) {
             List<InventoryMetaItem> group=entry.getValue();
             int indent=depth;
-            if(group.size()>2) {
-                InventoryMetaItem first=group.get(0);
-                long parent=t.parents.get(first.getId());
-                String key=parent+":"+entry.getKey();
-                Row groupRow=new Row(key,first.getDisplayName()+" ("+group.size()+")",first.getBaseName(),null,depth,first.getType(),true);
+            InventoryMetaItem first=group.get(0);
+            long parent=t.parents.get(first.getId());
+            String groupId=parent+":"+entry.getKey();
+            if(group.size()>=groupSize || groupId.equals(keepGroup)) {
+                Row groupRow=new Row(groupId,first.getDisplayName()+" ("+group.size()+")",first.getBaseName(),null,depth,first.getType(),true);
                 groupRow.groupParent=parent;
+                groupRow.members=group;
                 out.add(groupRow);
-                if(query.trim().isEmpty()&&!expanded.contains(key))continue;
+                if(query.trim().isEmpty()&&!expanded.contains(groupId))continue;
                 indent++;
             }
             for(InventoryMetaItem item:group) {

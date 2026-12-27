@@ -1,0 +1,239 @@
+flour	flour	cereal	* flour
+dough	dough	cereal	* dough
+diced meat	meat	meat	diced * meat
+chopped mushroom	any mushroom	mushroom	chopped *
+minced meat	meat	meat	minced * meat
+bacon	bacon	-	raw bacon
+chopped veg	any veg	veg	raw chopped *
+mashed veg	any veg	veg	raw mashed *
+chopped herb	any herb	herb	chopped *
+ground spice	any spice	spice	ground *
+chopped fish fillet	fish fillet	fish	raw chopped fillet of *
+raw rat on a stick	rat-on-a-stick	-	raw rat-on-a-stick
+raw ram spit	lamb spit	-	raw lamb spit
+raw sheep spit	lamb spit	-	raw lamb spit
+pineapple	pineapple	-	raw pineapple
+coconut	coconut	-	raw coconut
+pineapple juice	fruit juice	-	pineapple juice
+orange juice	fruit juice	-	orange juice
+mushroom for stuffing	mushroom	mushroom	*
+apple juice	fruit juice	-	apple juice
+lemon juice	fruit juice	-	lemon juice
+green grape juice	fruit juice	-	green grape juice
+blue grape juice	fruit juice	-	blue grape juice
+hazelnut oil	cooking oil	-	hazelnuts oil
+nutmeg oil	cooking oil	-	nutmeg oil
+fennel oil	cooking oil	-	fennel oil
+walnut oil	cooking oil	-	walnut oil
+corn oil	cooking oil	-	corn oil
+cotton seed oil	cooking oil	-	cotton seed oil
+pinenut oil	cooking oil	-	pinenut oil
+strawberry juice	fruit juice	-	strawberry juice
+lingonberry juice	fruit juice	-	lingonberry juice
+cherry juice	fruit juice	-	cherry juice
+blueberry juice	fruit juice	-	blueberry juice
+raspberry juice	fruit juice	-	raspberry juice
+cheese (cow)	cheese	-	cheese
+cream (cow)	cream	-	cream
+butter (cow)	butter	-	butter
+whipped cream (cow)	cream	-	whipped cream
+fruit-ade	lemonade	juice	*ade
+pastry	pastry	cereal	* pastry
+biscuit mix	biscuit mix	cereal	* biscuit mix
+dry pasta	pasta	-	raw dry pasta
+fresh pasta	pasta	-	raw fresh pasta
+spaghetti	spaghetti	-	raw spaghetti
+meat sashimi	sushi	meat	* sashimi
+fish sashimi	sushi	fish	* sashimi
+fish maki	sushi	fish	* maki
+veg maki	sushi	veg	* maki
+fish nigiri	sushi	fish	* nigiri
+white fish salad	salad	fish	white * salad
+pickled ginger	pickle	-	pickled ginger
+pickled veg	pickle	veg	pickled *
+berry trifle	pudding	berry	* trifle
+cheese sandwich	sandwich	cheese	* sandwich
+fruit cheesecake	cheesecake	fruit	* cheesecake
+berry cheesecake	cheesecake	berry	* cheesecake
+raw meatballs	meatballs	meat	raw * meatballs
+hog roast	hog roast	-	roasted hog roast
+lamb spit	lamb spit	-	roasted lamb spit
+rat on a stick	rat-on-a-stick	-	roasted rat-on-a-stick
+steak	meat	-	fried steak
+roasted meat	meat	meat	roasted * meat
+fire roasted meat	meat	meat	roasted * meat
+marmalade	jam	-	marmalade
+lemon marmalade	jam	-	lemon marmalade
+fruit jam	jam	fruit	* jam
+berry jam	jam	berry	* jam
+pumpkin jam	jam	-	pumpkin jam
+roasted veg	any veg	veg	roasted *
+fried veg	any veg	veg	fried *
+fire roasted veg	any veg	veg	roasted *
+fire roasted fish	any fish	fish	roasted *
+fire roasted fish fillet	fish fillet	-	roasted fish fillet
+roasted fish	any fish	fish	roasted *
+grilled fish	any fish	fish	grilled *
+steamed fish	any fish	fish	steamed *
+waybread	bread	cereal	* waybread
+bread	bread	cereal	* bread
+olive bread	bread	cereal	* olive bread
+fruit bread	bread	cereal	* fruit bread
+toast	toast	cereal	* toast
+oat porridge	porridge	-	porridge
+gruel	porridge	cereal	* gruel
+cheese toast	toast	cheese	* toast
+haggis	haggis	-	raw haggis
+meat sausage	sausage	meat	* sausage
+veg sausage	sausage	veg	* sausage
+lavender honey cake	biscuit	-	lavender honey cake
+jaffa cake	biscuit	-	jaffa cake
+fruit biscuits	biscuit	fruit	* biscuit
+berry biscuits	biscuit	berry	* biscuit
+spiced biscuits	biscuit	spice	* biscuit
+custard creams	biscuit	-	custard creams
+jammy dodgers	biscuit	-	jammy dodgers
+chocolate biscuit	biscuit	-	chocolate biscuit
+iced biscuits	biscuit	-	iced biscuits
+digestive biscuit	biscuit	-	digestive biscuit
+chocolate chip biscuit	biscuit	-	chocolate chip biscuit
+english tea scone	scone	-	english tea scone
+jam and cream scone	scone	-	jam and cream scone
+cheese scone	scone	-	cheese scone
+fruit scone	scone	fruit	* scone
+jam scone	scone	-	jam scone
+plain scone	scone	-	plain scone
+jelly	jelly	juice	* jelly
+fish broth	broth	fish	* fish broth
+meat broth	broth	meat	* meat broth
+meat soup	soup	meat	* soup
+fish soup	soup	fish	* soup
+veg soup	soup	veg	* soup
+mushroom stir fry	stir fry	mushroom	* stir fry
+fish stir fry	stir fry	fish	* stir fry
+meat stir fry	stir fry	meat	* stir fry
+veg stir fry	stir fry	-	vegetable stir fry
+meat stew	stew	meat	* stew
+fish stew	stew	fish	* stew
+veg stew	stew	veg	* stew	any veg stew
+meat stew with dumplings	stew	meat	* stew with dumplings
+fish stew with dumplings	stew	fish	* stew with dumplings
+veg stew with dumplings	stew	veg	* stew with dumplings
+meat casserole	casserole	meat	* casserole
+fish casserole	casserole	fish	* casserole
+meat gulasch	gulasch	meat	* gulasch
+fish gulasch	gulasch	fish	* gulasch
+meat gulasch with wine	gulasch	meat	* gulasch with wine
+fish gulasch with wine	gulasch	fish	* gulasch with wine
+meat paella	meal	meat	* paella
+fish paella	meal	fish	* paella
+cheesy meat paella	meal	meat	* paella
+cheesy fish paella	meal	fish	* paella
+doner meat keebab	meal	meat	doner * keebab
+doner fish keebab	meal	fish	doner * keebab
+shish meat keebab	meal	meat	shish * keebab
+shish fish keebab	meal	fish	shish * keebab
+roast meal	meal	meat	roast * meal
+fish meal	meal	fish	* meal
+fish fillet meal	meal	fish	* meal
+lisabet's corned beef and cabbage	meal	-	corned beef and cabbage
+battered fish and chips	meal	fish	battered * and chips
+grilled fish and chips	meal	fish	grilled * and chips
+fries	fries	-	cooked fries
+meat pasty	pasty	meat	* pasty
+fish pasty	pasty	fish	* pasty
+veg pasty	pasty	veg	* pasty
+meat pie	pie	meat	* pie
+fish pie	pie	fish	* pie
+fruit pie	pie	fruit	* pie
+berry pie	pie	berry	* pie
+fruit tart	tart	fruit	* tart
+berry tart	tart	berry	* tart
+meatballs	meatballs	-	cooked meatballs
+frikadeller	meatballs	-	cooked frikadeller
+ravioli in spiced butter sauce	pasta	-	cooked ravioli in spiced butter sauce
+pasta napolitana	pasta	-	cooked pasta al sugo
+pasta carbonara	spaghetti	-	cooked spaghetti alla carbonara
+budda's terrible pasta dish	pasta	-	cooked Budda's terrible pasta dish
+pasta ai funghi	pasta	-	cooked pasta ai funghi
+macaroni cheese	pasta	-	cooked macaroni cheese
+lasagne	pasta	-	cooked lasagne
+tagliatelle	pasta	-	cooked tagliatelle
+meat ravioli	pasta	meat	cooked * ravioli
+veg ravioli	pasta	veg	cooked * ravioli
+simple pasta	pasta	-	cooked pasta
+cheese and onion stuffed mushroom	stuffed mushroom	mushroom	cheese and onion stuffed *
+bacon stuffed mushroom	stuffed mushroom	mushroom	bacon stuffed *
+cheese stuffed mushroom	stuffed mushroom	mushroom	cheese stuffed *	cheese stuffed mushroom
+stuffed garlic mushroom	stuffed mushroom	mushroom	stuffed garlic *	stuffed garlic mushroom
+fire roasted chestnut	chestnut	-	roasted chestnut
+oven roasted chestnut	chestnut	-	roasted chestnut
+berry muffin	muffin	berry	* muffin
+fruit muffin	muffin	fruit	* muffin
+cheese muffin	muffin	cheese	* muffin
+clotted cream (cow)	cream	-	clotted cream
+herb tea	tea	herb	* tea
+candied fruit	sweet	fruit	candied *
+candied berry	sweet	berry	candied *
+nougat	sweet	fruit	* nougat
+fruit drops	sweet	juice	* drops
+meat burger	meal	meat	* burger
+chocolate coated berry	any berry	berry	chocolate coated *
+chocolate coated nut	any nut	nut	chocolate coated *
+corn dog	meal	sausage	corn dog *
+oatmeal	porridge	-	cooked oatmeal
+spiced apple	green apple	-	cooked spiced apple
+green meat curry	curry	meat	green * curry
+green fish curry	curry	fish	green * curry
+butter meat curry	curry	meat	butter * curry
+meat pasanda	curry	meat	* pasanda
+fish passanda	curry	fish	* passanda
+meat korma	curry	meat	* korma
+fish korma	curry	fish	* korma
+meat madras	curry	meat	* madras
+fish madras	curry	fish	* madras
+meat jalfrezi	curry	meat	* jalfrezi
+fish jalfrezi	curry	fish	* jalfrezi
+red meat curry	curry	meat	red * curry
+red fish curry	curry	fish	red * curry
+meat curry	curry	meat	* curry
+fish curry	curry	fish	* curry
+veg curry	curry	veg	* curry
+baked fruit cheesecake	cheesecake	fruit	baked * cheesecake
+baked berry cheesecake	cheesecake	berry	baked * cheesecake
+fruit sorbet	ice cream	juice	* sorbet
+fermenting strawberry flavoured gin	gin	-	fermenting strawberries gin
+fermenting apple flavoured gin	gin	-	fermenting green apple gin
+fermenting lingonberry flavoured gin	gin	-	fermenting lingonberry gin
+fermenting blueberry flavoured gin	gin	-	fermenting blueberry gin
+fermenting raspberry flavoured gin	gin	-	fermenting raspberries gin
+fermenting cherry flavoured gin	gin	-	fermenting cherries gin
+fermenting lemon flavoured gin	gin	-	fermenting lemon gin
+fermenting orange flavoured gin	gin	-	fermenting orange gin
+meal (meat)	meal	meat	* meal
+meal (fish)	meal	fish	* meal
+meal (fish fillet)	meal	fish	* meal
+casserole (meat)	casserole	meat	* casserole
+casserole (fish)	casserole	fish	* casserole
+casserole (herb)	casserole	-	herb casserole
+casserole (bread)	casserole	-	bread casserole
+casserole (cheese)	casserole	-	cheese casserole
+casserole (fish fillet)	casserole	fish	* casserole
+stew (veg)	stew	-	veg stew
+stew (meat)	stew	-	meat stew
+stew (fish)	stew	-	fish stew
+stew (veg) with dumplings	stew	-	veg stew with dumplings
+stew (meat) with dumplings	stew	-	meat stew with dumplings
+stew (fish) with dumplings	stew	-	fish stew with dumplings
+stew (fish fillet)	stew	-	fish fillet stew
+stew (fish fillet) with dumplings	stew	-	fish fillet stew with dumplings
+honey vinegar	vinegar	-	honey vinegar
+cider vinegar	vinegar	-	cider vinegar
+malt vinegar	vinegar	-	malt vinegar
+white wine vinegar	vinegar	-	white wine vinegar
+red wine vinegar	vinegar	-	red wine vinegar
+rice wine vinegar	vinegar	-	rice wine vinegar
+berry flavoured gin	gin	berry	* gin
+fruit brandy	brandy	fruit	* brandy
+fruit gin	gin	fruit	* gin
+berry brandy	brandy	berry	* brandy

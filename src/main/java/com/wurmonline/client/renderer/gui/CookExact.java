@@ -68,8 +68,7 @@ final class CookExact {
 
     static int free(CookTargets t,long dest) {
         long room=capacity(t.nodes.get(dest));
-        // WU reports grams for liquid, but not the dimensions of solid items.
-        for (InventoryMetaItem item:t.inventory(dest)) room-=Math.max(0,grams(item));
+        for (InventoryMetaItem item:t.inventory(dest)) room-=CookVolume.occupied(item);
         return (int)Math.max(0,room);
     }
 
@@ -87,7 +86,7 @@ final class CookExact {
     }
 
     private static boolean sameLiquid(InventoryMetaItem a,InventoryMetaItem b) {
-        return a.getType()==b.getType() && a.getBaseName().equalsIgnoreCase(b.getBaseName()) &&
+        return a.getType()==b.getType() && CookRules.sameBaseName(a.getBaseName(),b.getBaseName()) &&
                 a.getMaterialId()==b.getMaterialId() && a.getRarity()==b.getRarity() && a.getAuxData()==b.getAuxData();
     }
     private static int received(CookTargets t,long dest,InventoryMetaItem liquid) {
@@ -101,9 +100,10 @@ final class CookExact {
         if (free(t,dest)<amount || t.inventory(dest).size()>=100 && received(t,dest,liquid)==0)
             return "Not enough space";
         boolean cooking=capacity(node)!=MAX && COOKING.contains(CookRules.vesselName(node.icon,node.base).toLowerCase(Locale.ROOT));
+        if (!CookWater.compatible(liquid,t.inventory(dest))) return "Incompatible contents";
         for (InventoryMetaItem row:t.inventory(dest)) {
             if (sameLiquid(row,liquid)) continue;
-            if (!cooking || row.getBaseName().equalsIgnoreCase(liquid.getBaseName())) return "Incompatible contents";
+            if (!cooking || CookRules.sameBaseName(row.getBaseName(),liquid.getBaseName())) return "Incompatible contents";
         }
         return "";
     }
@@ -113,7 +113,7 @@ final class CookExact {
     private enum Phase { SET, FILL, POUR }
     final SimpleServerConnectionClass connection;
     final CookJug start;
-    final long dest;
+    final long dest,vessel;
     final int total;
     private final InventoryMetaItem liquid;
     private final int initial;
@@ -129,6 +129,7 @@ final class CookExact {
         connection=hud.getWorld().getServerConnection();
         start=m;
         this.dest=dest;
+        vessel=m.group!=null && m.group.contains(t,dest)?dest:m.dest;
         total=amount;
         liquid=t.items.get(m.source);
         initial=received(t,dest,liquid);
@@ -138,39 +139,35 @@ final class CookExact {
     private int dose() { return GRAMS[steps[index]]; }
     void adjust(HeadsUpDisplay hud,CookJug m,long now) {
         phase=Phase.SET;
-        oldSetting=m.setting;
+        m.dial.requested=-1;
+        oldSetting=m.dial.original;
         adjusted=false;
         deadline=now+TIMEOUT;
         setVolume(hud,start.jug,steps[index]);
     }
-    // The WU client only initializes auxData when a row is created. For an
-    // in-place adjustment the server's Event message is the acknowledgement.
-    void event(String message) {
-        if (phase!=Phase.SET || !message.startsWith("You carefully adjust the ")) return;
-        String marker=" volume by utilising a small wheel on the bottom and set it to ";
-        int pos=message.indexOf(marker);
-        if (pos<0) return;
-        String amount=message.substring(pos+marker.length()).replace(" ","");
-        if (amount.equals(volume(steps[index]).replace(" ","")+".")) adjusted=true;
+    void event(int setting) {
+        if (phase!=Phase.SET) return;
+        if (setting==steps[index]) adjusted=true;
         else result="Inventory changed";
     }
     private void fill(CookTargets t,CookJug m,CookOutput.Transport move,long now) {
         phase=Phase.FILL;
         deadline=now+TIMEOUT;
-        m.rememberFill(t,false);
+        m.rememberFill(t,m.sourceOwner,m.sourceName);
         t.liquidSources.put(m.sourceKey,m.sourceOwner);
         move.move(start.jug,start.source);
     }
     private int sourceLeft(CookTargets t) {
         if (!Objects.equals(t.parents.get(start.source),start.sourceOwner)) return 0;
         InventoryMetaItem src=t.items.get(start.source);
-        return src!=null && sameLiquid(src,liquid)?grams(src):-1;
+        // The client may rename the same mutable row when heating removes its salt.
+        return src!=null && CookRules.sameBaseName(start.sourceName,src.getBaseName()) && sameLiquid(src,liquid)?grams(src):-1;
     }
     void advance(HeadsUpDisplay hud,CookTargets t,CookJug m,CookOutput.Transport move,long now) {
         if (result!=null) return;
         if (now>=deadline) { result="No server confirmation";return; }
         CookTargets.Node owner=t.nodes.get(start.sourceOwner);
-        if (m==null || m.jug!=start.jug || m.dest!=start.dest || m.ingredient!=start.ingredient ||
+        if (m==null || m.jug!=start.jug || m.dest!=vessel || m.group!=start.group || m.ingredient!=start.ingredient ||
                 owner==null || owner.closed || !t.inside(start.jug,t.main.id) || capacity(t.nodes.get(dest))==0) {
             result="Inventory changed";return;
         }
@@ -200,7 +197,10 @@ final class CookExact {
         if (!problem.isEmpty()) { result=problem;return; }
         if (phase==Phase.SET) {
             if (left!=before || m.source!=start.source || !m.empty) { result="Inventory changed";return; }
-            if (adjusted || oldSetting!=m.setting && m.setting==steps[index]) fill(t,m,move,now);
+            if (adjusted || oldSetting!=m.dial.original && m.dial.original==steps[index]) {
+                m.dial.confirm(steps[index]);
+                fill(t,m,move,now);
+            }
             return;
         }
         if (!m.empty && !filled) { result="Unexpected jug contents";return; }

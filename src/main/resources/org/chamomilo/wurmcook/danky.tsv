@@ -200,6 +200,7 @@ Active		Maple Syrup	WU-0705	0	1
 Target		Fruit Juice		0	1
 Recipe	WU-0605	Pastry	Baking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Flour	WU-0504	0	1
 Mandatory		Salt	WU-0575	0	1
@@ -207,6 +208,7 @@ Mandatory		Water		100	1
 Mandatory		Butter		0	1
 Recipe	WU-0607	Corn Dough	Baking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Cornflour	WU-0505	0	1
 Mandatory		Any Milk		100	1
@@ -308,22 +310,26 @@ Mandatory		Cornflour	WU-0505	0	1
 Mandatory		Any Milk		33	1
 Recipe	WU-0630	Meat Sashimi	Cooking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Any Raw Diced Meat		0	1
 Mandatory		Pickled Ginger	WU-0651	0	1
 Recipe	WU-0631	Fish Sashimi	Cooking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Any Raw Chopped Fish Fillet		0	1
 Mandatory		Pickled Ginger	WU-0651	0	1
 Recipe	WU-0632	Tako Sushi	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Cooked Rice	WU-0773	0	1
 Mandatory		Raw Chopped Octopus Fillet		0	1
 Optional		Pickled Ginger	WU-0651	0	1
 Recipe	WU-0633	Tamago Sushi	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Cooked Rice	WU-0773	0	1
 Mandatory		Nori	WU-0540	0	1
@@ -331,6 +337,7 @@ Mandatory		Omelette	WU-0757	0	1
 Optional		Pickled Ginger	WU-0651	0	1
 Recipe	WU-0634	Tekka Maki	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Cooked Rice	WU-0773	0	1
 Mandatory		Nori	WU-0540	0	1
@@ -338,12 +345,14 @@ Mandatory		Raw Chopped Tuna Fillet		0	1
 Optional		Pickled Ginger	WU-0651	0	1
 Recipe	WU-0635	Surimi Sushi	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Cooked Rice	WU-0773	0	1
 Mandatory		Raw Crab Meat		0	1
 Optional		Pickled Ginger	WU-0651	0	1
 Recipe	WU-0636	Futomaki	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Cooked Rice	WU-0773	0	1
 Mandatory		Nori	WU-0540	0	1
@@ -353,6 +362,7 @@ Mandatory		Any Raw Chopped Veg		0	1
 Optional		Pickled Ginger	WU-0651	0	1
 Recipe	WU-0637	Fish Maki	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Cooked Rice	WU-0773	0	1
 Mandatory		Nori	WU-0540	0	1
@@ -360,6 +370,7 @@ Mandatory		Raw Chopped Fish Fillet		0	1
 Optional		Pickled Ginger	WU-0651	0	1
 Recipe	WU-0638	Veg Maki	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Cooked Rice	WU-0773	0	1
 Mandatory		Nori	WU-0540	0	1
@@ -367,12 +378,14 @@ Mandatory		Any Raw Chopped Veg		0	1
 Optional		Pickled Ginger	WU-0651	0	1
 Recipe	WU-0639	Fish Nigiri	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Cooked Rice	WU-0773	0	1
 Mandatory		Raw Chopped Fish Fillet		0	1
 Optional		Pickled Ginger	WU-0651	0	1
 Recipe	WU-0645	Ploughman'S Lunch	Cooking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Cheese		0	1
 Mandatory		Bread	WU-0764	0	1
@@ -385,6 +398,7 @@ Optional		Green Apple		0	1
 Optional		Any Cooked Meat		0	1
 Recipe	WU-0646	White Fish Salad	Cooking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Lettuce		0	1
 Mandatory		Chopped Tomato		0	1
@@ -396,6 +410,7 @@ Optional		Tomato Ketchup	WU-0623	0	1
 Optional		Mayonnaise	WU-0677	20	1
 Recipe	WU-0647	Salad	Cooking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Lettuce		0	1
 Zero or one	 1	Any Roasted Meat		0	1
@@ -429,6 +444,7 @@ Mandatory		Raw Egg		0	1
 Mandatory		Ground Nutmeg		0	1
 Recipe	WU-0651	Pickled Ginger	Cooking
 Container		Pottery Jar		0	1
+Hand		Hand		0	1
 Container		Pottery Jar		0	1
 Mandatory		Vinegar		200	1
 Mandatory		Ginger		0	1
@@ -436,6 +452,7 @@ Optional		Salt	WU-0575	0	1
 Recipe	WU-0652	Pickled Veg	Cooking
 Container		Pottery Bowl		0	1
 Container		Pottery Jar		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Container		Pottery Jar		0	1
 Mandatory		Vinegar		200	1
@@ -477,6 +494,7 @@ Mandatory		Any Raw Berry		0	1
 Mandatory		Whipped Cream		50	1
 Recipe	WU-0660	Egg Salad Crostini	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	1
 Mandatory		Boiled Egg	WU-0758	0	1
@@ -486,6 +504,7 @@ Optional		Tomato Ketchup	WU-0623	0	1
 Optional		Mayonnaise	WU-0677	20	1
 Recipe	WU-0661	Hot Dog	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	1
 Mandatory		Canine Sausage		0	1
@@ -495,6 +514,7 @@ Optional		Butter		0	1
 Optional		Mayonnaise	WU-0677	20	1
 Recipe	WU-0662	Ham Sandwich	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	2
 Mandatory		Roasted Pork Meat		0	1
@@ -504,6 +524,7 @@ Optional		Tomato Ketchup	WU-0623	0	1
 Optional		Mayonnaise	WU-0677	20	1
 Recipe	WU-0663	Open Sandwich	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	1
 One or more	 1	Any Mushroom		0	1
@@ -522,6 +543,7 @@ Zero or one	 B	Sausage		0	1
 Zero or one	 B	Bacon	WU-0518	0	1
 Recipe	WU-0664	Baco	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	2
 Mandatory		Cooked Bacon	WU-0720	0	1
@@ -533,6 +555,7 @@ Optional		Tomato Ketchup	WU-0623	0	1
 Optional		Mayonnaise	WU-0677	20	1
 Recipe	WU-0666	Rolf'S Favourite Sandwich	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	2
 Mandatory		Buffalo Cheese	WU-0568	0	1
@@ -540,6 +563,7 @@ Mandatory		Cucumber		0	1
 Mandatory		Butter		0	1
 Recipe	WU-0667	Bacon Butty	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	2
 Mandatory		Bacon	WU-0518	0	1
@@ -548,6 +572,7 @@ Optional		Butter		0	1
 Optional		Mayonnaise	WU-0677	20	1
 Recipe	WU-0668	Dagwood	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	3
 One or more	 1	Any Veg		0	1
@@ -578,12 +603,14 @@ Zero or one	 1	Any Cooked Fish Fillet		0	1
 Optional		Butter		0	1
 Recipe	WU-0669	Jam Sandwich	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	2
 Mandatory		Jam		0	1
 Optional		Butter		0	1
 Recipe	WU-0670	Cheese Sandwich	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	2
 Mandatory		Any Cheese		0	1
@@ -593,6 +620,7 @@ Optional		Tomato Ketchup	WU-0623	0	1
 Optional		Mayonnaise	WU-0677	20	1
 Recipe	WU-0671	Boiled Egg Sandwich	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	2
 Mandatory		Boiled Egg	WU-0758	0	1
@@ -602,6 +630,7 @@ Optional		Tomato Ketchup	WU-0623	0	1
 Optional		Mayonnaise	WU-0677	20	1
 Recipe	WU-0672	Fried Egg Sandwich	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	2
 Mandatory		Fried Egg	WU-0756	0	1
@@ -611,12 +640,14 @@ Optional		Tomato Ketchup	WU-0623	0	1
 Optional		Salt	WU-0575	0	1
 Recipe	WU-0673	Syrup Sandwich	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	2
 Mandatory		Maple Syrup	WU-0705	50	1
 Optional		Butter		0	1
 Recipe	WU-0674	Sandwich	Baking
 Container		Wooden Plate		0	1
+Hand		Hand		0	1
 Container		Wooden Plate		0	1
 Mandatory		Slice of Bread		0	2
 One or more	 1	Boiled Egg	WU-0758	0	1
@@ -673,6 +704,7 @@ Mandatory		Butter		0	1
 Mandatory		Any Milk		33	1
 Recipe	WU-0685	Chocolate Cheesecake	Cooking
 Container		Cake Tin		0	1
+Hand		Hand		0	1
 Container		Cake Tin		0	1
 Mandatory		Chocolate Biscuit	WU-0806	0	1
 Mandatory		Sugar		0	1
@@ -681,6 +713,7 @@ Mandatory		Cream		50	1
 Mandatory		Chocolate	WU-1041	0	1
 Recipe	WU-0686	Lemon Cheesecake	Cooking
 Container		Cake Tin		0	1
+Hand		Hand		0	1
 Container		Cake Tin		0	1
 Mandatory		Digestive Biscuit	WU-0808	0	1
 Mandatory		Sugar		0	1
@@ -690,6 +723,7 @@ Mandatory		Any Cheese		0	1
 Mandatory		Lemon		0	1
 Recipe	WU-0687	Fruit Cheesecake	Cooking
 Container		Cake Tin		0	1
+Hand		Hand		0	1
 Container		Cake Tin		0	1
 Mandatory		Digestive Biscuit	WU-0808	0	1
 Mandatory		Any Cheese		0	1
@@ -698,6 +732,7 @@ Mandatory		Any Raw Fruit		0	1
 Optional		Any Chopped Herb		0	1
 Recipe	WU-0688	Berry Cheesecake	Cooking
 Container		Cake Tin		0	1
+Hand		Hand		0	1
 Container		Cake Tin		0	1
 Mandatory		Digestive Biscuit	WU-0808	0	1
 Mandatory		Any Cheese		0	1
@@ -706,6 +741,7 @@ Mandatory		Any Raw Berry		0	1
 Optional		Any Chopped Herb		0	1
 Recipe	WU-0689	Plain Cheesecake	Cooking
 Container		Cake Tin		0	1
+Hand		Hand		0	1
 Container		Cake Tin		0	1
 Mandatory		Digestive Biscuit	WU-0808	0	1
 Mandatory		Any Cheese		0	1
@@ -713,6 +749,7 @@ Mandatory		Gelatine	WU-0727	50	1
 Optional		Any Chopped Herb		0	1
 Recipe	WU-0691	Raw Meatballs	Cooking
 Container		Baking Stone		0	1
+Hand		Hand		0	1
 Container		Baking Stone		0	1
 Mandatory		Any Minced Meat		0	1
 Mandatory		Milk		50	1
@@ -3873,11 +3910,13 @@ Container		Wine Barrel		0	1
 Mandatory		Wort With lots of Hops	WU-1113	0	1
 Recipe	WU-1205	Fruit Sorbet	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Fruit Juice		100	1
 Recipe	WU-1209	Double Chocolate Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
@@ -3885,12 +3924,14 @@ Mandatory		Cocoa	WU-0545	0	1
 Mandatory		Chocolate	WU-1041	0	1
 Recipe	WU-1210	Chocolate Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
 Mandatory		Cocoa	WU-0545	0	1
 Recipe	WU-1212	Mint Choc Chip Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
@@ -3898,6 +3939,7 @@ Mandatory		Chopped Mint		0	1
 Mandatory		Chocolate	WU-1041	0	1
 Recipe	WU-1213	Maple Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
@@ -3905,40 +3947,47 @@ Mandatory		Maple Syrup	WU-0705	20	1
 Optional		Any Raw Nut		0	1
 Recipe	WU-1214	Lingonberry Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
 Mandatory		Lingonberry Juice	WU-0560	20	1
 Recipe	WU-1215	Blueberry Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
 Mandatory		Blueberry Juice	WU-0562	20	1
 Recipe	WU-1216	Strawberry Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
 Mandatory		Strawberry Juice	WU-0559	20	1
 Recipe	WU-1217	Raspberry Ripple	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
 Mandatory		Raspberry Juice	WU-0563	20	1
 Recipe	WU-1218	Vanilla Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
 Recipe	WU-1221	Flake Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Ice Cream		0	1
 Mandatory		Chocolate	WU-1041	0	1
 Recipe	WU-1222	Saucy Double Chocolate Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
@@ -3947,6 +3996,7 @@ Mandatory		Chocolate	WU-1041	0	1
 Mandatory		Fudge Sauce	WU-1042	100	1
 Recipe	WU-1223	Saucy Chocolate Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
@@ -3954,6 +4004,7 @@ Mandatory		Cocoa	WU-0545	0	1
 Mandatory		Fudge Sauce	WU-1042	100	1
 Recipe	WU-1224	Saucy Mint Choc Chip Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
@@ -3962,6 +4013,7 @@ Mandatory		Chocolate	WU-1041	0	1
 Mandatory		Fudge Sauce	WU-1042	100	1
 Recipe	WU-1225	Saucy Lingonberry Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
@@ -3969,6 +4021,7 @@ Mandatory		Lingonberry Juice	WU-0560	100	1
 Mandatory		Fudge Sauce	WU-1042	100	1
 Recipe	WU-1226	Saucy Blueberry Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
@@ -3976,6 +4029,7 @@ Mandatory		Blueberry Juice	WU-0562	100	1
 Mandatory		Fudge Sauce	WU-1042	100	1
 Recipe	WU-1227	Saucy Strawberry Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
@@ -3983,6 +4037,7 @@ Mandatory		Strawberry Juice	WU-0559	100	1
 Mandatory		Fudge Sauce	WU-1042	100	1
 Recipe	WU-1228	Saucy Raspberry Ripple	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
@@ -3990,6 +4045,7 @@ Mandatory		Raspberry Juice	WU-0563	100	1
 Mandatory		Fudge Sauce	WU-1042	100	1
 Recipe	WU-1229	Saucy Vanilla Ice Cream	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		100	1
@@ -4655,6 +4711,7 @@ Mandatory		Any Cheese		0	1
 Mandatory		Any Chopped Herb		0	1
 Recipe	WU-1460	Robbycrusoe'S Poutine	Hot Food Cooking
 Container		Plate		0	1
+Hand		Hand		0	1
 Mandatory		Fries	WU-0926	0	1
 Mandatory		Any Cheese		0	1
 Mandatory		Gravy	WU-0826	50	1
@@ -4684,6 +4741,7 @@ Mandatory		Chopped Corn		0	1
 Mandatory		Sage		0	1
 Recipe	WU-1463	Cherries Jubilee	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Snowball		0	1
 Mandatory		Cream		50	1
@@ -4785,6 +4843,7 @@ Cooker		Still		0	1
 Mandatory		Undistilled Pineapple Brandy	SK-0011	0	1
 Recipe	SK-0013	Spiced Meat	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Any Raw Meat		0	1
 Mandatory		Any Ground Spice		0	1
@@ -4910,6 +4969,7 @@ One or more	 C	Chopped Tomato		0	1
 One or more	 D	Chopped Garlic		0	1
 Recipe	SK-0027	Fruity Meat	Cooking
 Container		Pottery Bowl		0	1
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Any Raw Meat		0	1
 Mandatory		Any Raw Fruit		0	1
@@ -4922,11 +4982,13 @@ Mandatory		Sugar		0	1
 Mandatory		Any Raw Nut		0	1
 Recipe	SK-0029	pigs in a blanket	Cooking
 Container		Plate		0	1
+Hand		Hand		0	1
 Container		Plate		0	1
 Mandatory		Bacon	WU-0518	0	1
 Mandatory		Sausage		0	1
 Recipe	SK-0030	tea and biscuits	Cooking
 Container		Plate		0	1
+Hand		Hand		0	1
 Container		Plate		0	1
 Mandatory		Tea	WU-1118	0	1
 One of	 1	Biscuit		0	2
@@ -5289,12 +5351,14 @@ Container		Baking Stone		0	1
 Mandatory		Cornflour	WU-0505	0	1
 Mandatory		Salt	WU-0575	0	1
 Recipe	SK-0080	salsa	Cooking
+Hand		Hand		0	1
 Container		Pottery Bowl		0	1
 Mandatory		Chopped Tomato		0	1
 Mandatory		Chopped Onion		0	1
 Mandatory		Chopped Parsley		0	1
 Mandatory		Ground Paprika		0	1
 Recipe	SK-0081	taco	Cooking
+Hand		Hand		0	1
 Container		Plate		0	1
 Mandatory		Cornflour bread		0	1
 Mandatory		Any Cheese		0	1
@@ -5306,6 +5370,7 @@ Optional		Chopped Onion		0	1
 Optional		Sour Cream		0	1
 Optional		Salsa	SK-0080	0	1
 Recipe	SK-0082	burrito	Cooking
+Hand		Hand		0	1
 Container		Plate		0	1
 Mandatory		Cornflour bread		0	1
 Mandatory		Any Cheese		0	1
@@ -5319,6 +5384,7 @@ Optional		Chopped Onion		0	1
 Optional		Sour Cream		0	1
 Optional		Salsa	SK-0080	0	1
 Recipe	SK-0083	loaded baked potato	Cooking
+Hand		Hand		0	1
 Container		Plate		0	1
 Mandatory		Baked Potato		0	1
 Mandatory		Sour Cream		30	1
@@ -5364,6 +5430,7 @@ One of	 1	Any Scone		0	1
 Optional		Any Fruit		0	1
 Optional		Any Chopped Herb		0	1
 Recipe	SK-0086	Naeah's dragon scones	Baking
+Hand		Hand		0	1
 Container		Plate		0	1
 Mandatory		Minced Dragon Meat		0	1
 Mandatory		Honey		25	1

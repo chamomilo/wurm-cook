@@ -95,7 +95,6 @@ public final class WurmCookWindow extends FlexComponent {
         painter.begin(queue);
         drawPanel(painter);
         nameSearch.setAvailable(searchVisible);ingredientSearch.setAvailable(searchVisible);
-        for(Map.Entry<String,ChamomiloUiV1TextField> entry:tableSearch.entrySet())entry.getValue().setAvailable(visibleTableSearch.contains(entry.getKey()));
         if (searchVisible) { nameSearch.render(queue,1f); ingredientSearch.render(queue,1f); }
         if (volume.visible) volume.field.render(queue,1f);
         for(String key:visibleTableSearch)tableSearch.get(key).render(queue,1f);
@@ -104,6 +103,7 @@ public final class WurmCookWindow extends FlexComponent {
         volume.visible=false;
         int w=Math.min(width,Math.round(height*1280f/716)),h=Math.min(height,Math.round(width*716f/1280));
         panel.draw(paint,remastered,x+(width-w)/2,y+(height-h)/2,w,h);
+        for(Map.Entry<String,ChamomiloUiV1TextField> entry:tableSearch.entrySet())entry.getValue().setAvailable(visibleTableSearch.contains(entry.getKey()));
         if (!volume.visible) volume.field.setAvailable(false);
     }
     @Override public void gameTick() {
@@ -118,11 +118,11 @@ public final class WurmCookWindow extends FlexComponent {
                 ((WurmCookWindow)book.getComponent()).panel.stopCurrent();
     }
 
-    public static void jugMessage(HeadsUpDisplay owner,String channel,String message) {
-        if (!":Event".equalsIgnoreCase(channel) || message==null || !message.startsWith("You carefully adjust the ")) return;
+    public static void eventMessage(HeadsUpDisplay owner,String channel,String message) {
+        if (!":Event".equalsIgnoreCase(channel) || message==null) return;
         RecipeListWindow book=owner.getRecipeListWindow();
         if (book!=null && book.getComponent() instanceof WurmCookWindow)
-            ((WurmCookWindow)book.getComponent()).panel.jugMessage(message);
+            ((WurmCookWindow)book.getComponent()).panel.eventMessage(message);
     }
 
     public static void pending(HeadsUpDisplay owner) {
@@ -135,6 +135,7 @@ public final class WurmCookWindow extends FlexComponent {
     @Override public void pick(PickData data,int px,int py) { panel.pick(data,px,py); }
     @Override public void leftPressed(int px,int py,int count) { panel.down(px,py);if(count>=2)panel.doubleClick(px,py); }
     @Override public void leftReleased(int px,int py) { panel.up(px,py); }
+    @Override public void rightPressed(int px,int py,int count) { panel.contextMenu(px,py); }
     @Override public void mouseMoved(int px,int py) { panel.move(px,py); }
     @Override public void mouseDraggedOver(int px,int py) { panel.move(px,py); }
     @Override public void mouseDragged(int px,int py) { panel.drag(px,py); }
@@ -156,12 +157,21 @@ public final class WurmCookWindow extends FlexComponent {
         return this;
     }
     void hideSearch() { searchVisible=false;visibleTableSearch.clear();volume.visible=false; }
+    String filterText(String key) {
+        ChamomiloUiV1TextField field=tableSearch.get(key);
+        return field==null?"":field.value().trim().toLowerCase(Locale.ROOT);
+    }
+    void clearFilter(String key) {
+        ChamomiloUiV1TextField field=tableSearch.get(key);
+        if (field!=null) field.setText("");
+    }
     void tableSearch(String key,int x,int y,int w,Consumer<String> changed) {
         ChamomiloUiV1TextField field=tableSearch.get(key);
         if(field==null) {
             field=new ChamomiloUiV1TextField("cook.table."+key,w,100,changed,changed);
-            field.parent=this;field.setPlaceholder("Filter");tableSearch.put(key,field);
+            field.parent=this;tableSearch.put(key,field);
         }
+        field.setPlaceholder(panel.tr("Filter"));
         if(field.width!=w||field.height!=24)field.resize(w,24);
         if(!visibleTableSearch.contains(key)) {field.setLocation(x,y,w,24);field.layout();}
         visibleTableSearch.add(key);

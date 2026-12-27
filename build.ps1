@@ -3,7 +3,7 @@ param(
     [string]$Client = 'C:/projects/Wurm-HUD-remastered/dependencies/local/client',
     [string]$RuntimeLib = 'C:/projects/Wurm-HUD-remastered/dependencies/local/runtime/lib',
     [string]$JavaFx = 'C:/projects/Wurm-HUD-remastered/dependencies/local/javafx/jfxrt.jar',
-    [string]$Remastered = 'C:/projects/Wurm-HUD-remastered/dist/wurm-hud-remastered-0.10.12.zip',
+    [string]$Remastered = 'C:/projects/Wurm-HUD-remastered/dist/wurm-hud-remastered.zip',
     [string]$UiKitRoot = 'C:/projects/tools/high-res-ui'
 )
 $ErrorActionPreference = 'Stop'
@@ -26,7 +26,7 @@ try {
     $classes = "$work/classes"
     $stage = "$work/stage"
     $jar = "$stage/mods/wurm-cook/wurm-cook.jar"
-    $zip = "$work/wurm-cook.zip"
+    $zip = "$work/WURM KITCHEN.zip"
     [void](New-Item -ItemType Directory -Force -Path "$stage/mods/wurm-cook","$work/tests","$work/home","dist","output")
     if ($provider.EndsWith('.zip')) {
         $reference = [IO.Compression.ZipFile]::OpenRead($provider)
@@ -44,6 +44,8 @@ try {
     Invoke-CookTool javac (@('-encoding','UTF-8','-cp',"$cp;$provider;$uiJar",'-d',$classes) + $sources)
     [void](New-Item -ItemType Directory -Force -Path "$classes/org/chamomilo/wurmcook")
     Copy-Item -LiteralPath 'src/main/resources/org/chamomilo/wurmcook/ingredients.properties' -Destination "$classes/org/chamomilo/wurmcook/ingredients.properties"
+    Copy-Item -LiteralPath 'src/main/resources/org/chamomilo/wurmcook/products.tsv' -Destination "$classes/org/chamomilo/wurmcook/products.tsv"
+    Copy-Item -LiteralPath 'src/main/resources/org/chamomilo/wurmcook/food-sizes.tsv' -Destination "$classes/org/chamomilo/wurmcook/food-sizes.tsv"
     $danky = "$classes/org/chamomilo/wurmcook/danky.tsv"
     if (Test-Path -LiteralPath "$PSScriptRoot/docs/data/dank-recipe-book.md") {
         & "$PSScriptRoot/tools/Export-Danky.ps1" "$PSScriptRoot/docs/data/dank-recipe-book.md" $danky
@@ -119,13 +121,14 @@ try {
                 Invoke-CookTool javac @('-encoding','UTF-8','-cp',$layoutCp,'-d',"$work/tests",
                     "$PSScriptRoot/src/test/java/WindowProbe.java","$PSScriptRoot/src/test/java/CookLayoutProbe.java",
                     "$PSScriptRoot/src/test/java/CookFeatureProbe.java","$PSScriptRoot/src/test/java/CookSnapshotPaint.java",
-                    "$PSScriptRoot/src/test/java/CookIconProbe.java",
+                    "$PSScriptRoot/src/test/java/CookIconProbe.java","$PSScriptRoot/src/test/java/CookFoodNamesProbe.java",
                     "$PSScriptRoot/src/test/java/CookInteractionProbe.java","$PSScriptRoot/src/test/java/CookScanProbe.java")
                 Invoke-CookTool java @('-Xverify:all','-Djava.awt.headless=true',"-Duser.home=$work/home",
                     "-Dcook.preview.dir=$PSScriptRoot/output",'-cp',$layoutCp,'WindowProbe')
             }
         } finally { Pop-Location }
     }
-    Copy-Item -LiteralPath $zip -Destination 'dist/wurm-cook.zip' -Force
-    Get-FileHash -LiteralPath 'dist/wurm-cook.zip'
+    $distribution = Join-Path 'dist' (Split-Path -Leaf $zip)
+    Copy-Item -LiteralPath $zip -Destination $distribution -Force
+    Get-FileHash -LiteralPath $distribution
 } finally { Pop-Location }

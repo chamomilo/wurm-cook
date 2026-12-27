@@ -32,6 +32,12 @@ public final class LoaderProbe {
         if (pool.get(gui+"HeadsUpDisplay").getDeclaredMethod("addInventoryWindow")
                 .getAttribute("WurmCookScanV1")==null) throw new AssertionError("Inventory scan hook missing");
         String inventory="com.wurmonline.client.game.inventory.InventoryMetaWindow";
+        String item="com.wurmonline.client.game.inventory.InventoryMetaItem";
+        if (pool.get(item).getDeclaredMethod("updateDisplayName").getAttribute("WurmCookFoodNamesV1")==null)
+            throw new AssertionError("Food display hook missing");
+        if (highRes) Files.write(Paths.get("inventoryItem.class"),pool.get(item).toBytecode());
+        loader.loadClass(item).getDeclaredMethods();
+        loader.loadClass(gui+"CookFoodNames").getDeclaredMethods();
         if (highRes) Files.write(Paths.get("inventory.class"),pool.get(inventory).toBytecode());
         loader.loadClass(inventory).getDeclaredMethods();
         String connection="com.wurmonline.client.comm.SimpleServerConnectionClass";

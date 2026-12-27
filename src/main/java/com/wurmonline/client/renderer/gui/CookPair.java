@@ -3,10 +3,13 @@ package com.wurmonline.client.renderer.gui;
 import com.wurmonline.client.game.inventory.InventoryMetaItem;
 import java.util.*;
 import java.util.function.BiConsumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** One click, one active-on-target action. The book can change while the server replies. */
 final class CookPair {
     final Recipe recipe;
+    final String name;
     private final long destination;
     private final CookDistribution distribution;
     private final BiConsumer<Long,Long> cook;
@@ -26,14 +29,18 @@ final class CookPair {
     private float oldWeight;
     private int oldCount;
     private byte material,rarity;
-    private final boolean paired;
+    private final boolean paired,toolOnLiquid,hand;
     private final boolean[] manual=new boolean[2];
     private final boolean[] autoPick=new boolean[2];
+    private final String[] products=new String[2];
     private CookCut fillet;
-    private CookIngredientFilter chopped;
+    private final CookProducts.Expected product;
+    private CookIngredientFilter prepared;
     private CookFish withdrawnFish;
     private long deadline;
     private boolean sent,consumed;
+    private long resultOwner;
+    long lastResult;
     private final boolean[] staged=new boolean[2];
     Delivery blocked;
     String error="";
@@ -49,12 +56,19 @@ final class CookPair {
 
     CookPair(CookTargets t,CookRecipes recipes,CookContents live,long active,CookDistribution distribution,BiConsumer<Long,Long> cook) {
         this.recipe=recipes.current();
+        product=new CookProducts.Expected(recipe);
+        name=recipes.currentName();
+        prepared=recipes.preparedResult();
+        if (recipes.resultCut() instanceof CookMeat && ((CookMeat)recipes.resultCut()).processed())
+            fillet=recipes.resultCut();
         this.destination=live.vessel;
         this.distribution=distribution;
         this.cook=cook;
         paired=recipes.paired() || live.receiver && live.byId.containsKey(active);
+        hand=CookRecipes.usesHand(recipe);
+        toolOnLiquid=live.receiver && recipes.toolOnLiquid();
         ids=new long[]{active,live.receiver?live.targetItem:live.vessel};
-        parents=new long[]{active==0?0L:t.parents.get(active),t.parents.get(ids[1])};
+        parents=new long[]{active==0 || hand?0L:t.parents.get(active),t.parents.get(ids[1])};
         lines=new CookRecipes.Line[2];
         if (live.receiver) {
             lines[1]=live.byId.get(ids[1]).line;
@@ -69,13 +83,15 @@ final class CookPair {
             }
         }
         if (paired) lines[0]=live.byId.get(active).line;
-        else if (active>0) for (CookRecipes.Line line:recipes.currentLines)
+        else if (active>0 && !hand) for (CookRecipes.Line line:recipes.currentLines)
             if ((line.zone==CookRecipes.Zone.TOOL || "Active".equals(line.role)) &&
                     line.matches(t.items.get(active))) {lines[0]=line;break;}
         if (live.receiver) for (int i=paired?0:1;i<2;i++) {
             String slot=CookJug.slot(recipe,recipes.currentLines.indexOf(lines[i]),lines[i]);
             manual[i]=!t.bulk(ids[i]) && t.choices.manual(slot,ids[i]);
             autoPick[i]=t.choices.hasAutoPick(slot);
+            products[i]=t.choices.selectedProduct(slot);
+            if (toolOnLiquid) products[i]=CookChoices.productKey(t.items.get(ids[i]));
         }
     }
 
@@ -93,6 +109,36 @@ final class CookPair {
     // STOP applies to the recipe action only. An inventory move already on
     // the wire has no undo. Wait for its receipt without advancing this job.
     boolean needsStop() { return sent && !consumed; }
+
+    private static final Pattern EVENT_END=Pattern.compile("[.!]?(?:\\s+\\(x\\d+\\+?\\))?$");
+    private static final Pattern SHORTAGE=Pattern.compile(
+            "(?:insufficient materials to make |not enough of .+ to make |the .+ contains too little material to create (?:an? )?)"+
+            "(.+?)(?:\\.\\s+try to combine it with a similar object to get a larger amount)?");
+
+    // Event has no action ID. Match named refusals to the submitted recipe,
+    // even if the player has already opened a different page in the book.
+    String rejection(CookTargets t,String message) {
+        if (!needsStop() || failed() || !deliveries.isEmpty() || !candidates.isEmpty() || routed>0) return null;
+        String text=EVENT_END.matcher(message.trim().toLowerCase(Locale.ROOT)).replaceFirst("");
+        Matcher shortage=SHORTAGE.matcher(text);
+        if (text.equals("insufficient materials") || shortage.matches() && namesRecipe(shortage.group(1)))
+            return "Insufficient materials";
+        if (text.equals("your inventory is full")) return "Inventory full";
+        if (text.equals("this is impossible, perhaps you are not skilled enough") ||
+                text.equals("you need to be on solid ground to do that") ||
+                text.equals("you cannot create that item right now. please contact administrators")) return "Cooking rejected";
+        if (!text.endsWith("hold liquids") && !text.endsWith("to use it")) return null;
+        InventoryMetaItem target=t.items.get(ids[1]),tool=t.items.get(ids[0]);
+        if (target!=null && text.equalsIgnoreCase("The "+target.getBaseName()+" needs to be in a container that can hold liquids"))
+            return "Liquid needs a vessel";
+        if (tool!=null && text.equalsIgnoreCase("You need to be carrying the "+tool.getBaseName()+" to use it"))
+            return "Tool unavailable";
+        return null;
+    }
+    private boolean namesRecipe(String result) {
+        return result.equalsIgnoreCase(recipe.getName()) || result.equalsIgnoreCase(name)
+                || CookDairy.title(result).equalsIgnoreCase(CookRecipes.title(recipe));
+    }
     void cancel(CookBulk bulk) {
         if (withdrawing>=0 && fromBulk) bulk.skipPending(ids[withdrawing],()->withdrawing=-1);
     }
@@ -101,14 +147,20 @@ final class CookPair {
         return checkDeliveries(t,now) && deliveries.isEmpty();
     }
 
+    private boolean matchesInput(int i,InventoryMetaItem item) {
+        return item!=null && !item.isUnfinished() && lines[i]!=null && lines[i].matches(item) &&
+                (products[i]==null || products[i].equals(CookChoices.productKey(item)));
+    }
+
     // A queued AUTO-PICK keeps its source even if the player changes cards.
     // If the reserved unit disappeared, only that source may supply another.
     void refreshSources(CookTargets t) {
         for (int i=0;i<2;i++) if (autoPick[i]) {
             InventoryMetaItem item=t.items.get(ids[i]);
-            if (item!=null && !item.isUnfinished() && lines[i].matches(item)
+            if (matchesInput(i,item)
                     && Objects.equals(t.parents.get(ids[i]),parents[i])) continue;
             for (CookChoices.Option option:t.choices.list(t,lines[i])) {
+                if (products[i]!=null && !products[i].equals(option.product)) continue;
                 if (option.id==ids[1-i] || option.id==destination || t.inside(destination,option.id) ||
                         !Objects.equals(t.parents.get(option.id),parents[i])) continue;
                 if (CookPreparations.local(recipe) &&
@@ -127,7 +179,7 @@ final class CookPair {
             InventoryMetaItem item=t.items.get(id);
             if (id==ids[withdrawing] && item!=null && oldCount>0 && CookBulk.count(item)==oldCount-1) return false;
             if (!before.contains(id) && item!=null && Objects.equals(t.parents.get(id),t.main.id)
-                    && lines[withdrawing].matches(item)) return true;
+                    && matchesInput(withdrawing,item)) return true;
         }
         return id==ids[1] || paired && id==ids[0];
     }
@@ -145,9 +197,9 @@ final class CookPair {
         final CookTargets.Node node;
         final String issue;
 
-        Space(CookTargets t,Recipe recipe,long owner,CookDistribution distribution,boolean paired,long active,long target) {
+        Space(CookTargets t,Recipe recipe,long owner,CookDistribution distribution,boolean paired,boolean toolOnLiquid,long active,long target) {
             int moves=(paired && active>0 && !t.occupiesMainSlot(active)?1:0)+
-                    (target>0 && !t.occupiesMainSlot(target)?1:0);
+                    (target>0 && !toolOnLiquid && !t.occupiesMainSlot(target)?1:0);
             InventoryMetaItem ingredient=t.items.get(target);
             boolean local=CookPreparations.local(recipe);
             // A bulk row represents many units. Recheck the actual piece on arrival.
@@ -163,9 +215,11 @@ final class CookPair {
             node=t.nodes.get(owner);
             streamFish=CookPreparations.fish(recipe) && distribution==null && node!=null && node.bin==CookRules.Bin.FSB;
             int resultSlots=streamFish?1:results;
+            // A tool acts on the liquid in place. Reserve just the one slot
+            // for the intermediate result, even with an external destination.
             needed=moves+1+(local?resultSlots:0);
             int leaving=(paired && Objects.equals(t.parents.get(active),owner)?1:0)+
-                    (Objects.equals(t.parents.get(target),owner)?1:0);
+                    (!toolOnLiquid && Objects.equals(t.parents.get(target),owner)?1:0);
             outputFree=distribution==null && node!=null && !node.playerInventory && node.bin==CookRules.Bin.OTHER?
                     Math.max(0,100-t.inventory(owner).size()+leaving):Integer.MAX_VALUE;
             String portionIssue=local && ingredient!=null?CookPreparations.portionIssue(recipe,t,ingredient):"";
@@ -202,7 +256,7 @@ final class CookPair {
         for (InventoryMetaItem item:t.inventory(t.main.id)) {
             long id=item.getId();
             if (id<=0 || id==ids[1-withdrawing] || before.contains(id) && id!=ids[withdrawing] ||
-                    item.isUnfinished() || !lines[withdrawing].matches(item) ||
+                    !matchesInput(withdrawing,item) ||
                     withdrawnFish!=null && !withdrawnFish.matches(item) ||
                     item.getMaterialId()!=material || item.getRarity()!=rarity) continue;
             if (fresh!=0) return false;
@@ -227,6 +281,7 @@ final class CookPair {
     }
 
     boolean advance(CookTargets t,CookOutput.Transport wire,long now) {
+        if (!sent && hand && (ids[0]<=0 || ids[0]!=t.handId)) return fail("Hand unavailable");
         if (vesselInputs!=null) return advanceVessel(t,now);
         if (!deliveries.isEmpty()) {
             if (!checkDeliveries(t,now)) return false;
@@ -241,19 +296,22 @@ final class CookPair {
         }
         if (failed()) return false;
         for (int i=0;i<2;i++) {
-            if (i==0 && !paired && ids[0]==0) continue;
+            if (i==0 && !paired && (hand || ids[0]==0)) continue;
             InventoryMetaItem item=t.items.get(ids[i]);
-            if (item==null || item.isUnfinished() || lines[i]==null || !lines[i].matches(item) ||
+            if (!matchesInput(i,item) ||
                     i==0 && !paired && !t.carried(ids[0]) ||
                     !Objects.equals(t.parents.get(ids[i]),parents[i]) || !t.nodes.containsKey(parents[i]))
                 return fail("Ingredient unavailable");
         }
-        Space space=new Space(t,recipe,destination,distribution,paired,ids[0],ids[1]);
+        if (toolOnLiquid && !CookStation.liquidInContainer(t,ids[1])) return fail("Ingredient unavailable");
+        if (toolOnLiquid && CookJug.grams(t.items.get(ids[1]))<lines[1].minimumGrams)
+            return fail("Insufficient materials");
+        Space space=new Space(t,recipe,destination,distribution,paired,toolOnLiquid,ids[0],ids[1]);
         String issue=space.issue;
         if (!issue.isEmpty()) return fail(issue.equals("Free inventory slots")?"Not enough slots":issue);
         snapshot(t);
         for (int i=paired?0:1;i<2;i++) {
-            if (!outsideMain(t,ids[i])) continue;
+            if (!outsideMain(t,ids[i]) || toolOnLiquid) continue;
             withdrawing=i;
             fromBulk=t.bulk(ids[i]);
             InventoryMetaItem stock=t.items.get(ids[i]);
@@ -269,12 +327,15 @@ final class CookPair {
         if (CookPreparations.local(recipe) && !CookPreparations.ready(recipe,t,lines[1],ids[1],ids[0]))
             return fail("Ingredient unavailable");
         InventoryMetaItem target=t.items.get(ids[1]);
-        fillet=CookCut.result(recipe,target);
-        chopped=CookIngredientFilter.chopped(recipe.getName(),target.getBaseName());
+        if (fillet==null) fillet=CookCut.result(recipe,target);
+        product.include(target);
+        if (paired) product.include(t.items.get(ids[0]));
+        if (prepared!=null && prepared.food==null) prepared=prepared.narrow(target.getBaseName());
         if(recipe==CookBread.SLICE)material=target.getMaterialId();
         expected=space.results;
         streamFish=space.streamFish;
         oldWeight=target.getWeight();
+        resultOwner=toolOnLiquid && CookRules.liquid(recipe.getIcon(),recipe.getName())?parents[1]:t.main.id;
         deadline=now+30000;
         sent=true;
         request(()->cook.accept(ids[0],ids[1]));
@@ -299,9 +360,10 @@ final class CookPair {
         if (!sent) {
             if (changed || t.inventory(destination).size()!=vesselInputs.size() ||
                     !Objects.equals(t.parents.get(destination),parents[1])) return fail("Ingredient unavailable");
-            if (ids[0]>0 && (lines[0]==null || !t.items.containsKey(ids[0]) ||
+            if (!hand && ids[0]>0 && (lines[0]==null || !t.items.containsKey(ids[0]) ||
                     !lines[0].matches(t.items.get(ids[0])) || !t.carried(ids[0]))) return fail("Ingredient unavailable");
             snapshot(t);
+            for (long id:vesselInputs.keySet()) product.include(t.items.get(id));
             deadline=now+30000;
             sent=true;
             request(()->cook.accept(ids[0],destination));
@@ -327,7 +389,8 @@ final class CookPair {
 
     private boolean matches(InventoryMetaItem item) {
         if(recipe==CookBread.SLICE && material!=0 && item.getMaterialId()!=material)return false;
-        if (chopped!=null) return !item.isUnfinished() && chopped.matches(item.getBaseName());
+        if (fillet==null && !product.accepts(item)) return false;
+        if (prepared!=null) return !item.isUnfinished() && prepared.matches(item.getBaseName());
         return matches(recipe,fillet,item);
     }
 
@@ -336,17 +399,12 @@ final class CookPair {
         if (fillet!=null) return fillet.matches(item);
         if (recipe==CookBread.SLICE) return CookBread.rawSlice(item);
         if (CookSausage.recipe(recipe)) return CookSausage.result(recipe,item);
-        CookIngredientFilter group=CookIngredientFilter.chopped(recipe.getName(),null);
+        CookIngredientFilter group=CookIngredientFilter.prepared(recipe.getName());
         if (group!=null) return group.matches(item.getBaseName());
-        if (item.getType()!=recipe.getIcon()) return false;
-        String name=recipe.getName();
-        if (CookIngredientFilter.sameProduct(name,item) || CookIngredientFilter.sameProduct("raw "+name,item)) return true;
-        String base=CookIngredientFilter.product(item.getBaseName());
-        if (name.equalsIgnoreCase("dough"))
-            return base.matches("(?i)((barley|wheat|rye|oat|corn) dough|dough, (barley|wheat|rye|oat|corn))");
-        if (name.equalsIgnoreCase("raw rat on a stick")) return base.equalsIgnoreCase("raw rat-on-a-stick");
-        if (name.equalsIgnoreCase("raw sheep spit")) return base.equalsIgnoreCase("raw lamb spit");
-        return name.equalsIgnoreCase("fruit-ade") && base.toLowerCase(Locale.ROOT).endsWith("ade");
+        if (item.getType()!=recipe.getIcon() && recipe.getIcon()!=0) return false;
+        if (!recipe.getCookers().isEmpty() && CookRules.withoutHeat(item.getBaseName()).regionMatches(true,0,"raw ",0,4)
+                && !recipe.getName().regionMatches(true,0,"raw ",0,4)) return false;
+        return CookProducts.result(recipe.getName(),item);
     }
 
     // The creation and consumption messages may arrive in either order. The
@@ -366,7 +424,7 @@ final class CookPair {
             }
             deadline=now+CookOutput.TIMEOUT;
         }
-        for (InventoryMetaItem item:t.inventory(t.main.id)) {
+        for (InventoryMetaItem item:t.inventory(resultOwner)) {
             long id=item.getId();
             // A new row's material can arrive in a later update. Only mark an
             // ID as seen once its complete attributes match the expected output.
@@ -376,7 +434,7 @@ final class CookPair {
             }
         }
         candidates.entrySet().removeIf(e->!cuttingFish && now-e.getValue()>CookOutput.TIMEOUT || !t.items.containsKey(e.getKey())
-                || !Objects.equals(t.parents.get(e.getKey()),t.main.id) || !matches(t.items.get(e.getKey())));
+                || !Objects.equals(t.parents.get(e.getKey()),resultOwner) || !matches(t.items.get(e.getKey())));
         if (streamFish) return streamFillets(t,wire,now);
         if (!consumed || candidates.size()<expected) {
             if (now>=deadline) return fail(consumed?"Result not found":"Cooking unconfirmed");
@@ -395,6 +453,7 @@ final class CookPair {
         if (candidates.size()<=ready) {
             for (long id:candidates.keySet()) {
                 if (!deliver(t,wire,now,id)) return false;
+                lastResult=id;
                 routed++;
             }
             candidates.clear();
@@ -410,7 +469,9 @@ final class CookPair {
     private boolean deliverNext(CookTargets t,CookOutput.Transport wire,long now) {
         while (!remainingResults.isEmpty()) {
             long id=remainingResults.removeFirst();
-            if (distribution==null && Objects.equals(t.parents.get(id),destination)) continue;
+            lastResult=id;
+            if (distribution==null && (Objects.equals(t.parents.get(id),destination) ||
+                    resultOwner!=t.main.id && destination==t.main.id)) continue;
             deliver(t,wire,now,id);
             return false;
         }
@@ -422,7 +483,7 @@ final class CookPair {
         Delivery(CookTargets t,long id,long to,long now) {
             this.id=id;
             this.to=to;
-            source=t.main.id;
+            source=t.parents.get(id);
             revision=t.revision;
             deadline=now+CookOutput.TIMEOUT;
         }
@@ -430,7 +491,7 @@ final class CookPair {
             // An FSB absorbs the physical ID before its stock row updates.
             Long parent=t.parents.get(id);
             return Objects.equals(parent,to) || t.revision>revision && t.mainAvailable &&
-                    t.main.id==source && !Objects.equals(parent,source);
+                    t.nodes.containsKey(source) && !Objects.equals(parent,source);
         }
     }
 
@@ -442,7 +503,7 @@ final class CookPair {
     private boolean deliver(CookTargets t,CookOutput.Transport wire,long now,long result) {
         InventoryMetaItem item=t.items.get(result);
         if (item==null || !matches(item)) return fail("Result not found");
-        if (!Objects.equals(t.parents.get(result),t.main.id)) return fail("Result not found");
+        if (!Objects.equals(t.parents.get(result),resultOwner)) return fail("Result not found");
         long to=destination;
         if (distribution!=null) {
             List<Long> free=distribution.available(t,null,fillet);
@@ -474,7 +535,7 @@ final class CookPair {
             } else if (!t.nodes.containsKey(delivery.to)) {
                 return fail("Out of reach");
             } else if (now>=delivery.deadline) {
-                if (!t.mainAvailable || t.main.id!=delivery.source) return fail("Delivery unconfirmed");
+                if (!t.mainAvailable || !t.nodes.containsKey(delivery.source)) return fail("Delivery unconfirmed");
                 return full(delivery);
             }
         }

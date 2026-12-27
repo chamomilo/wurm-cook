@@ -23,10 +23,23 @@ public final class CookScanProbe {
         if (!ok) throw new AssertionError(message+" open="+opens+" visible="+shown+" closed="+closed+" nested="+nested);
     }
     public static final ByteBuffer wire=ByteBuffer.allocate(64);
+    private static long expectedTake;
+    static void checkTake(HeadsUpDisplay hud,long target) {
+        expectedTake=target;
+        hud.sendPopupAction(PlayerAction.TAKE);
+        check(expectedTake==0,"Take must send one action");
+    }
     public static void sent() {
         wire.flip();
         check(wire.remaining()==21 && wire.get()==97 && wire.getShort()==1,"Single-target action");
         long source=wire.getLong(),id=wire.getLong();
+        if (expectedTake!=0) {
+            check(source==WurmComponent.hud.getSourceItemId() && id==expectedTake &&
+                    wire.getShort()==PlayerAction.TAKE.getId(),"Take must target only the clicked dish");
+            expectedTake=0;
+            wire.clear();
+            return;
+        }
         check(source==WurmComponent.hud.getSourceItemId() && source==-1 && wire.getShort()==PlayerAction.OPEN.getId(),
                 "Only native, tool-free OPEN, got source "+source);
         wire.clear();
@@ -87,6 +100,9 @@ public final class CookScanProbe {
         inv.addFakeItem(101);
         row(inv,102,-1,true,50);
         inv.addFakeItem(102);
+        inv.addItem(103,-1,(short)40,"corpse of venerable pig","","",(byte)0,100,0,54,0,(short)-1,1,1,1,
+                ItemTypeUtilites.calcProfile(false,false,true,false,false,false,false,false),(byte)0,(byte)0,(byte)0);
+        inv.addFakeItem(103);
         server.sendOpenInventory(-1,102);
         nested.clear();
         RecipeListWindow book=new RecipeListWindow(null);
@@ -140,8 +156,8 @@ public final class CookScanProbe {
         row(chest,132,130,true,80);
         chest.addFakeItem(132);chest.removeFakeItem(132);
         for(int i=3;i<=7;i++)p.tick(true,true,start+i*200);
-        check(nested.size()==2 && nested.contains("130/131") && nested.contains("-1/101"),
-                "Nested placeholders expand once in the actual player and world windows");
+        check(nested.size()==3 && nested.contains("130/131") && nested.contains("-1/101") && nested.contains("-1/103"),
+                "The carried corpse, bag and nested world placeholders expand once in their actual windows");
         row(chest,133,131,false,99);
         row(fsb,112,110,false,85);
         p.tick(true,true,start+1500);
@@ -252,6 +268,50 @@ public final class CookScanProbe {
         check(opens.size()==1 && nested.size()==1,"Already populated root is never expanded twice");
         System.out.println("PASS: native OPEN bytes, late discovery, deferred FSB root and live ingredient selector.");
         testChopScan(hud,book,ui,manager,server,recipes);
+        testReopenDish(hud,book,ui,manager);
+    }
+
+    private static void ovenDishes(InventoryMetaWindowManager manager) {
+        manager.addWindow(700,"Oven");
+        short bits=ItemTypeUtilites.calcProfile(false,false,true,false,false,false,false,false);
+        for (long id:new long[]{701,702})
+            manager.getWindow(700).addItem(id,700,(short)511,"pie dish","","",(byte)0,75,0,1,0,
+                    (short)-1,1,1,1,bits,(byte)0,(byte)0,(byte)0);
+    }
+
+    private static void testReopenDish(HeadsUpDisplay hud,RecipeListWindow book,CookFeatureProbe.Trace ui,
+                                       InventoryMetaWindowManager manager) {
+        CookPanel p=ui.body.panel;
+        p.tick(false,true,clock+1000);
+        x=200;
+        opens.clear();closed.clear();
+        place(700,202,-1,289,"model.fireplace.oven.","Oven");
+        WurmCookWindow.onOpen(book);
+        p.tick(true,true,clock+1000);
+        check(opens.equals(Collections.singletonList(700L)),"Load the oven while searching for ingredients");
+        ovenDishes(manager);
+        manager.getWindow(-1).addItem(703,-1,(short)501,"pumpkin","","",(byte)0,
+                75,0,1,0,(short)-1,1,1,1,(short)0,(byte)0,(byte)0,(byte)0);
+        p.tick(true,true,clock+1100);ui.draw();
+        ui.clickHit("receiver.button");ui.clickHit("expand700");ui.clickHit("dest702");
+        ui.clickHit("select.1.button");ui.clickHit("item.703");
+        check(p.station.receiving()==702 && p.station.item(1).id==703 && ui.enabled("receiver.button"),
+                "Unpinned selection before close");
+        hud.hideComponent(book);p.tick(false,true,clock+1000);
+        check(closed.contains(700L),"Closing releases the scan-owned oven");
+        manager.removeWindow(700);
+        place(710,201,-1,468,"model.container.storagebin.food.","Unrelated food");
+        WurmCookWindow.openFromBuild(hud,null);ui.draw();
+        p.tick(true,true,clock+1000);
+        check(opens.equals(Arrays.asList(700L,700L)) && p.station.receiving()==702 &&
+                !p.targets.nodes.containsKey(702L),"Reopen only the containing oven while awaiting the dish");
+        ovenDishes(manager);
+        row(manager.getWindow(700),704,702,false,70);
+        p.tick(true,true,clock+1100);ui.draw();
+        check(p.station.receiving()==702 && p.output.destination==702 && p.station.item(1).id==703 &&
+                ui.enabled("receiver.button") && ui.hit("inventory.item.receiver.inventory704")!=null &&
+                opens.size()==2,"Restored exact dish and manual pumpkin without selecting a sibling or reopening other bins");
+        System.out.println("PASS: kitchen reopen reloads the oven and restores an unpinned nested dish and manual ingredient.");
     }
 
     private static void testChopScan(HeadsUpDisplay hud,RecipeListWindow book,CookFeatureProbe.Trace ui,

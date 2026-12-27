@@ -105,10 +105,21 @@ class CookPaint {
         if (img!=null) Renderer.texturedQuadAlphaBlend(q,img,1f,1f,1f,1f,x,y,side,side,0f,0f,1f,1f);
     }
     void recipeIcon(Recipe recipe,int x,int y,int side) {
+        if (recipe==CookWater.SALT) art("inv-sea-salt",x,y,side,side);
+        else standardRecipeIcon(recipe,x,y,side);
+    }
+    void standardRecipeIcon(Recipe recipe,int x,int y,int side) {
         icon(recipe.getIcon(),recipe.getName(),x,y,side);
     }
     void icon(short id,String name,int x,int y,int side) {
         if(!CookArt.paint(this,name,x,y,side))icon(id,x,y,side);
+    }
+    Texture dragIcon(short id,String name) {
+        // The HUD draws a whole texture. The kitchen also ships individual
+        // icons for atlas cells such as gravy and stock (both WU icon 568).
+        String key=CookArt.key(name);
+        if (key!=null && new WurmCookUrl(CookArt.path("inv-"+key)).exists()) return artwork("inv-"+key);
+        return id<0?null:InventoryListComponent.getIcon(id);
     }
     void art(String key,int x,int y,int w,int h) { art(key,x,y,w,h,0f,0f,1f,1f); }
     // The Wurm texture matrix takes an offset and scale, not two corners.
@@ -116,10 +127,12 @@ class CookPaint {
         float scale=1f/columns;
         art(key,x,y,side,side,(index%columns)*scale,(index/columns)*scale,scale,scale);
     }
-    void art(String key,int x,int y,int w,int h,float u,float v,float du,float dv) {
-        ResourceTexture texture=artwork.computeIfAbsent(key,k->ResourceTextureLoader.getInternalTexture(
+    Texture artwork(String key) {
+        return artwork.computeIfAbsent(key,k->ResourceTextureLoader.getInternalTexture(
                 new WurmCookUrl(CookArt.path(k)),TextureLoader.Filter.LINEAR,false,false,false));
-        Renderer.texturedQuadAlphaBlend(q,texture,1f,1f,1f,1f,x,y,w,h,u,v,du,dv);
+    }
+    void art(String key,int x,int y,int w,int h,float u,float v,float du,float dv) {
+        Renderer.texturedQuadAlphaBlend(q,artwork(key),1f,1f,1f,1f,x,y,w,h,u,v,du,dv);
     }
     void label(String s,int x,int y,int w,int h,int rgb,boolean bold,boolean center,boolean caption) {
         styledLabel(s,x,y,w,h,rgb,bold,center?CookTypography.CENTER:CookTypography.LEFT,caption,caption?16:size());

@@ -3,7 +3,7 @@
 $roles = @{
     'Установка'='Cooker'; 'Контейнер'='Container'; 'Цель-посуда'='Container'
     'Активный продукт'='Active'; 'Материал'='Active'; 'Цель'='Target'
-    'Инструмент'='Tool'; 'One or More'='One or more'; 'Zero or One'='Zero or one'
+    'Рука'='Hand'; 'Инструмент'='Tool'; 'One or More'='One or more'; 'Zero or One'='Zero or one'
     'One of'='One of'; 'Mandatory'='Mandatory'; 'Any'='Any'; 'Optional'='Optional'
 }
 $ids = @{}
@@ -22,7 +22,6 @@ foreach ($line in [IO.File]::ReadLines($Source)) {
         $cell = $line.Split('|')
         $group = $cell[2].Trim().Split('·')
         $role = $group[0].Trim()
-        if ($role -eq 'Рука') { continue }
         if ($header -or !$roles.ContainsKey($role) -or $cell.Length -ne 15) { throw "Invalid $key row $line" }
         $name = $cell[3].Trim()
         $link = ''

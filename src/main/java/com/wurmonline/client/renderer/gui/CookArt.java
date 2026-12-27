@@ -33,6 +33,9 @@ final class CookArt {
         add("cookedrice","cooked rice");add("syrup","maple syrup");add("sap","maple sap");
         add("greenapple","green apple");add("peapod","pea pod");add("rocksalt","rock salt");
         add("butter","butter (cow)","cow butter","bison butter","sheep butter");
+        add("cheese","cow cheese","feta cheese","buffalo cheese","any cheese","any raw cheese");
+        add("milk","cow milk","sheep milk","bison milk","any milk");
+        add("butter","any butter");
         add("chopped","chopped veg");add("mash","mashed veg");
         add("undistilled","undistilled brandy");add("redwine","red wine");add("whitewine","white wine");
         add("chopped","chopped carrot");
@@ -42,8 +45,8 @@ final class CookArt {
     }
     private static void add(String key,String... aliases){for(String alias:aliases)names.put(alias,key);}
     static String key(String name) {
-        String value=CookIngredientFilter.product(name).toLowerCase(Locale.ROOT).replace('+',' ').trim();
-        String key=names.get(value);
+        String value=CookDairy.canonical(CookIngredientFilter.product(name).toLowerCase(Locale.ROOT).replace('+',' ').trim());
+        String key=names.get(CookWater.template(value));
         if(key!=null)return key;
         value=value.replaceFirst("^(?:rare|supreme|fantastic)\\s+","");
         CookMeat meat=CookMeat.parse(value);
@@ -52,11 +55,13 @@ final class CookArt {
         if(CookFish.parse(value)!=null)return null;
         value=value.replaceFirst("^(?:raw|cooked|boiled|fried|grilled|roasted|steamed|baked|chopped|diced|ground)\\s+","");
         value=value.replaceFirst("\\s*\\([^)]+\\)$","");
+        if(value.endsWith(" fat"))return "fat";
+        if(value.endsWith(" heart"))return "heart";
         key=names.get(value);
         if(key!=null)return key;
         if(value.startsWith("any ")) {
             CookIngredientFilter filter=CookIngredientFilter.forName(value);
-            if(filter!=null)return value.contains("cereal")?"cereal":value.contains("herb")?"thyme":"carrot";
+            if(filter!=null && !filter.group.equals("cream"))return value.contains("cereal")?"cereal":value.contains("herb")?"thyme":"carrot";
         }
         return null;
     }

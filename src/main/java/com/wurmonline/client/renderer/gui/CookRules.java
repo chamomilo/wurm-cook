@@ -24,6 +24,12 @@ final class CookRules {
     private static final Map<String,Integer> models = new HashMap<>();
     private static final Map<String,Short> icons = new HashMap<>();
     private static final Map<String,String> hotVessels = new HashMap<>();
+    private static final List<String> temperatures=Arrays.asList("warm","very warm","hot","searing hot","boiling","glowing","frozen");
+    private static final java.util.regex.Pattern TEMPERATURE_TAG=java.util.regex.Pattern.compile(
+            "(?i)(?:^|\\s+)\\((?:"+String.join("|",temperatures)+")\\)(?=\\s|,|$)");
+    // Hot Dog, Hot Chocolate and Hot Cross Bun are actual cookbook names.
+    private static final java.util.regex.Pattern TEMPERATURE_PREFIX=java.util.regex.Pattern.compile(
+            "(?i)^(?!hot (?:dog|chocolate|cross bun)\\b)(?:"+String.join("|",temperatures)+")\\s+");
     static {
         try (BufferedReader in = new BufferedReader(new InputStreamReader(WurmCookUrl.outputRules(),"US-ASCII"))) {
             for (String line; (line=in.readLine())!=null;) {
@@ -40,10 +46,29 @@ final class CookRules {
                 }
             }
         } catch (IOException e) { throw new IllegalStateException("Output flags", e); }
-        // Sklotopolis reports a second, valid base name while the vessel is hot.
+        // Heat can be a prefix or a parenthesized suffix in the base name.
+        // Only accept exact aliases for known vessels with the matching icon.
         for (String vessel:Arrays.asList("baking stone","cake tin","cauldron","frying pan","open helm",
-                "pie dish","plate","pottery bowl","pottery jar","roasting dish","sauce pan"))
+                "pie dish","plate","pottery bowl","pottery jar","roasting dish","sauce pan")) {
             hotVessels.put("glowing "+vessel,vessel);
+            for (String state:temperatures)
+                hotVessels.put(vessel+" ("+state+")",vessel);
+        }
+    }
+
+    static boolean hasTemplate(short icon,String template) {
+        return byName.getOrDefault((int)icon,Collections.emptyMap()).containsKey(template);
+    }
+
+    static boolean food(int icon,String base) {
+        int flags=possible.getOrDefault(icon,0);
+        if ((flags & (FOOD|DISH|LIQUID))==0) return false;
+        String key=base.toLowerCase(Locale.ROOT);
+        flags=byName.getOrDefault(icon,Collections.emptyMap()).getOrDefault(key,flags);
+        if ((flags & (FOOD|DISH))!=0) return true;
+        // Dyes and other crafting liquids can share icons with drinks and sauces.
+        return (flags & LIQUID)!=0 && !key.endsWith("dye") && !key.endsWith(" ink")
+                && !key.endsWith(" liquid") && !key.equals("lye") && !key.equals("source") && !key.equals("tannin");
     }
 
     static short icon(String name) {
@@ -58,6 +83,26 @@ final class CookRules {
     static String vesselName(int icon,String base) {
         String vessel=hotVessels.get(base.toLowerCase(Locale.ROOT));
         return vessel!=null && byName.getOrDefault(icon,Collections.emptyMap()).containsKey(vessel)?vessel:base;
+    }
+
+    private static int heatStart(String name) {
+        if (!name.endsWith(")")) return name.length();
+        int start=name.lastIndexOf(" (");
+        if (start<0) return name.length();
+        String state=name.substring(start+2,name.length()-1);
+        return temperatures.contains(state.toLowerCase(Locale.ROOT))?start:name.length();
+    }
+
+    static String heatSuffix(String name) { return name.substring(heatStart(name)); }
+    // Match the server's base name, never the player's description. Temperature
+    // may precede the material ("flour (glowing), rye") or a stack count.
+    static String withoutHeat(String name) {
+        if (name==null || name.isEmpty()) return name;
+        if (name.indexOf('(')>=0) name=TEMPERATURE_TAG.matcher(name).replaceAll("").trim();
+        return name.indexOf(' ')<0?name:TEMPERATURE_PREFIX.matcher(name).replaceFirst("");
+    }
+    static boolean sameBaseName(String a,String b) {
+        return CookWater.identity(a).equals(CookWater.identity(b));
     }
 
     /** Ground objects sometimes omit the icon. Prefer the longest matching model prefix. */
@@ -96,13 +141,13 @@ final class CookRules {
     }
 
     static boolean liquid(int icon,String name) {
-        String key=name==null?"":name.toLowerCase(Locale.ROOT).trim();
+        String key=name==null?"":CookWater.template(withoutHeat(name.trim()).toLowerCase(Locale.ROOT));
         return (byName.getOrDefault(icon,Collections.emptyMap()).getOrDefault(key,common.getOrDefault(icon,0)) & LIQUID)!=0;
     }
 
     /** Empty means eligible for a server attempt. Capacity, lock and permissions are live server state. */
     static String rejection(int icon, String name, int rarity, int aux, CookTargets.Node dest) {
-        String key = name.toLowerCase(Locale.ROOT).trim();
+        String key = CookWater.template(withoutHeat(name.trim()).toLowerCase(Locale.ROOT));
         Integer exact=byName.getOrDefault(icon,Collections.emptyMap()).get(key);
         int flags = exact==null ? common.getOrDefault(icon,0) : exact;
         int any = exact==null ? possible.getOrDefault(icon,0) : exact;

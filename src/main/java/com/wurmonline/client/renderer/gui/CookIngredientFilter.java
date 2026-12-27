@@ -7,49 +7,77 @@ import java.util.*;
 /** Match the recipe requirement against the real item name, never a custom label. */
 final class CookIngredientFilter {
     private static final Properties GROUPS=new Properties();
-    private static final Map<String,CookIngredientFilter> CHOPPED=new HashMap<>();
+    private static final Map<String,CookIngredientFilter> PREPARED=new HashMap<>();
     private static final Set<String> COOKED=new HashSet<>(Arrays.asList(
             "cooked","boiled","fried","grilled","roasted","steamed","baked","fire roasted"));
     static {
         try (InputStream in=WurmCookUrl.ingredientGroups()) { GROUPS.load(in); }
         catch (IOException e) { throw new IllegalStateException("Ingredient groups",e); }
-        for (String group:Arrays.asList("veg","herb","mushroom"))
-            CHOPPED.put("chopped "+group,new CookIngredientFilter(GROUPS.getProperty(group).split(","),true,false,"chopped"));
+        for (String group:Arrays.asList("veg","herb","mushroom")) preparation("chopped",group);
+        for (String state:COOKED) preparation(state,"veg");
+        preparation("mashed","veg");
+        preparation("pickled","veg");
+        preparation("ground","spice");
     }
 
     private final Set<String> matches=new HashSet<>();
-    final String hint;
+    final String hint,group,food,state;
+    private final boolean raw,fillet;
 
-    static String[] fishNames() { return GROUPS.getProperty("fish").split(","); }
+    private static void preparation(String state,String group) {
+        PREPARED.put(state+" "+group,new CookIngredientFilter(group,null,!"cooked".equals(state),false,state));
+    }
+
+    static String[] groupNames(String group) { return GROUPS.getProperty(group).split(","); }
+    static String[] fishNames() { return groupNames("fish"); }
 
     // Cooking a group produces a named ingredient (for example fried carrot).
     static CookIngredientFilter prepared(String recipe) {
-        String name=recipe.toLowerCase(Locale.ROOT);
-        if (CHOPPED.containsKey(name)) return CHOPPED.get(name);
-        int split=name.lastIndexOf(' ');
-        if (split<0) return null;
-        String state=name.substring(0,split), group=name.substring(split+1);
-        if (!("veg".equals(group) && (COOKED.contains(state) || "mashed".equals(state) || "pickled".equals(state))
-                || "ground spice".equals(name))) return null;
-        return new CookIngredientFilter(GROUPS.getProperty(group).split(","),true,false,state);
+        return PREPARED.get(recipe.toLowerCase(Locale.ROOT));
     }
 
-    // The book names a group, but the result keeps the actual ingredient's
-    // name and icon. For an action, narrow the group to the unit on the knife.
-    static CookIngredientFilter chopped(String recipe,String source) {
-        CookIngredientFilter group=CHOPPED.get(recipe.toLowerCase(Locale.ROOT));
-        if (group==null || source==null) return group;
-        String food=product(source).replace('+',' ').replaceFirst("(?i)^raw ","");
-        return new CookIngredientFilter(new String[]{food},true,false,"chopped");
+    // Narrow only a member of this category. A generic label such as "raw any veg"
+    // leaves it open, while "any onion" and "raw+mashed onion" both bind onion.
+    CookIngredientFilter narrow(String label) {
+        String base=product(label).toLowerCase(Locale.ROOT).replaceFirst("\\s*\\(x\\d+\\+?\\)$","")
+                .replace('+',' ').replaceFirst("^(?:(?:any|raw)\\s+)+","");
+        if (!state.isEmpty() && base.startsWith(state+" ")) base=base.substring(state.length()+1);
+        for (String option:GROUPS.getProperty(group).split(","))
+            if (option.equalsIgnoreCase(base)) return new CookIngredientFilter(group,base,raw,fillet,state);
+        return this;
+    }
+
+    String label() {
+        String prefix=state.isEmpty() && raw?"raw":state;
+        return prefix.isEmpty()?food:prefix+" "+food;
+    }
+
+    String preparationTitle() {
+        return CookRecipes.equipmentTitle(state+" "+(food==null?group:food));
+    }
+
+    static CookIngredientFilter prepared(String recipe,String source) {
+        CookIngredientFilter filter=prepared(recipe);
+        if (source==null) return filter;
+        if (filter!=null) return filter.narrow(source);
+        // Some labels give only the operation, e.g. "Any Carrot / Mashed".
+        // Bind a short preparation only to a concrete member of its food group.
+        String method=recipe.substring(recipe.lastIndexOf('/')+1).trim().toLowerCase(Locale.ROOT);
+        if (method.equals("chipped")) method="chopped";
+        if (!method.equals("chopped") && !method.equals("mashed") && !method.equals("ground")) return null;
+        for (CookIngredientFilter candidate:PREPARED.values()) if (method.equals(candidate.state)) {
+            CookIngredientFilter narrowed=candidate.narrow(source);
+            if (narrowed.food!=null) return narrowed;
+        }
+        return null;
     }
 
     static CookIngredientFilter forName(String name) {
         if (CookTargets.blank(name)) return null;
         String base=name.toLowerCase(Locale.ROOT);
-        // A linked vegetable preparation specifies the state, even when its
-        // parent label is just "any veg". Whole raw vegetables are distinct.
-        if (base.equals("chopped veg") || base.endsWith(" / chopped veg")) return CHOPPED.get("chopped veg");
-        if (base.equals("mashed veg") || base.endsWith(" / mashed veg")) base="raw mashed any veg";
+        int slash=base.indexOf(" / ");
+        CookIngredientFilter result=prepared(slash<0?base:base.substring(slash+3));
+        if (result!=null) return slash<0?result:result.narrow(base.substring(0,slash));
         if (!base.contains("any ")) return null;
         // The native book can join preparation states with + and append a portion count.
         base=base.split(" / ",2)[0].trim().replaceFirst("\\s*\\(x\\d+\\+?\\)$","").replace('+',' ');
@@ -60,14 +88,21 @@ final class CookIngredientFilter {
         String group=words.remove(words.size()-1);
         if (group.equals("vegetable") || group.equals("vegetables")) group="veg";
         if (!GROUPS.containsKey(group) || fillet && !group.equals("fish")) return null;
-        return new CookIngredientFilter(GROUPS.getProperty(group).split(","),raw,fillet,String.join(" ",words));
+        return new CookIngredientFilter(group,null,raw,fillet,String.join(" ",words));
     }
 
-    private CookIngredientFilter(String[] options,boolean raw,boolean fillet,String state) {
+    private CookIngredientFilter(String group,String food,boolean raw,boolean fillet,String state) {
+        this.group=group;
+        this.food=food;
+        this.raw=raw;
+        this.fillet=fillet;
+        this.state=state;
+        String[] options=food==null?GROUPS.getProperty(group).split(","):new String[]{food};
         StringBuilder text=new StringBuilder();
         int width=0;
         for (String option:options) {
-            String title=fillet?option+" fillet":option;
+            String title=fillet?option+" fillet":CookDairy.title(option);
+            if (group.equals("cream") && !state.isEmpty()) title=CookDairy.title(state+" "+option);
             if (width!=0) {
                 if (width+title.length()>49) { text.append(",\n"); width=0; }
                 else { text.append(", "); width+=2; }
@@ -88,6 +123,7 @@ final class CookIngredientFilter {
 
     private void accept(String key,boolean raw,String state) {
         String value=state.isEmpty()?key:state+" "+key;
+        if ("fire roasted".equals(state)) matches.add("roasted "+key);
         if (!state.equals("cooked")) {
             matches.add(value);
             matches.add("raw "+value);
@@ -108,10 +144,18 @@ final class CookIngredientFilter {
     static String uncounted(String name) {
         return name!=null && name.endsWith(")")?COUNT.matcher(name).replaceFirst(""):name;
     }
-    static String product(String name) {
-        String value=name==null?"":uncounted(PILE.matcher(name).replaceFirst("").trim());
-        return value.replaceFirst("(?i)^flour\\s*,\\s*(barley|wheat|rye|oat)$","$1 flour");
+    // The server can update the temperature without changing the product.
+    // Keep material and preparation qualifiers, even when they are in parentheses.
+    static String matchName(String name) {
+        return uncounted(CookRules.withoutHeat(name));
     }
+    static String product(String name) {
+        String value=name==null?"":matchName(PILE.matcher(name).replaceFirst("").trim());
+        return value.indexOf(',')<0 && !value.endsWith(")")?value:
+                GRAIN_SUFFIX.matcher(value).replaceFirst("$2 $1");
+    }
+    private static final java.util.regex.Pattern GRAIN_SUFFIX=java.util.regex.Pattern.compile(
+            "(?i)^(.+?)(?:\\s*,\\s*| \\()(barley|wheat|rye|oat)\\)?$");
 
     static String materialName(com.wurmonline.client.game.inventory.InventoryMetaItem item) {
         String base=item.getBaseName();
@@ -121,14 +165,13 @@ final class CookIngredientFilter {
         return text.toString();
     }
     static boolean sameProduct(String requirement,com.wurmonline.client.game.inventory.InventoryMetaItem item) {
-        String name=product(requirement);
-        // The cow milk recipe produces plain butter. Other varieties keep their prefix.
-        if ("butter (cow)".equalsIgnoreCase(name) && ("butter".equalsIgnoreCase(item.getBaseName()) ||
-                "cow butter".equalsIgnoreCase(item.getBaseName()))) return true;
-        return name.equalsIgnoreCase(product(item.getBaseName())) || name.equalsIgnoreCase(product(materialName(item)));
+        return CookProducts.ingredient(requirement,item);
     }
 
     boolean matches(String name) {
-        return name!=null && matches.contains(product(name).toLowerCase(Locale.ROOT).replace('+',' '));
+        if (name==null) return false;
+        String base=CookDairy.canonical(product(name).toLowerCase(Locale.ROOT).replace('+',' '));
+        return matches.contains(base) || food==null && state.isEmpty() && !raw &&
+                CookProducts.groupMember(group,base);
     }
 }

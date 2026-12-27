@@ -9,7 +9,7 @@ import org.gotti.wurmunlimited.modloader.classhooks.HookManager;
 import org.gotti.wurmunlimited.modloader.interfaces.PreInitable;
 import org.gotti.wurmunlimited.modloader.interfaces.WurmClientMod;
 
-/** Replace only Cookbook's content. The client owns the window and its toggle state. */
+/** The client owns the Cookbook window, inventory items and their groups. */
 public final class WurmCookMod implements WurmClientMod, PreInitable {
     private static final String GUI = "com.wurmonline.client.renderer.gui.";
 
@@ -27,13 +27,19 @@ public final class WurmCookMod implements WurmClientMod, PreInitable {
             render.insertBefore("{ if (" + GUI + "WurmCookWindow.draw(this, $1)) return; }");
             CtClass connection=pool.get("com.wurmonline.client.comm.SimpleServerConnectionClass");
             CtMethod event=pool.get(GUI+"HeadsUpDisplay").getMethod("textMessage","(Ljava/lang/String;FFFLjava/lang/String;)V");
-            event.insertBefore("{"+GUI+"WurmCookWindow.jugMessage(this,$1,$5);}");
+            event.insertBefore("{"+GUI+"WurmCookWindow.eventMessage(this,$1,$5);}");
             event.setAttribute("WurmCookJugV1",new byte[]{1});
             String scan=GUI+"CookScan.";
             CtMethod inventory=pool.get(GUI+"HeadsUpDisplay").getDeclaredMethod("addInventoryWindow");
             inventory.insertBefore("{if("+scan+"opened(this,$1))return;}");
             inventory.setAttribute("WurmCookScanV1",new byte[]{1});
             CtClass view=pool.get("com.wurmonline.client.game.inventory.InventoryMetaWindow");
+            // Preserve Wurm's material and rarity rules for groups and individual rows.
+            CtMethod display=pool.get("com.wurmonline.client.game.inventory.InventoryMetaItem")
+                    .getDeclaredMethod("updateDisplayName");
+            display.insertAfter("{this.groupName="+GUI+"CookFoodNames.group(this,this.groupName);"
+                    +"this.displayName="+GUI+"CookFoodNames.display(this,this.displayName);}");
+            display.setAttribute("WurmCookFoodNamesV1",new byte[]{1});
             view.getDeclaredMethod("addFakeItem").insertBefore(scan+"more(this,$1,true);");
             view.getDeclaredMethod("removeFakeItem").insertBefore(scan+"more(this,$1,false);");
             connection.getDeclaredMethod("sendOpenInventory").insertBefore(scan+"expanding(this,$1,$2);");

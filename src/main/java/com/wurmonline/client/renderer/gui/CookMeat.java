@@ -27,9 +27,15 @@ final class CookMeat extends CookCut {
     }
     static boolean species(String name) { return MATERIALS.containsKey(name); }
     boolean specific() { return material!=0 || state>=0; }
+    boolean processed() { return preparation!=0; }
+    // Dicing takes whole meat and mincing takes diced meat. Carry the parent's
+    // species down the chain without transferring the output's physical state.
+    CookMeat inputFor(CookMeat result) {
+        return new CookMeat(fillet,material==0?result.material:material,state<0?result.state:state,preparation);
+    }
     static CookMeat parse(String name) {
         if(name==null)return null;
-        String text=CookIngredientFilter.uncounted(name).toLowerCase(Locale.ROOT);
+        String text=CookIngredientFilter.matchName(name).toLowerCase(Locale.ROOT);
         if(!text.contains("meat")&&!text.contains("fillet"))return null;
         int slash=text.indexOf(" / ");
         if(slash>=0)text=text.substring(0,slash);

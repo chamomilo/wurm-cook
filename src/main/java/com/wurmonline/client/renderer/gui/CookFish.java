@@ -13,7 +13,7 @@ final class CookFish extends CookCut {
             "fillets? of (fish|"+SPECIES+")|"+
             "(fish|"+SPECIES+")((?: fish)? fillets?)?|"+
             "fish fillet(?:, | \\()("+SPECIES+")\\)?)$");
-    private final String species; // null for a generic fish requirement
+    final String species; // null for a generic fish requirement
     final boolean chopped;
 
     private CookFish(String species,boolean fillet,boolean chopped,int state) {
@@ -24,12 +24,12 @@ final class CookFish extends CookCut {
 
     static CookFish parse(String name) {
         if(name==null || name.isEmpty())return null;
-        String text=name.toLowerCase(Locale.ROOT);
+        String text=CookIngredientFilter.matchName(name).toLowerCase(Locale.ROOT);
         if(text.contains("fillet fish"))text=text.replace("fillet fish","fish fillet");
         int slash=text.indexOf(" / ");
         if(slash>=0)text=text.substring(0,slash);
         if(text.contains("(x"))text=text.replaceFirst("\\s*\\(x\\d+\\+?\\)$","");
-        if(text.contains("pile of ") || text.endsWith("x)"))text=CookIngredientFilter.product(text);
+        if(text.contains("pile of "))text=CookIngredientFilter.product(text);
         Matcher m=NAME.matcher(text.replace('+',' ').trim());
         if(!m.matches())return null;
         String species=m.group(3)!=null?m.group(3):m.group(4)!=null?m.group(4):m.group(6);

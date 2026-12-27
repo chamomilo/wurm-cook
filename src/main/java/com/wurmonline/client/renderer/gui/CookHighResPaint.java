@@ -27,7 +27,7 @@ class CookHighResPaint extends CookPaint {
     @Override int size() { return HighResWindowIntegration.dataFontPixels(book,16); }
     @Override String language() { return HudMessages.language(); }
     private boolean cookbookAvailable=true, namesAvailable=true;
-    @Override void recipeIcon(Recipe recipe,int x,int y,int side) {
+    @Override void standardRecipeIcon(Recipe recipe,int x,int y,int side) {
         Texture texture=recipeTexture(recipe,side);
         if(texture!=null)drawIcon(texture,x,y,side);
         else super.icon(recipe.getIcon(),recipe.getName(),x,y,side);
@@ -43,10 +43,17 @@ class CookHighResPaint extends CookPaint {
         if(texture!=null)drawIcon(texture,x,y,side);
         else super.icon(id,name,x,y,side);
     }
+    @Override Texture dragIcon(short id,String name) {
+        Texture texture=catalogTexture((short)-1,id,name,16);
+        return texture!=null?texture:super.dragIcon(id,name);
+    }
     Texture catalogTexture(short recipe,short icon,String name,int side) {
         // The original atlas index (including zero), case and preparation state identify the artwork.
         if(recipe>=0 && cookbookAvailable)try {
             Texture dish=NativeItemIcons.overrideCookbook(recipe,icon,name,null,side);
+            // Some Danky aliases are indexed with an unspecified icon. Keep
+            // the actual product icon for inventory matching and vanilla.
+            if (dish==null && icon!=0) dish=NativeItemIcons.overrideCookbook(recipe,(short)0,name,null,side);
             if(dish!=null)return dish;
         } catch(LinkageError missingCookbook) {
             // Some HUD versions provide only the item catalogue.
@@ -54,6 +61,10 @@ class CookHighResPaint extends CookPaint {
         }
         if(namesAvailable)try {
             Texture item=NativeItemIcons.overrideByName(icon,name,null,side);
+            if (item==null && icon!=0) item=NativeItemIcons.overrideByName((short)0,name,null,side);
+            if (item==null && name!=null && name.regionMatches(true,0,"Any ",0,4)
+                    && CookDairy.find(name.substring(4))!=null)
+                item=NativeItemIcons.overrideByName(icon,name.substring(4),null,side);
             if(item!=null)return item;
             CookFish fish=CookFish.parse(name);
             if(fish!=null)return NativeItemIcons.overrideByName(

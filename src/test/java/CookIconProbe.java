@@ -41,13 +41,17 @@ public final class CookIconProbe extends CookHighResPaint {
             }
             if(id==-691) {
                 checkItem(snapshot,538,"Breadcrumbs");
-                checkItem(snapshot,561,"Any Cheese");
                 checkItem(snapshot,0,"Any Spice");
+                // The two salt methods can push the final optional row below the fold.
+                body.panel.move(body.x+body.width*2/3,body.y+body.height/2);
+                for(int i=0;i<12;i++)body.panel.wheel(1);
+                body.drawPanel(snapshot);
+                checkItem(snapshot,561,"Any Cheese");
             } else if(id==-1263) {
                 checkItem(snapshot,561,"Cow Cheese");
                 checkItem(snapshot,561,"Feta Cheese");
                 checkItem(snapshot,561,"Buffalo Cheese");
-            } else checkItem(snapshot,541,"Milk");
+            } else checkItem(snapshot,541,"Cow Milk");
         }
         body.nameSearch.setText("Full House Pizza");
         body.panel.searchName("Full House Pizza");
@@ -60,6 +64,28 @@ public final class CookIconProbe extends CookHighResPaint {
     }
 
     private void fallbacks(CookRecipes book) throws Exception {
+        CookPaint vanilla=new CookPaint(null) {
+            @Override Texture artwork(String key) { art=key;return null; }
+        };
+        for (String liquid:new String[]{"stock","gravy","water"}) {
+            reset();
+            vanilla.dragIcon((short)("water".equals(liquid)?540:568),liquid);
+            check(("inv-"+liquid).equals(art),"Dedicated cursor for "+liquid);
+        }
+        Texture milk=NativeItemIcons.overrideByName((short)541,"milk",null,16);
+        check(milk!=null && dragIcon((short)541,"milk")==milk,"16 px Remastered milk cursor");
+        System.out.println("PASS: named vanilla liquid cursors and native Remastered drag texture.");
+        for (int side:new int[]{22,30,36,40}) {
+            reset();
+            recipeIcon(CookWater.SALT,0,0,side);
+            check("inv-sea-salt".equals(art) && texture==null && atlas<0,"Dedicated salt bowl at "+side);
+            for (short id:new short[]{-504,-575}) {
+                reset();
+                recipeIcon(book.lookup(id),0,0,side);
+                check(!"inv-sea-salt".equals(art),"Separate flour and milled salt icons");
+            }
+        }
+        reset();
         icon((short)721,"Unmapped test item",0,0,18);
         check(atlas==721 && texture==null && art==null,"Missing item must keep its atlas index");
         reset();
@@ -134,14 +160,15 @@ public final class CookIconProbe extends CookHighResPaint {
             if("Soups & stews".equals(CookChapters.section(r)))soups.add(texture);
             for(CookRecipes.Line line:book.describe(r)) {
                 reset();
-                icon(line.icon,line.name,0,0,side);
-                String name=line.name.toLowerCase(Locale.ROOT);
+                icon(line.icon,line.iconName(),0,0,side);
+                String name=line.iconName().toLowerCase(Locale.ROOT);
                 cell=ingredients.get(line.icon+":"+name);
                 verify(sheet,cell,r.getName()+" / "+line.name);
                 if(art!=null)localDetails++;
                 details++;
                 if(line.zone==CookRecipes.Zone.INGREDIENT)inputs++;
-                if(name.contains("any ") && "carrot".equals(CookArt.key(name))) {
+                if(name.contains("any ") && ("carrot".equals(CookArt.key(name)) ||
+                        name.equals("any cheese") || name.equals("any raw cheese") || name.equals("any milk"))) {
                     check(cell!=null,"Missing group "+name);
                     groups++;
                 }
@@ -153,8 +180,8 @@ public final class CookIconProbe extends CookHighResPaint {
         }
         System.out.printf("Icons %d px: stock=%d Danky=%d bound=%d local=%d rows=%d localRows=%d ingredients=%d groups=%d chopped=%d soups=%d%n",
                 side,stock.size(),book.sorted.size(),dishes,local,details,localDetails,inputs,groups,chopped,soups.size());
-        check(stock.size()>=541 && dishes>=656 && book.sorted.size()==697 && details==4880 && inputs==3256 &&
-                groups==358 && chopped==32 && soups.size()==36,"Incomplete cookbook coverage");
+        check(stock.size()>=541 && dishes>=656 && book.sorted.size()==698 && details==4913 && inputs==3285 &&
+                groups==355 && chopped==32 && soups.size()==36,"Incomplete cookbook coverage");
     }
 
     public static void main(String[] args) throws Exception {

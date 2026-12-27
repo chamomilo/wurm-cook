@@ -14,29 +14,69 @@ final class CookRecipes {
         final Recipe link;
         final CookIngredientFilter filter;
         final CookCut cut;
+        final boolean milk;
         private final java.util.function.Predicate<com.wurmonline.client.game.inventory.InventoryMetaItem> matcher;
         int group=-1;
-        int ratio, pieces=1;
-        String choiceHeading;
+        int ratio, minimumGrams, pieces=1;
+        String choiceName;
+        List<Line> preparations=Collections.emptyList();
         boolean repeatable() { return "One or more".equals(role) || "Any".equals(role); }
         boolean optional() { return "Optional".equals(role) || "Zero or one".equals(role) || "Any".equals(role); }
         boolean alternatives() { return "One or more".equals(role) || "One of".equals(role) || "Zero or one".equals(role); }
+        // A single portion of salt can be prepared in two ways. Keep hand-action
+        // slots (e.g. active salt in Bacon) and unrelated server links intact.
+        boolean saltMethods() {
+            return zone==Zone.INGREDIENT && "salt".equalsIgnoreCase(name) && !"Active".equals(role) &&
+                    !"Target".equals(role) && (link==null || milledSalt(link));
+        }
         Line(String role, String name, Zone zone, short icon, Recipe link) {
             this(role,name,zone,icon,link,null);
         }
         Line(String role,String name,Zone zone,short icon,Recipe link,
                 java.util.function.Predicate<com.wurmonline.client.game.inventory.InventoryMetaItem> matcher) {
+            this(role,name,zone,icon,link,matcher,null);
+        }
+        private Line(String role,String name,Zone zone,short icon,Recipe link,
+                java.util.function.Predicate<InventoryMetaItem> matcher,CookIngredientFilter filter) {
             this.role = role;
-            this.name = name;
+            this.name = zone==Zone.INGREDIENT?CookDairy.ingredient(name,link):name;
             this.zone = zone;
-            this.icon = icon;
+            this.filter=filter!=null || zone!=Zone.INGREDIENT?filter:CookIngredientFilter.forName(this.name);
+            CookDairy dairy=zone==Zone.INGREDIENT?CookDairy.find(this.name):null;
+            milk=dairy!=null && dairy.input==null || this.filter!=null && this.filter.group.equals("milk");
+            this.icon = this.filter!=null && this.filter.food!=null?CookRules.icon(this.filter.food):icon;
             this.link = link;
             if(zone==Zone.INGREDIENT && CookBread.requirement(name))this.matcher=CookBread::rawSlice;
             else this.matcher=matcher;
             cut=zone==Zone.INGREDIENT?CookCut.parse(name):null;
-            filter=zone==Zone.INGREDIENT?CookIngredientFilter.forName(name):null;
+        }
+        String iconName() { return filter!=null && filter.food!=null?filter.food:name; }
+        static Line preparation(String role,short icon,Recipe link,CookIngredientFilter prepared) {
+            return new Line(role,prepared.preparationTitle(),Zone.INGREDIENT,icon,link,null,prepared);
+        }
+        // A tool acts on one item ID even if the book offers several ways to prepare it.
+        static Line preparationTarget(List<Line> options) {
+            Line first=options.get(0);
+            String name=equipmentTitle(first.filter.food==null?first.filter.group:first.filter.food);
+            Line target=new Line("Target",name,Zone.INGREDIENT,first.icon,null);
+            target.preparations=Collections.unmodifiableList(new ArrayList<>(options));
+            return target;
+        }
+        Line matchingPreparation(InventoryMetaItem item) {
+            if (item!=null) for (Line option:preparations) if (option.matches(item)) return option;
+            return null;
+        }
+        Line constrained(String label,CookIngredientFilter narrowed) {
+            Line copy=new Line(role,label,zone,icon,link,null,narrowed);
+            copy.group=group;
+            copy.choiceName=choiceName;
+            copy.ratio=ratio;
+            copy.minimumGrams=minimumGrams;
+            copy.pieces=pieces;
+            return copy;
         }
         boolean matches(com.wurmonline.client.game.inventory.InventoryMetaItem item) {
+            if (!preparations.isEmpty()) return matchingPreparation(item)!=null;
             if(matcher!=null)return matcher.test(item);
             if(cut!=null)return cut.matches(item);
             if(zone==Zone.INGREDIENT && ("sausage".equalsIgnoreCase(name) || "any sausage".equalsIgnoreCase(name))
@@ -45,9 +85,9 @@ final class CookRecipes {
             if (item.getType()!=icon || CookTargets.blank(name)) return false;
             if (zone==Zone.INGREDIENT) {
                 String requirement=name.split(" / ",2)[0];
-                return CookIngredientFilter.sameProduct(requirement,item) || link!=null && !CookPreparations.local(link) &&
-                        !CookIngredientFilter.product(requirement).matches("(?i)(?:barley|wheat|rye|oat) flour") &&
-                        CookIngredientFilter.sameProduct(link.getName(),item);
+                return CookIngredientFilter.sameProduct(requirement,item) || link!=null && !CookWater.water(CookWater.identity(requirement)) &&
+                        CookDairy.find(requirement)==null && !CookPreparations.local(link) &&
+                        !CookProducts.specific(requirement,link.getName()) && CookIngredientFilter.sameProduct(link.getName(),item);
             }
             String base=zone==Zone.CONTAINER?CookRules.vesselName(item.getType(),item.getBaseName()):item.getBaseName();
             return name.equalsIgnoreCase(base) || link!=null && link.getName().equalsIgnoreCase(base);
@@ -78,6 +118,7 @@ final class CookRecipes {
     Recipe lookup(Short id) {
         if(id==null)return null;
         if(id==CookBread.SLICE.getRecipeId())return CookBread.SLICE;
+        if(id==CookWater.SALT.getRecipeId())return CookWater.SALT;
         Recipe r=known.get(id);
         return r==null && reference!=null ? reference.lookup(id) : r;
     }
@@ -88,7 +129,7 @@ final class CookRecipes {
         sorted.clear();
         sorted.addAll(danky?reference.catalog:known.values());
         sorted.sort(Comparator.comparing(CookRecipes::skill, String.CASE_INSENSITIVE_ORDER)
-                .thenComparing(Recipe::getName, String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(CookRecipes::title, String.CASE_INSENSITIVE_ORDER)
                 .thenComparingInt(Recipe::getRecipeId));
     }
     final List<Recipe> sorted = new ArrayList<>();
@@ -98,14 +139,41 @@ final class CookRecipes {
     private static final class Branch {
         final int index;
         final CookCut result;
-        Branch(int index,Line line) {
+        final CookIngredientFilter prepared;
+        final String grain;
+        final List<Line> parentLines;
+        final long parentContainer;
+        long receiver;
+        Branch(int index,List<Line> lines,Line line,Recipe next,long parentContainer,long receiver) {
             this.index=index;
-            CookCut output=CookCut.parse(line.link.getName());
-            result=output!=null && output.fillet && output.getClass().isInstance(line.cut) && line.cut.fillet ?
-                    line.cut.withDefaults(output) : null;
+            parentLines=new ArrayList<>(lines);
+            grain=CookProducts.grainProduct(next.getName())?CookProducts.grain(line.name):null;
+            this.parentContainer=parentContainer;
+            this.receiver=receiver;
+            CookCut output=CookCut.parse(next.getName());
+            boolean fillet=output!=null && output.fillet && output.getClass().isInstance(line.cut) && line.cut.fillet;
+            boolean meat=output instanceof CookMeat && ((CookMeat)output).processed() &&
+                    line.cut instanceof CookMeat && ((CookMeat)line.cut).material!=0;
+            result=fillet || meat?line.cut.withDefaults(output):null;
+            prepared=line.filter!=null && line.filter.food!=null && !line.filter.state.isEmpty()?
+                    line.filter:null;
         }
     }
     private final List<Branch> branches = new ArrayList<>();
+    long parentContainer() { return branches.isEmpty()?0:branches.get(branches.size()-1).parentContainer; }
+    int parentRatio() {
+        if (branches.isEmpty()) return 0;
+        Branch step=branches.get(branches.size()-1);
+        return CookJug.ratio(path.get(path.size()-2),step.parentLines.get(step.index));
+    }
+    String parentRange(CookTargets targets,long vessel) {
+        if (branches.isEmpty() || vessel<=0) return "";
+        Branch step=branches.get(branches.size()-1);
+        Recipe parent=path.get(path.size()-2);
+        return targets.batch(this,vessel,parent,step.parentLines).range(step.parentLines.get(step.index));
+    }
+    long stepReceiver() { return branches.isEmpty()?0:branches.get(branches.size()-1).receiver; }
+    void chooseReceiver(long id) { branches.get(branches.size()-1).receiver=id; }
     private CookCut cutResult;
     int selected = -1;
     Recipe goal() { return path.isEmpty() ? null : path.get(0); }
@@ -116,19 +184,28 @@ final class CookRecipes {
         return mode!=null && mode.owner==owner?mode:null;
     }
     String stepName(int level) {
+        if (level>0 && branches.get(level-1).grain!=null)
+            return branches.get(level-1).grain+" "+path.get(level).getName();
+        CookIngredientFilter prepared=stepFilter(level);
+        if (prepared!=null) return prepared.preparationTitle();
         CookCut result=level==0?null:branches.get(level-1).result;
-        return result==null?path.get(level).getName():result.label(true);
+        return result==null?title(path.get(level)):result.label(result.fillet);
+    }
+    CookIngredientFilter stepFilter(int level) { return level<=0?null:branches.get(level-1).prepared; }
+    String currentName() { return stepName(path.size()-1); }
+    CookIngredientFilter preparedResult() {
+        CookIngredientFilter filter=stepFilter(path.size()-1);
+        return filter!=null?filter:CookIngredientFilter.prepared(current().getName());
     }
     CookCut resultCut() { return cutResult; }
+    String resultGrain() { return branches.isEmpty()?null:branches.get(branches.size()-1).grain; }
     boolean matchesResult(InventoryMetaItem item) {
         Recipe r=current();
-        if(r==null)return false;
-        if(cutResult!=null)return cutResult.matches(item);
-        if(r==CookBread.SLICE)return CookBread.rawSlice(item);
-        if(CookSausage.recipe(r))return CookSausage.result(r,item);
-        CookIngredientFilter group=CookIngredientFilter.chopped(r.getName(),null);
-        if(group!=null)return !item.isUnfinished() && group.matches(item.getBaseName());
-        return item.getType()==r.getIcon() && CookIngredientFilter.sameProduct(r.getName(),item);
+        if(r==null || item.isUnfinished())return false;
+        if(resultGrain()!=null && !CookIngredientFilter.sameProduct(currentName(),item))return false;
+        CookIngredientFilter group=preparedResult();
+        if(group!=null)return group.matches(item.getBaseName());
+        return CookPair.matches(r,cutResult,item);
     }
 
     void refresh(RecipeListWindow book) {
@@ -142,6 +219,7 @@ final class CookRecipes {
             }
         }
         CookPreparations.include(known);
+        known.put(CookWater.SALT.getRecipeId(),CookWater.SALT);
         catalog(danky);
         if (goal() == null) return;
         // Rebuild the path against fresh server objects, including removed links.
@@ -154,33 +232,72 @@ final class CookRecipes {
         for (int i=0; i<edges.size(); i++) {
             int index=edges.get(i).index;
             if (index >= currentLines.size()) return;
-            Recipe next=currentLines.get(index).link;
             Recipe prior=lookup(old.get(i+1).getRecipeId());
-            if (next==null || prior==null || next!=prior && forCooking(next)!=prior) return;
-            enterStep(index,prior);
+            Line option=offeredLine(currentLines.get(index),prior);
+            if (option==null) return;
+            // Two different vegetables can point to the very same recipe ID.
+            CookIngredientFilter priorFilter=edges.get(i).prepared;
+            CookIngredientFilter filter=option.filter;
+            if (!Objects.equals(priorFilter==null?null:priorFilter.food,filter==null?null:filter.food)) return;
+            Branch previous=edges.get(i);
+            enterStep(index,option,prior,previous.parentContainer,previous.receiver);
         }
         if (was >= 0 && was < currentLines.size() && currentLines.get(was).link == null) selected = was;
     }
 
+    private static boolean milledSalt(Recipe r) {
+        return r!=null && Math.abs(r.getRecipeId())==575 && "salt".equalsIgnoreCase(r.getName());
+    }
+
+    Recipe saltMill(Line line) {
+        if (milledSalt(line.link)) return line.link;
+        Recipe mill=known.get((short)575);
+        if (milledSalt(mill)) return mill;
+        // Some books give only the ingredient name. The read-only card can
+        // show the preparation without pretending the server taught it.
+        if (reference==null) reference=new CookDanky();
+        return reference.lookup((short)-575);
+    }
+
+    static String title(Recipe r) {
+        if (milledSalt(r)) return "Salt (Rock Salt)";
+        return r==CookWater.SALT?"Salt (Salty Water)":CookDairy.title(r.getName());
+    }
     static String skill(Recipe r) {
         return r.getSkillName() == null || r.getSkillName().isEmpty() ? "Other" : r.getSkillName();
     }
 
     boolean matches(Recipe r,String name,String ingredient) {
         String n=name.trim().toLowerCase(Locale.ROOT),q=ingredient.trim().toLowerCase(Locale.ROOT);
-        if (!r.getName().toLowerCase(Locale.ROOT).contains(n) && !(r==CookBread.SLICE && "sliced bread".contains(n))) return false;
+        if (r==CookWater.SALT) n=n.replace("salted water","salty water");
+        if (!title(r).toLowerCase(Locale.ROOT).contains(n) && !r.getName().toLowerCase(Locale.ROOT).contains(n) &&
+                !(r==CookBread.SLICE && "sliced bread".contains(n))) return false;
         if (q.isEmpty()) return true;
         for (Line line:describe(r)) if (line.zone==Zone.INGREDIENT &&
                 (line.name.toLowerCase(Locale.ROOT).contains(q) ||
+                 !line.preparations.isEmpty() && line.preparations.stream().anyMatch(option->option.name.toLowerCase(Locale.ROOT).contains(q)) ||
+                 CookWater.salty(q) &&
+                 CookWater.salty(line.name.toLowerCase(Locale.ROOT)) ||
                  line.filter!=null && line.filter.hint.toLowerCase(Locale.ROOT).contains(q))) return true;
         return false;
     }
 
+    private final Runnable changedGoal;
+    CookRecipes() { this(()->{}); }
+    CookRecipes(Runnable changedGoal) { this.changedGoal=changedGoal; }
+
     void pin(Recipe recipe) {
+        Recipe previous=goal();
         path.clear();
         branches.clear();
         selected = -1;
         if (recipe != null && lookup(recipe.getRecipeId()) == recipe) path.add(recipe);
+        // Server refreshes replace Recipe objects and rebuild the path.
+        // Only a different master recipe ends the current preparation.
+        if (previous!=null && (goal()==null || previous.getRecipeId()!=goal().getRecipeId())) {
+            distributeTo.clear();
+            changedGoal.run();
+        }
         lines.clear();
         lines.addAll(describe(goal()));
         showCurrent();
@@ -198,22 +315,39 @@ final class CookRecipes {
         if(!CookDanky.reference(card))return card;
         if(card.getRecipeId()>-10000) {
             Recipe nativeRecipe=known.get((short)-card.getRecipeId());
-            if(nativeRecipe!=null && card.getName().equalsIgnoreCase(nativeRecipe.getName()))return nativeRecipe;
+            if(nativeRecipe!=null && title(card).equalsIgnoreCase(title(nativeRecipe)))return nativeRecipe;
         }
         return card;
     }
 
-    void chooseStep(int i) {
+    void chooseStep(int i) { chooseStep(i,0); }
+    void chooseStep(int i,long parentContainer) {
         if (i < 0 || i >= currentLines.size()) return;
-        enterStep(i,forCooking(currentLines.get(i).link));
+        chooseStep(i,parentContainer,currentLines.get(i).link);
     }
 
-    private void enterStep(int i,Recipe next) {
+    private Line offeredLine(Line line,Recipe method) {
+        if (method==null) return null;
+        if (line.saltMethods() && method==CookWater.SALT) return line;
+        for (Line option:line.preparations)
+            if (option.link==method || forCooking(option.link)==method) return option;
+        Recipe link=line.saltMethods()?saltMill(line):line.link;
+        return link==method || forCooking(link)==method?line:null;
+    }
+
+    void chooseStep(int i,long parentContainer,Recipe method) {
+        if (i<0 || i>=currentLines.size()) return;
+        Line line=currentLines.get(i);
+        Line option=method==null?line:offeredLine(line,method);
+        if (option!=null) enterStep(i,option,forCooking(method),parentContainer,parentContainer);
+    }
+
+    private void enterStep(int i,Line option,Recipe next,long parentContainer,long receiver) {
         if (next == null || path.contains(next)) {
             selected=i;
             return;
         }
-        branches.add(new Branch(i,currentLines.get(i)));
+        branches.add(new Branch(i,currentLines,option,next,parentContainer,receiver));
         path.add(next);
         selected=-1;
         showCurrent();
@@ -230,6 +364,14 @@ final class CookRecipes {
     int mainSelection() { return branches.isEmpty() ? selected : branches.get(0).index; }
 
     // Display names only. The real template names and icons still drive the selectors.
+    static String equipmentTitle(String name) {
+        StringBuilder title=new StringBuilder(name);
+        for (int i=0;i<name.length();i++) {
+            if (name.charAt(i)=='(' || name.charAt(i)==',') break;
+            if (i==0 || name.charAt(i-1)==' ') title.setCharAt(i,Character.toUpperCase(name.charAt(i)));
+        }
+        return title.toString();
+    }
     static List<String> requirementTypes(List<Line> lines,Zone zone) {
         Map<String,String> types=new LinkedHashMap<>();
         for (Line line:lines) {
@@ -237,11 +379,7 @@ final class CookRecipes {
             String name=line.name.trim().replaceFirst("(?i)^any\\s+","");
             if (zone==Zone.COOKER && name.equalsIgnoreCase("campfire")) name="Fireplace";
             if (name.isEmpty()) continue;
-            StringBuilder title=new StringBuilder(name);
-            for (int i=0;i<name.length();i++) {
-                if (i==0 || name.charAt(i-1)==' ') title.setCharAt(i,Character.toUpperCase(name.charAt(i)));
-            }
-            types.putIfAbsent(name.toLowerCase(Locale.ROOT),title.toString());
+            types.putIfAbsent(name.toLowerCase(Locale.ROOT),equipmentTitle(name));
         }
         List<String> result=new ArrayList<>(types.values());
         if (zone==Zone.COOKER)
@@ -254,16 +392,44 @@ final class CookRecipes {
         currentLines.addAll(current() == goal() ? lines : describe(current()));
         cutResult=branches.isEmpty()?null:branches.get(branches.size()-1).result;
         if(cutResult==null && current()!=null)cutResult=CookCut.parse(current().getName());
-        if(cutResult==null || !cutResult.fillet || !cutResult.specific())return;
+        String grain=resultGrain();
+        if (grain!=null) {
+            for (int i=0;i<currentLines.size();i++) {
+                Line input=currentLines.get(i);
+                if (input.zone!=Zone.INGREDIENT) continue;
+                if (input.filter!=null && input.filter.group.equals("cereal")) {
+                    CookIngredientFilter narrowed=input.filter.narrow(grain);
+                    currentLines.set(i,input.constrained(narrowed.label(),narrowed));
+                } else if (CookProducts.grainProduct(input.name) && CookProducts.grain(input.name)==null)
+                    currentLines.set(i,input.constrained(grain+" "+input.name,null));
+            }
+        }
+        CookIngredientFilter prepared=stepFilter(path.size()-1);
+        if(prepared==null && (cutResult==null || !cutResult.specific() ||
+                !cutResult.fillet && !(cutResult instanceof CookMeat && ((CookMeat)cutResult).processed())))return;
         // Constrain the input of this step only. The shared recipe and its
         // standalone selection must continue to accept other species.
         for(int i=0;i<currentLines.size();i++) {
             Line line=currentLines.get(i);
-            if(!cutResult.getClass().isInstance(line.cut) || line.cut.fillet)continue;
-            Line constrained=new Line(line.role,cutResult.withDefaults(line.cut).label(false),line.zone,line.icon,line.link);
-            constrained.group=line.group;
-            currentLines.set(i,constrained);
+            if(prepared!=null) {
+                if(line.filter==null || !line.filter.group.equals(prepared.group) || line.filter.food!=null)continue;
+                CookIngredientFilter narrowed=line.filter.narrow(prepared.food);
+                currentLines.set(i,line.constrained(narrowed.label(),narrowed));
+            } else if(!cutResult.fillet && line.cut instanceof CookMeat && !line.cut.fillet) {
+                CookMeat input=((CookMeat)line.cut).inputFor((CookMeat)cutResult);
+                currentLines.set(i,line.constrained(input.label(false),null));
+            } else if(cutResult.fillet && cutResult.getClass().isInstance(line.cut) && !line.cut.fillet) {
+                currentLines.set(i,line.constrained(cutResult.withDefaults(line.cut).label(false),null));
+            }
         }
+    }
+
+    // Hand is the character's working hand, not an inventory ingredient or
+    // an empty active slot. Keep it separate from the numbered supply rows.
+    static boolean usesHand(Recipe recipe) {
+        RecipeIngredientGroup active=recipe==null?null:recipe.getActiveItemGroup();
+        return active!=null && ("hand".equalsIgnoreCase(active.getName()) ||
+                active.getIngredients().size()==1 && "hand".equalsIgnoreCase(active.getIngredients().get(0).getName()));
     }
 
     boolean paired() {
@@ -275,6 +441,29 @@ final class CookRecipes {
     boolean toolAndIngredient() {
         return currentLines.size()==2 && currentLines.get(0).zone==Zone.TOOL &&
                 currentLines.get(1).zone==Zone.INGREDIENT && "Target".equals(currentLines.get(1).role);
+    }
+
+    // The target ID is the liquid inside a vessel, never the vessel itself.
+    // Recipes with their own cooking pot still use the measuring controls.
+    boolean toolOnLiquid() {
+        return toolAndIngredient() && CookJug.liquid(current(),currentLines.get(1));
+    }
+
+    boolean chooseLiquid(Line line) {
+        return line.milk || "Target".equals(line.role) && toolOnLiquid();
+    }
+
+    // A hand preparation can send the input unchanged only if the parent
+    // also accepts it. Ordinary storage remains available for staging.
+    boolean needsPreparation(InventoryMetaItem source,long destination,InventoryMetaItem vessel) {
+        if (source==null || !toolAndIngredient() || branches.isEmpty()) return false;
+        Branch step=branches.get(branches.size()-1);
+        boolean forParent=destination>0 && destination==step.parentContainer;
+        for (Line line:step.parentLines) {
+            if (line.zone==Zone.INGREDIENT && line.matches(source)) return false;
+            if (!forParent && line.zone==Zone.CONTAINER && vessel!=null && line.matches(vessel)) forParent=true;
+        }
+        return forParent;
     }
 
     boolean singleTarget() {
@@ -291,6 +480,15 @@ final class CookRecipes {
     }
 
     List<Line> describe(Recipe r) {
+        List<Line> lines=recipeLines(r);
+        if (lines.size()==2 && lines.get(0).zone==Zone.TOOL && lines.get(1).milk && "Target".equals(lines.get(1).role)) {
+            Line milk=lines.get(1);
+            milk.minimumGrams=CookDairy.butterMilkGrams(r,milk.name);
+        }
+        return lines;
+    }
+
+    private List<Line> recipeLines(Recipe r) {
         List<Line> out = new ArrayList<>();
         if (r == null) return out;
         if (r==CookBread.SLICE) {
@@ -303,11 +501,25 @@ final class CookRecipes {
             for (RecipeIngredient item : r.getContainers()) add(out,"Container",Zone.CONTAINER,item);
         if (r.getCookers()!=null)
             for (RecipeIngredient item : r.getCookers()) add(out,"Cooker",Zone.COOKER,item);
+        if (r==CookWater.SALT) {
+            Line water=new Line("Mandatory","Salty Water",Zone.INGREDIENT,CookRules.icon("water"),null);
+            water.minimumGrams=CookWater.GRAMS_PER_SALT;
+            out.add(water);
+            return out;
+        }
         RecipeIngredientGroup active=r.getActiveItemGroup();
-        // The native Hand marker denotes an action with no selected item.
-        if (active!=null && !"hand".equalsIgnoreCase(active.getName())) group(out, "Active", active);
+        if (!usesHand(r)) group(r,out,"Active",active);
         int split=out.size();
-        group(out, "Target", r.getTargetItemGroup());
+        group(r,out,"Target",r.getTargetItemGroup());
+        List<Line> targets=out.subList(split,out.size());
+        if (targets.size()>1 && (split==0 || split==1 && out.get(0).zone==Zone.TOOL) &&
+                targets.stream().allMatch(line->line.link!=null && line.filter!=null && !line.filter.state.isEmpty() &&
+                        Objects.equals(line.filter.food,targets.get(0).filter.food) &&
+                        line.filter.group.equals(targets.get(0).filter.group))) {
+            Line target=Line.preparationTarget(targets);
+            targets.clear();
+            out.add(target);
+        }
         if (split>0 && split<out.size() && out.size()>2 && (r.getGroups()==null || r.getGroups().isEmpty()) &&
                 out.stream().allMatch(line->line.zone==Zone.INGREDIENT)) {
             return Arrays.asList(input("Active",active,out.subList(0,split)),
@@ -318,9 +530,10 @@ final class CookRecipes {
             int shared=groupId++;
             for (RecipeIngredientGroup items : g.getIngredientGroups()) {
                 int first=out.size();
-                if ("Mandatory".equals(g.getGroupTypeName())) singleChoices(out,items);
+                String role=g.getGroupTypeName();
+                if ("Mandatory".equals(role) || "Optional".equals(role)) singleChoices(out,items,"Optional".equals(role));
                 boolean single=out.size()>first;
-                if (!single) group(out,g.getGroupTypeName(),items);
+                if (!single) group(r,out,role,items);
                 int id=single?groupId++:shared;
                 for (int i=first;i<out.size();i++) out.get(i).group=id;
             }
@@ -328,33 +541,43 @@ final class CookRecipes {
         return out;
     }
 
-    // Linked preparations of a single mandatory ingredient share one count.
-    // Keep the surrounding mandatory ingredients and the parent's repeatable groups separate.
-    private void singleChoices(List<Line> out,RecipeIngredientGroup group) {
-        if (CookTargets.blank(group.getName())) return;
-        String label=group.getName().toLowerCase(Locale.ROOT).replace('+',' ').trim();
-        boolean butter=label.equals("any butter") || label.equals("butter");
-        if (!butter && !label.endsWith("any veg") && !label.endsWith("any vegetable")) return;
+    // Only the alternatives of one native slot share a count. Two slots can
+    // legitimately point to the same recipes, e.g. onion and carrot in Stock.
+    private void singleChoices(List<Line> out,RecipeIngredientGroup group,boolean optional) {
+        String label=group.getName();
+        if (CookTargets.blank(label) || group.isTool() || group.getIngredients().size()<2) return;
+        String quantity=label.toLowerCase(Locale.ROOT).trim();
+        if (quantity.matches(".*\\(x\\d+\\+?\\)$") && !quantity.endsWith("(x1)")) return;
+        // Plain category members (e.g. the four cereals) already share a filter.
+        if (CookIngredientFilter.forName(label)!=null && group.getIngredients().stream().noneMatch(child->
+                child.getLinkRecipeId()>=0 || child.getName()!=null && CookIngredientFilter.prepared(child.getName())!=null)) return;
+        CookCut requirement=CookCut.parse(label);
         List<Line> options=new ArrayList<>();
         Set<String> seen=new HashSet<>();
         for (RecipeIngredient child:group.getIngredients()) {
+            if (child.isTool() || CookPreparations.cookingTool(child.getName())) return;
             Recipe link=child.isLinkKnown()?known.get(child.getLinkRecipeId()):null;
             if (child.getLinkRecipeId()>=0 && link==null) continue;
-            String name=link==null?child.getName():link.getName();
-            if (butter && "butter".equalsIgnoreCase(name)) name="butter (cow)";
-            if (CookTargets.blank(name) || !seen.add(name.toLowerCase(Locale.ROOT))) continue;
-            if (!butter && !"chopped veg".equalsIgnoreCase(name) && !"mashed veg".equalsIgnoreCase(name)) return;
-            if (butter && "any butter".equalsIgnoreCase(name)) return;
-            Line option=new Line("One of",name,Zone.INGREDIENT,child.getIconId(),link);
-            option.choiceHeading=butter?"1 piece of any butter":"1 piece of any veg";
+            String name=link==null?child.getName():title(link);
+            if (CookTargets.blank(name)) continue;
+            CookCut cut=CookCut.parse(name);
+            if (requirement!=null && requirement.getClass().isInstance(cut) && requirement.fillet==cut.fillet)
+                name=requirement.withDefaults(cut).label(requirement.fillet);
+            CookIngredientFilter prepared=CookIngredientFilter.prepared(name,label);
+            if (optional && prepared==null && link==null) return;
+            String role=optional?"Zero or one":"One of";
+            Line option=prepared==null?new Line(role,name,Zone.INGREDIENT,child.getIconId(),link):
+                    Line.preparation(role,child.getIconId(),link,prepared);
+            if (!seen.add(option.name.toLowerCase(Locale.ROOT))) continue;
+            option.choiceName=prepared!=null && prepared.food!=null?equipmentTitle(prepared.food):label;
             options.add(option);
         }
-        out.addAll(options);
+        if (options.size()>1) out.addAll(options);
     }
 
-    private void group(List<Line> out, String role, RecipeIngredientGroup g) {
+    private void group(Recipe recipe,List<Line> out,String role,RecipeIngredientGroup g) {
         if (g == null) return;
-        String label = g.getName();
+        String label=CookDairy.inputName(recipe,g.getName());
         // A category with several concrete alternatives is still one selectable slot.
         boolean groupTool=g.isTool() || CookPreparations.cookingTool(label);
         if (!groupTool && CookIngredientFilter.forName(label)!=null &&
@@ -373,19 +596,33 @@ final class CookRecipes {
         for (RecipeIngredient ing : g.getIngredients()) {
             if (ing.getLinkRecipeId()>=0 && (!ing.isLinkKnown() || !known.containsKey(ing.getLinkRecipeId()))) continue;
             boolean tool=groupTool || ing.isTool() || CookPreparations.cookingTool(ing.getName());
-            String name=ing.getName();
+            String name=CookDairy.inputName(recipe,ing.getName());
+            if (!tool && !CookTargets.blank(label) && "water".equalsIgnoreCase(name) &&
+                    CookWater.water(CookWater.identity(label))) name=label;
             Recipe link=ing.isLinkKnown() ? known.get(ing.getLinkRecipeId()) : null;
             CookCut groupCut=tool?null:CookCut.parse(label);
             CookCut childCut=tool?null:CookCut.parse(name);
-            if(!tool && CookBread.requirement(label))name=label;
+            String dairy=tool?null:CookDairy.nativeName(label,name,link,g.getIngredients().size()>1);
+            if (dairy!=null) {
+                out.add(new Line(role,dairy,Zone.INGREDIENT,ing.getIconId(),link));
+                continue;
+            }
+            if(!tool && (CookBread.requirement(label) || !CookTargets.blank(label) && CookProducts.grain(label)!=null))
+                name=label;
             if(groupCut!=null) {
                 if(childCut==null)name=label;
                 else if(groupCut.getClass()==childCut.getClass() && groupCut.fillet==childCut.fillet && !label.equalsIgnoreCase(name))
                     name=groupCut.withDefaults(childCut).label(groupCut.fillet);
             }
             if(link==null&&!tool)link=CookPreparations.ingredient(name,known);
-            if (link!=null && groupCut==null && childCut==null && !CookTargets.blank(label) && !label.equalsIgnoreCase(name))
-                name=label+" / "+link.getName();
+            if (link!=null && !tool && groupCut==null && childCut==null && !CookTargets.blank(label)) {
+                CookIngredientFilter prepared=CookIngredientFilter.prepared(link.getName(),label);
+                if (prepared!=null && (prepared.food!=null || !label.equalsIgnoreCase(name))) {
+                    out.add(Line.preparation(role,ing.getIconId(),link,prepared));
+                    continue;
+                }
+                if (!label.equalsIgnoreCase(name)) name=label+" / "+link.getName();
+            }
             out.add(new Line(tool ? "Tool" : role, name, tool?Zone.TOOL:Zone.INGREDIENT,ing.getIconId(),link));
         }
         if (before==out.size() && !CookTargets.blank(label))

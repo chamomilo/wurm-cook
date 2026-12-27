@@ -10,10 +10,10 @@ final class CookChapters {
         final Recipe recipe;
         final int depth,count;
         Row(String key,String title,int depth,int count){this.key=key;this.title=title;this.depth=depth;this.count=count;recipe=null;}
-        Row(Recipe recipe,int depth){this.recipe=recipe;this.depth=depth;key=Short.toString(recipe.getRecipeId());title=recipe.getName();count=0;}
+        Row(Recipe recipe,int depth){this.recipe=recipe;this.depth=depth;key=Short.toString(recipe.getRecipeId());title=CookRecipes.title(recipe);count=0;}
     }
     private static final Comparator<Recipe> ORDER=Comparator.comparing((Recipe r)->!r.isFavourite())
-            .thenComparing(Recipe::getName,String.CASE_INSENSITIVE_ORDER).thenComparingInt(Recipe::getRecipeId);
+            .thenComparing(CookRecipes::title,String.CASE_INSENSITIVE_ORDER).thenComparingInt(Recipe::getRecipeId);
     private static final Map<String,Pattern> WORDS=new HashMap<>();
     private static boolean words(String value,String alternatives) {
         return WORDS.computeIfAbsent(alternatives,a->Pattern.compile("(?i)(?<![a-z])(?:"+a+")(?![a-z])")).matcher(value).find();
@@ -21,7 +21,7 @@ final class CookChapters {
     private static String name(Recipe r){return r.getName().trim().toLowerCase(Locale.ROOT);}
     private static boolean prep(Recipe r) {
         String n=name(r);
-        if(CookPreparations.local(r) || n.equals("meat fillet") || n.equals("fish fillet"))return true;
+        if(r==CookWater.SALT || CookPreparations.local(r) || n.equals("meat fillet") || n.equals("fish fillet"))return true;
         if(n.startsWith("raw bacon")||n.equals("bacon")&&(r.getCookers()==null||r.getCookers().isEmpty()))return true;
         if(n.startsWith("chopped ")||n.startsWith("diced ")||n.startsWith("minced "))return true;
         if(Arrays.asList("stock","gravy","mayonnaise","tomato ketchup","coconut","cinnamon","sausage skin","dry pasta","fresh pasta").contains(n))return true;

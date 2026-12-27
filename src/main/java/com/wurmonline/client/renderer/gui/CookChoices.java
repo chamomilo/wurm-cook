@@ -9,10 +9,17 @@ import java.util.function.LongConsumer;
 
 /** Inventory candidates are snapshots. A click commits an ID, never a row index. */
 final class CookChoices {
+    // Exclude custom labels, weight, QL and damage. A bin's changing count
+    // must not change the product selected for a later withdrawal.
+    static String productKey(InventoryMetaItem item) {
+        return item.getType()+":"+item.getMaterialId()+":"+(item.getAuxData()&127)+":"+
+                CookIngredientFilter.matchName(item.getBaseName()).toLowerCase(Locale.ROOT);
+    }
+
     static final class Option {
         final long id;
         final short icon;
-        final String origin,name,stats;
+        final String origin,name,stats,product;
         final float quality,damage;
         final float weight;
         final Boolean lit;
@@ -20,6 +27,7 @@ final class CookChoices {
         Option(InventoryMetaItem item,String origin,boolean wear) {
             id=item.getId();
             icon=item.getType();
+            product=productKey(item);
             external=false;
             lit=null;
             this.origin=origin;
@@ -32,6 +40,7 @@ final class CookChoices {
         Option(CookTargets.Node world) {
             id=world.id;
             icon=(short)world.icon;
+            product=null;
             name=world.name;
             external=true;
             lit=world.lit;
@@ -76,7 +85,12 @@ final class CookChoices {
         }
         return output;
     }
-    void leaveStep() { selected.clear(); }
+    void forgetRecipe() {
+        selected.clear();
+        supplies.clear();
+        pins.forgetRecipe();
+        refresh();
+    }
     void remember(String slot,long id) {
         pins.toggle(slot,id);
         selected.put(slot,id);
@@ -87,18 +101,45 @@ final class CookChoices {
     private static final class Supply {
         final long parent,manualId;
         final boolean automatic;
+        final String product;
         Option chosen;
-        Supply(long parent,Option chosen) {
+        Supply(long parent,Option chosen,boolean automatic,String product) {
             this.parent=parent;
-            automatic=chosen==null;
-            manualId=automatic?0:chosen.id;
+            this.automatic=automatic;
+            this.product=product;
+            manualId=chosen==null?0:chosen.id;
             this.chosen=chosen;
         }
     }
     private final Map<String,Supply> supplies=new HashMap<>();
+    void clearSupply(String slot) { supplies.remove(slot); }
+    boolean includes(String slot,Option item,CookTargets targets) {
+        Supply source=supplies.get(slot);
+        if (source==null) return true;
+        if (!source.automatic) return item.id==source.manualId && Objects.equals(targets.parents.get(item.id),source.parent);
+        if (source.product!=null) return source.product.equals(item.product) &&
+                Objects.equals(targets.parents.get(item.id),source.parent);
+        return targets.inside(item.id,source.parent);
+    }
     java.util.function.LongPredicate reserved=id->false;
     void chooseSupply(String slot,long parent,Option item) {
-        supplies.put(slot,new Supply(parent,item));
+        supplies.put(slot,new Supply(parent,item,item==null,null));
+    }
+    void toggleProduct(String slot,long parent,String product) {
+        boolean enable=!productSelected(slot,parent,product);
+        supplies.put(slot,new Supply(parent,null,enable,enable?product:null));
+    }
+    String selectedProduct(String slot) {
+        Supply source=supplies.get(slot);
+        return source==null?null:source.product;
+    }
+    boolean productSelected(String slot,long parent,String product) {
+        Supply source=supplies.get(slot);
+        return source!=null && source.parent==parent && product.equals(source.product);
+    }
+    String selectedGroup(String slot) {
+        Supply source=supplies.get(slot);
+        return source==null || source.product==null?null:source.parent+":"+source.product;
     }
     // A non-recipe liquid selected for a tub transfer must not overwrite
     // the ingredient used by the recipe or its Vanilla jug controls.
@@ -122,7 +163,7 @@ final class CookChoices {
     }
     boolean automatic(String slot,long parent) {
         Supply choice=supplies.get(slot);
-        return choice!=null && choice.parent==parent && choice.automatic && choice.chosen!=null;
+        return choice!=null && choice.parent==parent && choice.automatic && choice.product==null && choice.chosen!=null;
     }
     long preferredItem(String slot) {
         Supply choice=supplies.get(slot);
@@ -140,6 +181,11 @@ final class CookChoices {
     Option picked(String slot,List<Option> rows,CookTargets targets) {
         return supplies.containsKey(slot)?ingredient(slot,rows,targets):null;
     }
+    // An explicit liquid selection is bound to the portion and its owner.
+    Option liquid(String slot,List<Option> rows,CookTargets targets) {
+        Supply choice=supplies.get(slot);
+        return choice==null || choice.automatic?null:ingredient(slot,rows,targets);
+    }
     Option ingredient(String slot,List<Option> rows,CookTargets targets) {
         Supply source=supplies.get(slot);
         if (source==null) {
@@ -148,11 +194,8 @@ final class CookChoices {
         }
         Option previous=source.chosen,best=null;
         for (Option o:rows) {
-            if (!Objects.equals(targets.parents.get(o.id),source.parent)) continue;
-            if (!source.automatic) {
-                if (o.id==source.manualId) return source.chosen=o;
-                continue;
-            }
+            if (!includes(slot,o,targets)) continue;
+            if (!source.automatic) return source.chosen=o;
             if (reserved.test(o.id)) continue;
             if (previous!=null && o.id==previous.id && o.weight>=previous.weight)
                 return source.chosen=o;
@@ -215,19 +258,52 @@ final class CookChoices {
             labels[i]=rows.get(i).label(main);
             if (active!=null && rows.get(i).id==active.id) initial=i;
         }
-        openItems(hud,key,labels,initial,x,y,w,h,paint,i->onPick.accept(rows.get(i).id));
+        openItems(hud,key,labels,initial,x,y,w,h,paint,i->onPick.accept(rows.get(i).id),null,i->rows.get(i).id);
+    }
+
+    static void openVessels(HeadsUpDisplay hud,String key,CookTargets t,List<Option> options,
+                            long inventory,Option active,String main,int x,int y,int w,int h,CookPaint paint,
+                            java.util.function.Consumer<CookChoiceTree.Row> onPick) {
+        List<CookChoiceTree.Row> rows=CookChoiceTree.rows(t,options,Collections.emptySet());
+        if (rows.isEmpty()) return;
+        String[] labels=new String[rows.size()];
+        int initial=-1;
+        for (int i=0;i<rows.size();i++) {
+            CookChoiceTree.Row row=rows.get(i);
+            if (row.item==null) {
+                CookTargets.Node node=row.owner;
+                String name=node.playerInventory?main:sourceName(node);
+                labels[i]=name+" ("+row.count+")"+(node.distance>0?String.format(Locale.ROOT," · %.1f m",node.distance):"");
+                if (inventory==node.id) initial=i;
+            } else {
+                labels[i]=row.item.name+" · "+row.item.stats;
+                if (inventory==0 && active!=null && active.id==row.item.id) initial=i;
+            }
+        }
+        openItems(hud,key,labels,initial,x,y,w,h,paint,i->onPick.accept(rows.get(i)),rows,
+                i->rows.get(i).item==null?rows.get(i).owner.id:rows.get(i).item.id);
     }
 
     static void openItems(HeadsUpDisplay hud,String key,String[] labels,int initial,int x,int y,int w,int h,
-                          CookPaint paint,java.util.function.IntConsumer onPick) {
+                          CookPaint paint,java.util.function.IntConsumer onPick,List<CookChoiceTree.Row> tree,
+                          java.util.function.IntToLongFunction itemId) {
         int width=w;
-        for (String label:labels) {
+        for (int i=0;i<labels.length;i++) {
+            String label=labels[i];
             int extent=Math.max(paint.dataWidth(label,false),paint.dataWidth(label,true));
-            width=Math.max(width,extent+CookItemList.INSETS);
+            width=Math.max(width,extent+CookItemList.INSETS+CookItemList.indent(tree,i));
         }
         int height=paint.size()+14;
-        ChamomiloUiV1DropDown field=anchor(hud,key,labels,initial,x+w,y+h-height,width,height,onPick);
-        CookItemList.show(hud,field,labels,paint,y);
+        // A vanished inventory has no selected row. Keep the native field's
+        // mandatory selection outside the visible list so row zero still works.
+        String[] values=labels;
+        if (initial<0) {
+            initial=labels.length;
+            values=Arrays.copyOf(labels,initial+1);
+            values[initial]="";
+        }
+        ChamomiloUiV1DropDown field=anchor(hud,key,values,initial,x+w,y+h-height,width,height,onPick);
+        CookItemList.show(hud,field,labels,paint,y,tree,itemId,tree!=null || "jug.destination".equals(key));
     }
 
     static void openLabels(HeadsUpDisplay hud,String key,String[] labels,int initial,

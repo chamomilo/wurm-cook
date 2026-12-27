@@ -10,22 +10,41 @@ final class CookContents {
         final boolean liquid;
         int count,grams;
         long min,max;
-        boolean invalid,bulk;
+        boolean invalid,bulk,shortOfSpace;
         Portion(Recipe r,CookRecipes.Line l) {
             line=l;
             liquid=CookJug.liquid(r,l);
         }
-        String range() { return max>0?min+"–"+max+" g":""; }
+        void measure(Recipe recipe,long solids,int free) {
+            long target=solids*CookJug.ratio(recipe,line)/100;
+            min=Math.max(line.minimumGrams,target*8/10);
+            max=target*12/10;
+            // The book shows the total in the dish. Exact checks only the next
+            // addition, so liquid already here must not consume the limit twice.
+            if (free>=0) {
+                long attainable=(long)grams+free;
+                shortOfSpace=attainable<min;
+                if (max>0) max=Math.min(max,attainable);
+                else if (shortOfSpace) max=attainable;
+            }
+        }
+        String range() {
+            if (shortOfSpace) return max+" g < "+min+" g";
+            // The native HUD atlas can omit U+2013.
+            return max>0?min+"-"+max+" g":"";
+        }
         String amount() {
             if (liquid) return grams+" g";
             return "×"+count+" · "+grams+" g";
         }
     }
 
+    final Recipe recipe;
     final long vessel;
     final List<InventoryMetaItem> rows;
     final Map<CookRecipes.Line,Portion> portions=new LinkedHashMap<>();
     final Map<Long,Portion> byId=new HashMap<>();
+    final Map<Integer,List<Portion>> groups=new LinkedHashMap<>();
     final Set<Integer> groupMet=new HashSet<>();
     final Set<Integer> groupExcess=new HashSet<>();
     final List<String> problems=new ArrayList<>();
@@ -37,13 +56,18 @@ final class CookContents {
     }
 
     CookContents(CookRecipes recipes,CookTargets t,long vessel,boolean receiver) {
+        this(recipes,t,vessel,receiver,recipes.current(),recipes.currentLines);
+    }
+
+    CookContents(CookRecipes recipes,CookTargets t,long vessel,boolean receiver,Recipe recipe,List<CookRecipes.Line> lines) {
+        this.recipe=recipe;
         this.vessel=vessel;
         this.receiver=receiver;
-        Recipe recipe=recipes.current();
         rows=t.inventory(vessel);
-        finished=!receiver && rows.size()==1 && recipes.matchesResult(rows.get(0));
-        Map<Integer,List<Portion>> groups=new LinkedHashMap<>();
-        for (CookRecipes.Line line:recipes.currentLines) {
+        // A child step's result is an ingredient when measuring its parent.
+        finished=!receiver && recipe==recipes.current() && (recipe==CookWater.SALT?CookWater.finished(recipes,rows):
+                rows.size()==1 && recipes.matchesResult(rows.get(0)));
+        for (CookRecipes.Line line:lines) {
             if (line.zone!=CookRecipes.Zone.INGREDIENT) continue;
             Portion slot=new Portion(recipe,line);
             portions.put(line,slot);
@@ -79,16 +103,19 @@ final class CookContents {
             }
             if ((slot==null || !slot.liquid) && !CookRules.liquid(item.getType(),item.getBaseName())) solids+=weight;
         }
+        int free=CookExact.capacity(t.nodes.get(vessel))>0?CookExact.free(t,vessel):-1;
         for (Portion slot:portions.values()) {
             CookRecipes.Line l=slot.line;
             if (slot.liquid) {
-                long target=solids*CookJug.ratio(recipe,l)/100;
-                slot.min=target*8/10;
-                slot.max=target*12/10;
-                slot.invalid=slot.count>0 && slot.max>0 && (slot.grams<slot.min || slot.grams>slot.max);
-            } else slot.invalid=slot.count>0 && slot.count!=l.pieces && !l.repeatable() && l.choiceHeading==null;
-            if (slot.invalid) problems.add(l.name+" · "+slot.amount()+" / "+(slot.liquid?slot.range():l.pieces));
-            else if (slot.count==0 && !l.optional() && !l.alternatives()) problems.add(l.name+" · 0 / "+l.pieces);
+                slot.measure(recipe,solids,free);
+                slot.invalid=slot.count>0 && (slot.grams<slot.min || slot.max>0 && slot.grams>slot.max ||
+                        recipe==CookWater.SALT && rows.size()!=1);
+            } else slot.invalid=slot.count>0 && slot.count!=l.pieces && !l.repeatable() && l.choiceName==null;
+            if (slot.invalid || slot.count==0 && !l.optional() && !l.alternatives()) {
+                String expected=slot.range();
+                if (expected.isEmpty()) expected=l.minimumGrams>0?l.minimumGrams+" g+ ×1":Integer.toString(l.pieces);
+                problems.add(l.name+" · "+(slot.count==0?"0":slot.amount())+" / "+expected);
+            }
         }
         for (Map.Entry<Integer,List<Portion>> entry:groups.entrySet()) {
             List<Portion> group=entry.getValue();
@@ -100,19 +127,26 @@ final class CookContents {
                 pieces+=slot.count;
                 names.add(slot.line.name);
             }
-            boolean ok=first.choiceHeading!=null?pieces==1:first.repeatable()?kinds>0:first.optional()?kinds<=1:kinds==1;
+            // An empty optional slot is available for either preparation.
+            if (first.optional() && pieces==0) continue;
+            boolean ok=first.choiceName!=null?pieces==1:first.repeatable()?kinds>0:kinds==1;
             if (ok) groupMet.add(entry.getKey());
             else {
                 if (pieces>1) groupExcess.add(entry.getKey());
-                problems.add(first.choiceHeading!=null?first.choiceHeading+" · "+pieces+" / 1":first.role+" · "+String.join(", ",names));
+                problems.add(first.choiceName!=null?first.choiceName+" · "+pieces+" / 1":first.role+" · "+String.join(", ",names));
                 for (Portion slot:group) if (slot.count>0) slot.invalid=true;
             }
         }
     }
     boolean occupied(CookRecipes.Line line) {
         Portion part=portions.get(line);
-        return line.choiceHeading==null?part!=null && part.count>=line.pieces:
+        return line.choiceName==null?part!=null && part.count>=line.pieces:
                 groupMet.contains(line.group) || groupExcess.contains(line.group);
+    }
+
+    String range(CookRecipes.Line line) {
+        Portion portion=portions.get(line);
+        return portion==null?"":portion.range();
     }
 
     // A hand recipe uses one active item and one target. Other belongings and
@@ -128,7 +162,8 @@ final class CookContents {
                 CookChoices.Option choice=t.choices.picked(slot,t.choices.pairOptions(recipes,t,line),t);
                 if (choice!=null && !byId.containsKey(choice.id)) id=choice.id;
             } else if (recipes.singleTarget()) {
-                CookChoices.Option choice=t.choices.ingredient(slot,CookStation.handSources(recipes,t,line,vessel),t);
+                List<CookChoices.Option> rows=CookStation.handSources(recipes,t,line,vessel);
+                CookChoices.Option choice=recipes.chooseLiquid(line)?t.choices.liquid(slot,rows,t):t.choices.ingredient(slot,rows,t);
                 if (choice!=null) id=choice.id;
             } else {
                 long preferred=t.choices.preferredItem(slot);
@@ -142,6 +177,10 @@ final class CookContents {
             part.count=1;
             part.bulk=t.bulk(id);
             part.grams=CookJug.grams(t.items.get(id));
+            if (part.grams<line.minimumGrams) {
+                part.invalid=true;
+                problems.add("Insufficient materials");
+            }
             byId.put(id,part);
             if ("Active".equals(line.role) && activeItem==0) activeItem=id;
             if ("Target".equals(line.role) && targetItem==0) targetItem=id;
@@ -151,11 +190,12 @@ final class CookContents {
             CookRecipes.Line line=part.line;
             if (part.count>0 || line.optional()) continue;
             if ("Active".equals(line.role) && activeItem>0 || "Target".equals(line.role) && targetItem>0) continue;
-            problems.add(line.name+" · 0 / 1");
+            problems.add(line.milk && line.minimumGrams>0?"Select milk":line.name+" · 0 / 1");
         }
     }
     private static int priority(Portion slot) {
-        return (slot.count>0?4:0)+(slot.line.optional()?2:0)+(slot.line.filter!=null?1:0);
+        boolean category=slot.line.filter!=null && slot.line.filter.food==null;
+        return (slot.count>0?4:0)+(slot.line.optional()?2:0)+(category?1:0);
     }
     boolean invalid(long id) {
         Portion slot=byId.get(id);

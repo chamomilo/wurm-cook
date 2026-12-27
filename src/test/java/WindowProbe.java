@@ -9,6 +9,9 @@ public final class WindowProbe {
     public static void main(String[] args) throws Throwable {
         ClassPool pool = new ClassPool(true);
         String gui = "com.wurmonline.client.renderer.gui.";
+        try (java.io.InputStream in=java.nio.file.Files.newInputStream(java.nio.file.Paths.get("inventoryItem.class"))) {
+            pool.makeClass(in);
+        }
         try (java.io.InputStream in=java.nio.file.Files.newInputStream(java.nio.file.Paths.get("inventory.class"))) {
             pool.makeClass(in);
         }
@@ -77,8 +80,9 @@ public final class WindowProbe {
         canvas.getDeclaredMethod("texture").setBody("{if($3!=1f)throw new IllegalStateException(\"Field alpha\");return true;}");
         hud.getDeclaredMethod("showDropdownPopupComponent").setBody("{this.dropdownPopups.add($1);}");
         hud.getDeclaredMethod("setActiveToolItem").setBody("{"+gui+"CookFeatureProbe.activeTool=$1.getId();}");
-        hud.getDeclaredMethod("popupRequested",new CtClass[]{CtClass.intType,CtClass.intType,pool.get("java.lang.String"),CtClass.longType})
-                .setBody("{"+gui+"CookFeatureProbe.menuTarget=$4;}");
+        // Keep both native popupRequested overloads and sendPopupAction. Skip the
+        // popup renderer and the asynchronous request for server-supplied actions.
+        hud.getDeclaredMethod("doPopupRequest").setBody("{this.popupTargets=$5;"+gui+"CookFeatureProbe.menuTarget=$4;}");
         hud.getDeclaredMethod("sendAction",new CtClass[]{pool.get("com.wurmonline.shared.constants.PlayerAction"),CtClass.longType})
                 .setBody("{if ($1==com.wurmonline.shared.constants.PlayerAction.REPAIR) "+gui+"CookFeatureProbe.repairs.add(java.lang.Long.valueOf($2));else if ($1==com.wurmonline.shared.constants.PlayerAction.FILET) "+gui+"CookFeatureProbe.fillets.add(java.lang.Long.valueOf($2));else if ($1==com.wurmonline.shared.constants.PlayerAction.DROP) "+gui+"CookFeatureProbe.dropped.add(java.lang.Long.valueOf($2));else "+gui+"CookFeatureProbe.volumes.add(java.lang.Integer.valueOf($1.getId()));}");
         CtClass world = pool.get("com.wurmonline.client.game.World");
@@ -141,6 +145,7 @@ public final class WindowProbe {
         pool.get(gui+"CookPanel").getDeclaredMethod("tick").insertBefore(
                 "{if("+gui+"CookScanProbe.clock>0)"+gui+"CookScanProbe.clock=$3;}");
         Loader loader=new Loader(pool);
+        loader.run(gui+"CookFoodNamesProbe",args);
         loader.run(gui+"CookLayoutProbe", args);
         loader.run(gui+"CookScanProbe", args);
         loader.run(gui+"CookIconProbe", args);
